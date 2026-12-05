@@ -238,3 +238,7 @@ records warnings and tracebacks.
 ```bash
 python -m pytest -q tests
 ```
+
+## License
+
+[MIT](LICENSE)
