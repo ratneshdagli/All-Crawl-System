@@ -87,9 +87,13 @@ if _MCP_OK:
               order, one block per line, duplicates dropped: use it for profiles, dashboards, SPAs and
               whenever content_confidence is "low") | markdown | html | screenshot | metrics | endpoints | mobile
         scroll: scroll to the bottom first so lazy-loaded sections render (profiles, feeds, long pages).
-        actions: read-only steps run before reading, in order, each with ONE key:
+        actions: steps run before reading, in order, each with ONE key:
                  {"click": "<css selector>"} (opens a tab/modal/"see more"; form submit buttons are refused)
-                 | {"wait_for": "<css selector>"} | {"scroll": "bottom" or pixels} | {"wait": ms}.
+                 | {"wait_for": "<css selector>"} | {"scroll": "bottom" or pixels} | {"wait": ms}
+                 | {"fill": {"selector": "<css>", "text": "<text>"}} types into an input/textarea
+                 | {"submit": "<css selector>"} clicks a submit/save button (the only way to press one).
+                 fill and submit change the page: local only, never on the public endpoint. Only use them
+                 when the user asked for that change.
                  Example: [{"click": "a[href*='contact-info']"}, {"wait_for": "[role=dialog]"}].
                  Only the playwright, patchright and chrome layers run them; escalation_log says how each step went.
         timeout: seconds allowed for the WHOLE crawl. Leave it out: ACS then escalates through slower layers

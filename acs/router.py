@@ -11,7 +11,7 @@ from typing import Dict, List, Optional
 
 from cachetools import TTLCache
 
-from acs.models import CrawlRequest, CrawlResult
+from acs.models import CrawlRequest, CrawlResult, WRITE_ACTIONS
 from acs.utils.detect import _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence
 from acs.utils.metrics import extract_metrics
 from acs.utils.weight import measure_weight
@@ -240,6 +240,9 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         if req.proxy or req.allow_private or (req.force_layer and req.force_layer not in _PUBLIC_LAYERS):
             return CrawlResult(url=req.url, task=req.task, success=False, layer="none",
                                error="proxy, allow_private and this layer are disabled on the public endpoint")
+        if any(k in WRITE_ACTIONS for a in req.actions or [] for k in a):
+            return CrawlResult(url=req.url, task=req.task, success=False, layer="none",
+                               error="fill and submit actions change pages and are disabled on the public endpoint")
         req = req.model_copy(update={"use_cookies": False})   # never act as the owner
     if req.proxy and req.force_layer and req.force_layer not in _PROXY_LAYERS:
         return CrawlResult(url=req.url, task=req.task, success=False, layer="none",

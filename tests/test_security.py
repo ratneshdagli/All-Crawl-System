@@ -27,6 +27,16 @@ def test_public_mode_refuses_proxy_and_cdp(monkeypatch):
         assert not r.success and "disabled" in r.error
 
 
+def test_public_mode_refuses_fill_and_submit(monkeypatch):
+    from acs import router
+    monkeypatch.setenv("ACS_PUBLIC", "1")
+    for act in ({"fill": {"selector": "#a", "text": "x"}}, {"submit": "button"}):
+        r = asyncio.run(router.run(CrawlRequest(url="https://example.com", actions=[act])))
+        assert not r.success and "disabled" in r.error
+    with pytest.raises(ValueError):
+        CrawlRequest(url="https://example.com", actions=[{"fill": "no selector"}])
+
+
 def test_low_quality_stubs():
     assert is_low_quality("<html><body></body></html>")
     assert is_low_quality("OK")

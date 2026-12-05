@@ -137,11 +137,17 @@ async def run_actions(page, req: CrawlRequest) -> list:
                 await asyncio.sleep(min(int(arg), 15000) / 1000 * random.uniform(0.85, 1.25))
             elif kind == "wait_for":
                 await page.wait_for_selector(str(arg), timeout=10000)
-            elif kind == "click":
+            elif kind == "fill":
+                found = page.locator(arg["selector"])
+                shown = found.filter(visible=True)
+                await (shown if await shown.count() else found).first.fill(arg["text"], timeout=10000)
+                await asyncio.sleep(random.uniform(0.3, 0.8))
+                arg = arg["selector"]       # the log must not repeat what was typed
+            elif kind in ("click", "submit"):
                 found = page.locator(str(arg))          # sites often keep a hidden copy first: click a visible one
                 visible = found.filter(visible=True)
                 el = (visible if await visible.count() else found).first
-                if await el.evaluate(_SUBMITS):
+                if kind == "click" and await el.evaluate(_SUBMITS):
                     log.append(f"click {arg}: refused (submits a form; actions are read-only)")
                     continue
                 box = await el.bounding_box()
