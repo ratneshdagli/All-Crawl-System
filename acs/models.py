@@ -2,7 +2,8 @@ from __future__ import annotations
 from typing import Literal, Optional, List, Dict, Union
 from pydantic import BaseModel, Field, field_validator
 
-_ACTION_KEYS = {"click", "wait_for", "scroll", "wait"}
+_ACTION_KEYS = {"click", "wait_for", "scroll", "wait", "fill", "submit"}
+WRITE_ACTIONS = {"fill", "submit"}      # change a page (type text, press a submit button): local, owner-only
 
 
 class CrawlOptions(BaseModel):
@@ -20,9 +21,9 @@ class CrawlOptions(BaseModel):
     screenshot_width: Optional[int] = Field(None, ge=320, le=3840)
     screenshot_quality: int = Field(70, ge=10, le=100)
     scroll: bool = False                       # scroll to the bottom before reading (lazy-loaded sections)
-    # Read-only page steps for browser layers, e.g. [{"click": "a#contact-info"}, {"wait_for": ".modal"}].
+    # Page steps for browser layers (fill and submit change pages: local only), e.g. [{"click": "a#contact-info"}, {"wait_for": ".modal"}].
     # Each step has one key: click (CSS selector) | wait_for (CSS selector) | scroll ("bottom" or pixels) | wait (ms).
-    actions: Optional[List[Dict[str, Union[str, int]]]] = Field(None, max_length=15)
+    actions: Optional[List[Dict[str, Union[str, int, Dict[str, str]]]]] = Field(None, max_length=15)
 
     @field_validator("actions")
     @classmethod
@@ -30,6 +31,9 @@ class CrawlOptions(BaseModel):
         for a in v or []:
             if len(a) != 1 or next(iter(a)) not in _ACTION_KEYS:
                 raise ValueError(f"each action needs exactly one of {sorted(_ACTION_KEYS)}, got {a}")
+            k, arg = next(iter(a.items()))
+            if k == "fill" and not (isinstance(arg, dict) and arg.get("selector") and "text" in arg):
+                raise ValueError('fill needs {"fill": {"selector": "<css>", "text": "<text>"}}')
         return v
 
 

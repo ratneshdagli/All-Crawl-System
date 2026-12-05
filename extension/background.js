@@ -100,10 +100,23 @@ function pageStep(kind, arg) {
       for (let t = 0; t < 10000; t += 250) { if (document.querySelector(arg)) return "ok"; await sleep(250); }
       return "failed (not found within 10 s)";
     }
-    if (kind === "click") {
+    if (kind === "fill") {
+      const el = ([...document.querySelectorAll(arg.selector)].find((e) => e.getBoundingClientRect().width) || document.querySelector(arg.selector));
+      if (!el) return "failed (no element matches)";
+      el.scrollIntoView({ block: "center" }); el.focus();
+      if (el.isContentEditable) { el.textContent = arg.text; }
+      else {   // the native setter, so React-style pages notice the change
+        const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, "value").set.call(el, arg.text);
+      }
+      el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
+      await sleep(300);
+      return "ok";
+    }
+    if (kind === "click" || kind === "submit") {
       const el = ([...document.querySelectorAll(arg)].find((e) => e.getBoundingClientRect().width) || document.querySelector(arg));
       if (!el) return "failed (no element matches)";
-      if (el.closest("form") && (el.type === "submit" || el.tagName === "INPUT" ||
+      if (kind === "click" && el.closest("form") && (el.type === "submit" || el.tagName === "INPUT" ||
           (el.tagName === "BUTTON" && !el.getAttribute("type"))))
         return "refused (submits a form; actions are read-only)";
       el.scrollIntoView({ block: "center" });
@@ -176,7 +189,7 @@ async function realClick(send, tabId, selector, forText = false) {
 
 // Runs scroll/click steps with real input when the debugger can attach; returns null when it cannot.
 async function realStep(tabId, kind, arg) {
-  if (kind !== "scroll" && kind !== "click") return null;
+  if (kind !== "scroll" && kind !== "click" && kind !== "submit") return null;
   const target = { tabId };
   try { await chrome.debugger.attach(target, "1.3"); } catch (e) { return null; }
   try {
@@ -184,7 +197,7 @@ async function realStep(tabId, kind, arg) {
     const send = (m, p) => Promise.race([chrome.debugger.sendCommand(target, m, p),
       new Promise((_, rej) => setTimeout(() => rej(new Error("debugger command timed out: " + m)), 4000))]);
     await send("Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => {});   // page believes it has focus
-    return kind === "scroll" ? await realScroll(send, tabId, arg) : await realClick(send, tabId, arg);
+    return kind === "scroll" ? await realScroll(send, tabId, arg) : await realClick(send, tabId, arg, kind === "submit");
   } catch (e) { return null; }
   finally { chrome.debugger.detach(target).catch(() => {}); }
 }
@@ -239,9 +252,9 @@ async function fetchPage({ url, wait_ms = 2000, timeout = 30, scroll = false, ac
         let r = await realStep(tab.id, kind, arg);   // real mouse events first
         if (r === null) r = (await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: pageStep,
                                                                    args: [kind, arg] }))[0].result;
-        action_log.push(`${kind} ${arg}: ${r}`);
-        if (kind === "click") await sleep(1200);
-      } catch (e) { action_log.push(`${kind} ${arg}: failed (${String(e && e.message || e).slice(0, 120)})`); }
+        action_log.push(`${kind} ${kind === "fill" ? arg.selector : arg}: ${r}`);   // never log what was typed
+        if (kind === "click" || kind === "submit") await sleep(1200);
+      } catch (e) { action_log.push(`${kind} ${kind === "fill" ? arg.selector : arg}: failed (${String(e && e.message || e).slice(0, 120)})`); }
     }
     if (steps.length) {
       chrome.windows.update(tab.windowId, { state: "minimized" }).catch(() => {});
