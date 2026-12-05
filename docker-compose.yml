@@ -1,0 +1,135 @@
+name: acs-stack
+
+# All-in-one ACS deployment
+# Services: ACS (port 8900) + SearXNG (port 8080) + Firecrawl (port 3002) + Redis
+# One-command start: docker compose up -d
+# Camoufox runs inside the ACS image; set CAMOUFOX_URL to use a Camoufox server on another machine instead
+
+services:
+
+  # ── Shared infrastructure ──────────────────────────────────────────────────
+
+  redis:
+    image: redis:alpine
+    command: redis-server --bind 0.0.0.0 --save "" --appendonly no
+    networks: [acs]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
+
+  # ── SearXNG — meta-search engine ──────────────────────────────────────────
+
+  searxng:
+    image: searxng/searxng:latest
+    ports:
+      - "8080:8080"
+    environment:
+      BASE_URL: "http://localhost:8080/"
+      INSTANCE_NAME: "acs-search"
+    networks: [acs]
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID, DAC_OVERRIDE]
+
+  # ── Firecrawl — advanced scraping service ─────────────────────────────────
+
+  firecrawl-playwright:
+    image: ghcr.io/firecrawl/playwright-service:latest
+    environment:
+      PORT: "3000"
+    networks: [acs]
+    restart: unless-stopped
+    cpus: 2.0
+    mem_limit: 4G
+
+  firecrawl-rabbitmq:
+    image: rabbitmq:3-alpine
+    networks: [acs]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      retries: 5
+      start_period: 15s
+
+  firecrawl-postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    networks: [acs]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
+      start_period: 10s
+
+  firecrawl:
+    image: ghcr.io/firecrawl/firecrawl:latest
+    environment:
+      REDIS_URL: redis://redis:6379
+      REDIS_RATE_LIMIT_URL: redis://redis:6379
+      PLAYWRIGHT_MICROSERVICE_URL: http://firecrawl-playwright:3000/scrape
+      NUQ_RABBITMQ_URL: amqp://firecrawl-rabbitmq:5672
+      POSTGRES_HOST: firecrawl-postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+      USE_DB_AUTHENTICATION: "false"
+      PORT: "3002"
+      HOST: "0.0.0.0"
+      ENV: local
+      LOGGING_LEVEL: warn
+      NUM_WORKERS_PER_QUEUE: "4"
+    ports:
+      - "3002:3002"
+    depends_on:
+      redis:
+        condition: service_healthy
+      firecrawl-rabbitmq:
+        condition: service_healthy
+      firecrawl-postgres:
+        condition: service_healthy
+      firecrawl-playwright:
+        condition: service_started
+    networks: [acs]
+    restart: unless-stopped
+    command: node dist/src/harness.js --start-docker
+
+  # ── ACS — All-Crawl-System ─────────────────────────────────────────────────
+
+  acs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8900:8900"  # REST + dashboard + MCP (/mcp). No authentication: localhost only
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      FIRECRAWL_URL: http://firecrawl:3002
+      SEARXNG_URL: http://searxng:8080
+      CAMOUFOX_URL: ${CAMOUFOX_URL:-http://host.docker.internal:9377}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      redis:
+        condition: service_healthy
+      searxng:
+        condition: service_started
+      firecrawl:
+        condition: service_started
+    networks: [acs]
+    restart: unless-stopped
+
+networks:
+  acs:
+    driver: bridge

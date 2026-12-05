@@ -1,0 +1,11 @@
+# Secrets, cookies and local state must never be copied into the image.
+.mcp_secret
+.env
+data/
+logs/
+acs_backup_*/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+.codex/
+extension/acs_token.js

@@ -1,0 +1,170 @@
+﻿"""Detect bot challenges and low-quality stubs. Removes <noscript> blocks before checking."""
+import re
+from html import unescape
+from typing import Optional
+
+# Unconditional: ONLY appear on actual challenge pages, never on real content.
+# _cf_chl_opt is CF challenge JS variable; "<title>just a moment" is CF challenge title.
+_UNCONDITIONAL = [
+    "_cf_chl_opt",
+    "<title>just a moment",
+    "captcha-delivery.com",
+    "px-captcha",
+    "_incapsula_resource",
+    "ddos-guard.net",
+    # AWS WAF challenge tokens — only the cookie domain list appears on challenge pages
+    "awswafcookiedomainlist",
+    "gokuprops",
+    # Akamai bot manager
+    "_abck",
+    # Imperva
+    "rbzid",
+]
+
+# M7: aws-waf-token and datadome.co can appear in real page scripts/analytics;
+# only treat them as bot walls when visible text is thin (< 5000 chars)
+_CONDITIONAL = [
+    "/cdn-cgi/challenge-platform",
+    "cf-turnstile",
+    "challenges.cloudflare.com",
+    "sec-if-cpt",
+    "aws-waf-token",   # M7: moved from UNCONDITIONAL — appears in legit pages too
+    "datadome.co",     # M7: moved from UNCONDITIONAL — appears in legit pages too
+]
+
+
+# Weak signals: only when visible text < 3000 chars (page is mostly empty)
+_WEAK = [
+    "access denied", "attention required", "verify you are human",
+    "ray id", "just a moment",
+    "blocked by network security", "you've been blocked", "you have been blocked",
+    "request blocked", "unusual traffic", "are you a robot",
+]
+
+_JS_INDICATORS = [
+    "__next", "__nuxt", "react-root", "vue-app", "angular", "app-root",
+    "ember", "data-reactroot", "window.__INITIAL_STATE__",
+]
+
+
+def _strip_noscript(html: str) -> str:
+    return re.sub(r'<noscript[^>]*>.*?</noscript>', '', html, flags=re.DOTALL | re.IGNORECASE)
+
+
+def is_bot_challenge(html: str, status: Optional[int] = None) -> bool:
+    if status in (403, 429, 503):
+        return True
+    cleaned = _strip_noscript(html).lower()[:40000]
+    if any(s in cleaned for s in _UNCONDITIONAL):
+        return True
+    visible_text = re.sub(r'<[^>]+>', '', cleaned).strip()
+    if len(visible_text) < 5000:
+        if any(s in cleaned for s in _CONDITIONAL):
+            return True
+        if any(w in cleaned for w in _WEAK):
+            return True
+    return False
+
+
+def needs_js(html: str) -> bool:
+    """True when page is a JS shell with no real rendered content."""
+    low = html.lower()
+    has_indicator = any(p in low for p in _JS_INDICATORS)
+    visible = re.sub(r'<[^>]+>', '', _strip_noscript(html)).strip()
+    return has_indicator and len(visible) < 500
+
+
+_STUB_EXACT = {"200-ok", "200 ok", "ok", "200", ""}
+_STUB_PHRASES = [
+    "robot check", "enter the characters you see",
+    "502 bad gateway", "503 service unavailable",
+    "site temporarily unavailable", "this site can't be reached",
+    "err_connection_refused", "err_too_many_redirects",
+    "- iframe",  # camoufox/webcmd stub returned for blocked iframes
+    # C6: browser "Server Not Found" / "can't connect" error pages
+    "server not found",
+    "can't connect to the server",
+    "unable to connect",
+    "dns address could not be found",
+    "err_name_not_resolved",
+    "err_internet_disconnected",
+]
+
+
+def is_low_quality(html: str) -> bool:
+    """True when page is a stub or empty shell with no real content."""
+    stripped = html.strip()
+    if stripped.lower() in _STUB_EXACT:
+        return True
+    visible = re.sub(r'<[^>]+>', ' ', stripped)
+    visible = re.sub(r'\s+', ' ', visible).strip()
+    low = stripped.lower()
+    # H8: short-but-real pages (API responses, one-liners) are fine; empty or stub pages are not.
+    # Exact match only: substring "ok" would reject every page mentioning "book" or "cookie".
+    if not visible or visible.lower() in _STUB_EXACT:
+        return True
+    if len(visible) < 1500:
+        if any(p in low for p in _STUB_PHRASES):
+            return True
+    return False
+
+
+def classify_stealth(html: str, status: Optional[int] = None) -> str:
+    if is_bot_challenge(html, status):
+        return "high"
+    if needs_js(html):
+        return "low"
+    return "none"
+
+
+_INVISIBLE = re.compile(r'<(script|style|noscript|template|svg)\b[^>]*>.*?</\1\s*>', re.DOTALL | re.IGNORECASE)
+_SCRIPT = re.compile(r'<script\b(?![^>]*application/ld\+json)[^>]*>(.*?)</script\s*>', re.DOTALL | re.IGNORECASE)
+_LOGIN = re.compile(r'\b(log ?in|sign ?in|sign ?up|create (?:an )?account|forgot (?:your )?password)\b', re.I)
+
+
+# A tag with its attributes. A ">" inside a quoted value does not end it (Wikipedia's data-mw='{..<code>..}').
+_ATTRS = re.compile(r"""<(/?[A-Za-z][\w:-]*)(?=[\s/])(?:=\s*"[^"]*"|=\s*'[^']*'|[^>=]|=(?!\s*["']))*>""")
+
+
+def visible_text(html: str) -> str:
+    t = _INVISIBLE.sub(' ', html)
+    t = re.sub(r'<!--.*?-->', ' ', t, flags=re.DOTALL)
+    t = _ATTRS.sub(r'<\1>', t)
+    t = re.sub(r'<[^>]+>', ' ', t)
+    return re.sub(r'\s+', ' ', unescape(t)).strip()
+
+
+_BLOCK = re.compile(r'<(?:/?(?:p|div|section|article|header|footer|li|ul|ol|h[1-6]|tr|table|main|aside|nav|'
+                    r'blockquote|pre|dt|dd|figcaption)\b[^>]*|br\s*/?)>', re.I)
+
+
+def visible_lines(html: str) -> str:
+    """All visible text in DOM order, one block per line, repeated lines dropped (no main-content guessing)."""
+    t = _INVISIBLE.sub(' ', html)
+    t = re.sub(r'<!--.*?-->', ' ', t, flags=re.DOTALL)
+    t = _ATTRS.sub(r'<\1>', t)
+    t = _BLOCK.sub('\n', t)
+    t = unescape(re.sub(r'<[^>]+>', ' ', t))
+    seen, out = set(), []
+    for line in t.split('\n'):
+        line = re.sub(r'\s+', ' ', line).strip()
+        if line and line not in seen:
+            seen.add(line)
+            out.append(line)
+    return '\n'.join(out)
+
+
+def content_confidence(html: str) -> str:
+    """high | low | login_wall | js_required (see CrawlResult.content_confidence)."""
+    # ponytail: phrase heuristics; tiny pages with log-in + sign-up links read as login_wall.
+    text = visible_text(html)
+    n = len(text.replace(" ", ""))
+    has_pw = bool(re.search(r'type=["\']?password', html, re.I))
+    if (has_pw and n < 1500) or (len(_LOGIN.findall(text)) >= 2 and n < 1000):
+        return "login_wall"
+    script_chars = sum(len(s) for s in _SCRIPT.findall(html))
+    if needs_js(html) or (n < 1000 and script_chars > 10 * max(n, 1)):
+        return "js_required"
+    if n < 500 and len(html) > 100_000:
+        return "low"     # big page, almost no text: player/boilerplate shell
+    return "high"

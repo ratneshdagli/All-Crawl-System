@@ -1,0 +1,110 @@
+"""Chrome CDP layer — connects to the user's real Chrome browser via remote debugging.
+
+This preserves ALL existing sessions (Instagram, Reddit, WhatsApp Web, IRCTC, any site
+the user is already logged into). No bot detection because it IS the user's browser.
+
+Auto-start: if Chrome isn't running with CDP, fetch() starts it automatically.
+Set ACS_CDP_URL env var for a different address, ACS_CHROME_PATH for a custom binary.
+"""
+import asyncio, base64, os, subprocess, time
+from acs.models import CrawlRequest, CrawlResult
+from acs.utils.limits import kill_tree
+
+_launched = None   # the Chrome process ensure_running() started, if any
+CDP_URL = os.environ.get("ACS_CDP_URL", "http://localhost:9222")
+_AVAILABLE = True
+
+_CHROME_PATHS = [
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    os.path.expanduser(r"~\AppData\Local\Google\Chrome\Application\chrome.exe"),
+    "/usr/bin/google-chrome", "/usr/bin/chromium-browser", "/usr/bin/chromium",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+]
+_CDP_PROFILE = os.environ.get("ACS_CDP_PROFILE",
+    os.path.join(os.path.expanduser("~"), "AppData", "Local", "ChromeCDP"))
+
+
+def _find_chrome() -> str:
+    custom = os.environ.get("ACS_CHROME_PATH")
+    if custom and os.path.exists(custom):
+        return custom
+    for p in _CHROME_PATHS:
+        if os.path.exists(p):
+            return p
+    return ""
+
+
+async def ensure_running() -> bool:
+    """Start Chrome with CDP if not already running. Returns True when ready."""
+    if await is_connected():
+        return True
+    chrome = _find_chrome()
+    if not chrome:
+        return False
+    global _launched
+    port = CDP_URL.rsplit(":", 1)[-1].split("/")[0]
+    _launched = subprocess.Popen(
+        [chrome, f"--remote-debugging-port={port}",
+         f"--user-data-dir={_CDP_PROFILE}",
+         "--no-first-run", "--no-default-browser-check",
+         "--disable-background-timer-throttling", "about:blank"],
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    for _ in range(10):          # wait up to 10s
+        await asyncio.sleep(1)
+        if await is_connected():
+            return True
+    return False
+
+
+async def fetch(req: CrawlRequest) -> CrawlResult:
+    t0 = time.monotonic()
+    started_here = not await is_connected()
+    if started_here:
+        await ensure_running()
+    try:
+        return await _fetch(req, t0)
+    finally:
+        # A Chrome that ACS opened just for this crawl is closed again; one already running is left alone.
+        if started_here and _launched:
+            kill_tree(_launched.pid)
+
+
+async def _fetch(req: CrawlRequest, t0: float) -> CrawlResult:
+    try:
+        from playwright.async_api import async_playwright
+        async with async_playwright() as pw:
+            browser = await pw.chromium.connect_over_cdp(CDP_URL, timeout=10000)
+            # Use first existing context (preserves cookies/sessions) or create one
+            ctx = browser.contexts[0] if browser.contexts else await browser.new_context()
+            page = await ctx.new_page()
+            try:
+                await page.goto(req.url, wait_until="domcontentloaded",
+                                timeout=max(req.timeout, 30) * 1000)
+                await page.wait_for_timeout(2000)
+                html = await page.content()
+                sc = None
+                if req.task in ("screenshot", "mobile"):
+                    quality = getattr(req, "screenshot_quality", 75)
+                    buf = await page.screenshot(type="jpeg", quality=quality, full_page=True)
+                    sc = base64.b64encode(buf).decode()
+                ms = int((time.monotonic() - t0) * 1000)
+                return CrawlResult(url=req.url, task=req.task, success=True, layer="cdp",
+                                   html=html, screenshot_b64=sc,
+                                   status_code=200, latency_ms=ms)
+            finally:
+                await page.close()
+    except Exception as e:
+        return CrawlResult(url=req.url, task=req.task, success=False, layer="cdp",
+                           error=str(e)[:200], latency_ms=int((time.monotonic() - t0) * 1000))
+
+
+async def is_connected() -> bool:
+    import httpx
+    try:
+        async with httpx.AsyncClient(timeout=2) as c:
+            r = await c.get(f"{CDP_URL}/json/version")
+            return r.status_code == 200
+    except Exception:
+        return False
