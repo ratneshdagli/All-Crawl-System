@@ -1,0 +1,28 @@
+﻿server:
+  host: "127.0.0.1"
+  port: 8900
+
+# Default wait after page load (ms)
+default_wait_ms: 2000
+
+# Hard budget across all layer attempts (seconds)
+total_budget_s: 150
+
+# Cache TTLs
+cache:
+  page_ttl_s: 3600       # 1 hour
+  domain_memory_ttl_s: 86400  # 24 hours
+  neg_cache_ttl_s: 300   # 5 minutes
+
+# Layer endpoints. Per-machine values (addresses, keys) belong in .env, not here.
+camoufox:
+  url: "http://127.0.0.1:9377"
+
+firecrawl:
+  url: "https://api.firecrawl.dev"   # FIRECRAWL_URL in .env for a self-hosted one
+  api_key: ""
+
+# MCP server
+mcp:
+  host: "127.0.0.1"
+  port: 8901

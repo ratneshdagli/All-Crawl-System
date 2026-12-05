@@ -1,0 +1,61 @@
+"""SearXNG meta-search client — queries the local instance at 127.0.0.1:8080."""
+import os
+import httpx
+from typing import List, Optional
+
+_BASE = os.environ.get("SEARXNG_URL", "http://127.0.0.1:8080").rstrip("/")
+
+
+async def search(query: str, engines=None, language: str = "en",
+                 max_results: int = 10) -> List[dict]:
+    """Returns list of {title, url, content, engine, score} dicts.
+    engines: comma-separated string or list of engine names.
+    Raises RuntimeError with a fix command when SearXNG is unreachable."""
+    if not query or not query.strip():
+        raise ValueError("query must not be empty")
+    params = {"q": query, "format": "json", "language": language}
+    if engines:
+        params["engines"] = ",".join(engines) if isinstance(engines, list) else engines
+    try:
+        async with httpx.AsyncClient(timeout=15) as c:
+            r = await c.get(f"{_BASE}/search", params=params)
+            r.raise_for_status()
+            data = r.json()
+    except (httpx.ConnectError, httpx.ConnectTimeout, httpx.TimeoutException):
+        raise RuntimeError(
+            f"SearXNG not reachable at {_BASE}. "
+            "Start it with: docker run -p 8080:8080 searxng/searxng"
+        ) from None
+    except httpx.HTTPStatusError as e:
+        raise RuntimeError(f"SearXNG returned HTTP {e.response.status_code}") from None
+    except ValueError:
+        raise RuntimeError("SearXNG returned non-JSON (enable the json format in settings.yml)") from None
+    results = data.get("results", [])[:max_results]
+    # H9: raise when no results and engines were unresponsive — silent empty is misleading
+    if not results:
+        unresponsive = data.get("unresponsive_engines", [])
+        if unresponsive:
+            names = ", ".join(str(e[0] if isinstance(e, (list, tuple)) else e) for e in unresponsive[:5])
+            raise RuntimeError(
+                f"SearXNG returned no results; unresponsive engines: {names}. "
+                "Check SearXNG engine config or try different engines."
+            )
+    return [
+        {
+            "title": r.get("title", ""),
+            "url": r.get("url", ""),
+            "content": r.get("content", ""),
+            "engine": r.get("engine", ""),
+            "score": float(r.get("score") or 0),
+        }
+        for r in results
+    ]
+
+
+async def is_available() -> bool:
+    try:
+        async with httpx.AsyncClient(timeout=3) as c:
+            r = await c.get(f"{_BASE}/healthz")
+            return r.status_code == 200
+    except Exception:
+        return False

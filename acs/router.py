@@ -1,0 +1,761 @@
+﻿"""Smart fallback chain: classify() → fatal stop → 150s budget → domain memory."""
+import asyncio
+import contextlib
+import hashlib
+import os
+import logging
+import re
+import time
+import urllib.parse
+from typing import Dict, List, Optional
+
+from cachetools import TTLCache
+
+from acs.models import CrawlRequest, CrawlResult
+from acs.utils.detect import _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence
+from acs.utils.metrics import extract_metrics
+from acs.utils.weight import measure_weight
+from acs.utils import captcha, limits, proxy, selfheal, session
+from acs.utils import failure_log as _flog
+from acs.utils.config import get as _cfg_get
+from acs.layers import (
+    curlcffi_layer, httpx_layer, playwright_layer, patchright_layer,
+    scrapling_layer, crawl4ai_layer, camoufox_layer, webcmd_layer, firecrawl_layer, chrome_layer, remote_layer,
+    endpoints_layer, vision_layer, jina_layer, trafilatura_layer, cdp_layer,
+)
+from acs.layers import gemini_vision as gemini_vision_layer
+from acs.layers import agent_reach_layer
+
+LAYER_MODULES = {
+    "curl_cffi":     curlcffi_layer,
+    "httpx":         httpx_layer,
+    "playwright":    playwright_layer,
+    "patchright":    patchright_layer,
+    "scrapling":     scrapling_layer,
+    "crawl4ai":      crawl4ai_layer,
+    "camoufox":      camoufox_layer,
+    "webcmd":        webcmd_layer,
+    "firecrawl":     firecrawl_layer,
+    "gemini_vision": gemini_vision_layer,  # Free Gemini Flash vision via local gateway
+    "vision":        vision_layer,          # Claude vision; skipped unless ANTHROPIC_API_KEY set
+    "jina":          jina_layer,            # Jina Reader — instant markdown (external API)
+    "trafilatura":   trafilatura_layer,     # Local clean-text extraction (no API needed)
+    "cdp":           cdp_layer,             # User's real Chrome via CDP (preserves sessions)
+    "remote":        remote_layer,          # ACS worker on the second PC (127.0.0.1:8902); falls back to local
+    "chrome":        chrome_layer,          # User's real Chrome via the ACS extension (their logins); never public
+}
+
+# Full escalation chain: fastest → stealthiest
+STEALTH_CHAINS = {
+    "none":   ["curl_cffi", "httpx"],
+    "low":    ["curl_cffi", "playwright", "patchright"],
+    "medium": ["patchright", "scrapling", "crawl4ai"],
+    "high":   ["scrapling", "crawl4ai", "camoufox", "webcmd", "firecrawl",
+               "vision", "cdp", "chrome"],
+    # C7: gemini_vision invents titles and links; removed from auto/high chains.
+    # Use force_layer="gemini_vision" explicitly when you want it.
+    "auto":   ["curl_cffi", "playwright", "patchright", "scrapling",
+               "crawl4ai", "camoufox", "webcmd", "firecrawl", "vision", "cdp", "chrome"],
+}
+
+TASK_SKIP: Dict[str, set] = {
+    "html":       set(),
+    "text":       set(),      # fetches HTML then post-processes with trafilatura
+    "markdown":   set(),      # fetches HTML then post-processes with markdownify
+    "visible_text": set(),    # fetches HTML then keeps every visible line in DOM order
+    "metrics":    set(),
+    # Only browser layers that actually capture screenshots; scrapling/crawl4ai/webcmd don't
+    "screenshot": {"curl_cffi", "httpx", "scrapling", "crawl4ai", "webcmd",
+                   "firecrawl", "jina", "trafilatura"},
+    "mobile":     {"curl_cffi", "httpx", "camoufox", "webcmd", "firecrawl", "jina", "trafilatura"},
+    "crawl":      set(),
+    "endpoints":  set(),
+}
+
+_ACTION_LAYERS = {"playwright", "patchright", "chrome"}   # layers that honour scroll/actions
+_VISION_LAYERS = {"gemini_vision", "vision"}
+# These return non-HTML content — only usable via force_layer or task=text/markdown
+_FORCE_ONLY = {"jina", "trafilatura"}
+
+FATAL_PATTERNS = (
+    "Name or service not known", "getaddrinfo failed", "NXDOMAIN",
+    "ERR_NAME_NOT_RESOLVED", "nodename nor servname provided",
+    "Blocked private/local address",
+)
+
+TOTAL_BUDGET_S = _cfg_get("total_budget_s", 150)
+
+# Domains known to block lightweight layers immediately — skip straight to stealth
+# Layers that run a browser on THIS machine (each holds a limits.browser_slot while it runs).
+BROWSER_LAYERS = {"playwright", "patchright", "crawl4ai", "camoufox", "webcmd", "cdp", "scrapling", "chrome",
+                  "vision", "gemini_vision"}
+
+_HEAVY_BOT_WALL_DOMAINS = {
+    "reddit.com", "www.reddit.com", "old.reddit.com",
+    "trustpilot.com", "www.trustpilot.com",
+    "linkedin.com", "www.linkedin.com",
+    "instagram.com", "www.instagram.com",
+    "twitter.com", "x.com", "www.twitter.com",
+    "quora.com", "www.quora.com",
+}
+
+_page_cache: TTLCache = TTLCache(maxsize=1000, ttl=_cfg_get("cache.page_ttl_s", 3600))
+_domain_memory: TTLCache = TTLCache(maxsize=5000, ttl=_cfg_get("cache.domain_memory_ttl_s", 86400))
+_neg_cache: TTLCache = TTLCache(maxsize=1000, ttl=_cfg_get("cache.neg_cache_ttl_s", 300))
+
+# Circuit breaker: skip a layer after _CB_THRESHOLD consecutive errors, keyed per domain so one
+# bad site doesn't disable a layer for all subsequent requests.
+_layer_failures: Dict[str, int] = {}   # key = "layer:domain", value = consecutive error count
+_CB_THRESHOLD = 5
+
+# Global timeout circuit breaker: skip a layer for 10 min after 3 consecutive timeouts across any domain
+_global_timeouts: Dict[str, int] = {}   # key = layer_name, count
+_global_timeout_until: Dict[str, float] = {}  # key = layer_name, monotonic deadline
+_GLOBAL_TIMEOUT_THRESHOLD = 3
+_GLOBAL_TIMEOUT_COOLDOWN = 600  # 10 minutes
+
+
+def _cache_key(req: CrawlRequest) -> str:
+    # M1: include wait_ms/proxy/timeout so different call options don't share a cache entry
+    return hashlib.sha1(
+        f"{req.url}|{req.task}|{req.mobile}|{req.stealth}|{req.force_layer or ''}|{req.wait_ms}|{req.proxy or ''}|{req.timeout}"
+        f"|{req.scroll}|{req.actions}".encode()
+    ).hexdigest()
+
+
+def _detect_challenge_type(html: str) -> str:
+    h = html.lower()
+    if "_cf_chl_opt" in h or "just a moment" in h or "challenges.cloudflare.com" in h:
+        return "cloudflare"
+    if "datadome.co" in h:
+        return "datadome"
+    if "px-captcha" in h:
+        return "perimeterx"
+    if "_incapsula_resource" in h or "rbzid" in h:
+        return "imperva"
+    if "aws-waf-token" in h or "awswafcookiedomainlist" in h:
+        return "aws_waf"
+    if "_abck" in h:
+        return "akamai"
+    if "ddos-guard.net" in h:
+        return "ddos_guard"
+    if "captcha" in h:
+        return "captcha"
+    return "bot_wall"
+
+
+def _classify(result: Optional[CrawlResult], layer_name: str) -> str:
+    """Classify a layer result: ok | blocked | shell | fatal | error"""
+    if result is None:
+        return "error"
+    err = result.error or ""
+    sc = result.status_code or 0
+    # 404/410 and DNS failures are permanent — stop escalating
+    if sc in (404, 410) or any(f in err for f in FATAL_PATTERNS):
+        return "fatal"
+    # Other 4xx (not 403 Forbidden or 429 Rate-limit — those are bot walls worth escalating)
+    # and 5xx errors are also fatal for the overall request
+    if sc >= 400 and sc not in (403, 429, 503, 999):     # 999 = LinkedIn's bot/auth wall
+        return "fatal"
+    if not result.success:
+        return "blocked" if result.html else "error"
+    if is_bot_challenge(result.html or "", result.status_code):
+        return "blocked"
+    # Treat content stubs (200-OK literal, <200 chars visible) as blocked so chain escalates
+    if is_low_quality(result.html or ""):
+        return "blocked"
+    # H1: any non-browser HTTP layer returning a JS shell should escalate
+    if layer_name not in BROWSER_LAYERS and (
+            needs_js(result.html or "") or result.content_confidence == "js_required"):
+        return "shell"
+    if result.content_confidence == "login_wall":
+        return "blocked"
+    return "ok"
+
+
+async def _fetch_pdf_text(req: CrawlRequest) -> Optional[CrawlResult]:
+    """H4: Fetch PDF and extract text. Returns error result when pdfplumber not installed."""
+    try:
+        import pdfplumber
+    except ImportError:
+        return CrawlResult(url=req.url, task=req.task, success=False, layer="pdfplumber",
+                           error="pdfplumber not installed; run: pip install pdfplumber")
+    try:
+        import httpx as _hx, io
+        from acs.utils.netguard import httpx_guard
+        hooks = {} if req.allow_private else {"request": [httpx_guard]}
+        async with _hx.AsyncClient(timeout=30, follow_redirects=True, proxy=req.proxy,
+                                   event_hooks=hooks) as c:
+            resp = await c.get(req.url)
+        ct = resp.headers.get("content-type", "").lower()
+        if "pdf" not in ct:
+            return None  # H4: URL path heuristic fired but response is not a PDF
+        from acs.utils.content import pdf_to_text
+        text = pdf_to_text(resp.content) or ""
+        if text:
+            return CrawlResult(url=req.url, task=req.task, success=True,
+                               layer="pdfplumber", html=text, status_code=resp.status_code)
+    except Exception as e:
+        return CrawlResult(url=req.url, task=req.task, success=False, layer="pdfplumber",
+                           error=f"PDF extraction failed: {e}")
+    return None
+
+
+# Layers that actually send traffic through req.proxy; the rest would leak the real IP.
+_PROXY_LAYERS = {"curl_cffi", "httpx", "playwright", "patchright", "scrapling"}
+
+
+# Layers safe to offer to internet callers: they run here with a redirect check, or at a third party.
+_PUBLIC_LAYERS = {"curl_cffi", "httpx", "playwright", "patchright", "scrapling", "trafilatura", "jina"}
+
+
+def is_public() -> bool:
+    """True in the internet-facing MCP sidecar (set by mcp_http.py)."""
+    return os.environ.get("ACS_PUBLIC") == "1"
+
+
+async def run(req: CrawlRequest) -> CrawlResult:
+    # A video page's text is not the video: its transcript is what the caller wants.
+    # yt-dlp (built in) first, then agent-reach inside _route, else a clear note.
+    video = (req.task in ("text", "markdown") and not req.force_layer
+             and agent_reach_layer.is_video(req.url))
+    if video:
+        from acs import download
+        t0 = time.monotonic()
+        t = await download.download(req.url, kind="transcript")
+        if t.get("success"):
+            head = (f"# {t.get('title') or ''}\nChannel: {t.get('uploader') or '?'}\n\n"
+                    f"## Transcript ({t.get('language')})\n\n")
+            return CrawlResult(url=req.url, task=req.task, success=True, layer="yt-dlp", status_code=200,
+                               html=head + t["transcript"], latency_ms=int((time.monotonic() - t0) * 1000))
+    result = await _route(req)
+    if video and result.success and result.layer != "agent_reach":
+        note = "Note: no transcript was retrieved. This is only the text of the video page.\n\n"
+        result = result.model_copy(update={"html": note + (result.html or "")})   # copy: leave the cache alone
+    return result
+
+
+async def _route(req: CrawlRequest) -> CrawlResult:
+    if is_public():
+        if req.proxy or req.allow_private or (req.force_layer and req.force_layer not in _PUBLIC_LAYERS):
+            return CrawlResult(url=req.url, task=req.task, success=False, layer="none",
+                               error="proxy, allow_private and this layer are disabled on the public endpoint")
+        req = req.model_copy(update={"use_cookies": False})   # never act as the owner
+    if req.proxy and req.force_layer and req.force_layer not in _PROXY_LAYERS:
+        return CrawlResult(url=req.url, task=req.task, success=False, layer="none",
+                           error=f"layer '{req.force_layer}' cannot use a proxy")
+    # Bug 18: fail fast on invalid URLs
+    try:
+        parsed = urllib.parse.urlparse(req.url)
+        parsed.hostname
+    except ValueError:
+        return CrawlResult(url=req.url, task=req.task, success=False, layer="none", error="Malformed URL")
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return CrawlResult(url=req.url, task=req.task, success=False, layer="none",
+                           error=f"Invalid URL — must start with http:// or https://")
+
+    # Bug I: SSRF guard — block private/loopback targets unless explicitly allowed
+    if not req.allow_private:
+        from acs.utils.netguard import private_host_reason
+        ssrf = await private_host_reason(req.url)
+        if ssrf:
+            result = CrawlResult(url=req.url, task=req.task, success=False, layer="none", error=ssrf)
+            _flog.record_request(result)   # Log SSRF blocks
+            return result
+    # A host that does not exist fails at once with a clear message (otherwise layers just time out).
+    if not req.proxy and not proxy.POOL and parsed.hostname:
+        import socket
+        for attempt in (0, 1):
+            try:
+                await asyncio.get_running_loop().getaddrinfo(parsed.hostname, None, type=socket.SOCK_STREAM)
+                break
+            except socket.gaierror:
+                if attempt:
+                    return CrawlResult(url=req.url, task=req.task, success=False, layer="none",
+                                       error=f"Host not found: {parsed.hostname} does not resolve (DNS). "
+                                             f"Check the URL for a typo, or use search() to find the right address.")
+                await asyncio.sleep(1)
+
+    # Bug 11: validate force_layer
+    if req.force_layer and req.force_layer not in LAYER_MODULES:
+        return CrawlResult(url=req.url, task=req.task, success=False, layer="none",
+                           error=f"Unknown force_layer '{req.force_layer}'. Valid: {', '.join(LAYER_MODULES)}")
+
+    if req.task == "endpoints":
+        result = await endpoints_layer.discover(req)
+        if result and result.links:
+            return result
+
+    # Social platforms: try agent_reach first (uses user's Chrome session, human-like)
+    channel = agent_reach_layer.detect_channel(req.url)
+    if (channel and not req.force_layer and not req.proxy and req.task in ("text", "html", "markdown")
+            and (not is_public() or channel in agent_reach_layer.PUBLIC_CHANNELS)):
+        ar_result = await agent_reach_layer.fetch(req)
+        if ar_result.success and is_bot_challenge(ar_result.html or ""):
+            ar_result = None          # e.g. Reddit "You've been blocked by network security": not content
+        if ar_result and ar_result.success:
+            _flog.record_request(ar_result)
+            _page_cache[_cache_key(req)] = ar_result
+            return ar_result
+        # agent-reach failed (not set up, channel missing) — fall through to normal chain
+
+    # H4: detect PDF by path pattern — catches /pdf/ paths (e.g. arxiv) not just .pdf extension
+    _path_lc = parsed.path.lower()
+    if (_path_lc.endswith(".pdf") or "/pdf/" in _path_lc) and req.task in ("text", "html", "markdown"):
+        pdf_result = await _fetch_pdf_text(req)
+        if pdf_result:
+            return pdf_result
+
+    domain = parsed.netloc
+
+    # Negative cache — keyed on (url, task) so one bad URL doesn't block the whole domain
+    _nk = (req.url, req.task)
+    if _nk in _neg_cache and not req.force_layer:
+        err = _neg_cache[_nk]
+        return CrawlResult(url=req.url, task=req.task, success=False, layer="none",
+                           error=f"cached: {err}", layers_tried=["<neg_cache>"])
+
+    # Page cache
+    key = _cache_key(req)
+    if key in _page_cache and not req.force_layer:
+        cached = _page_cache[key]
+        cached.layers_tried = ["<cache>"]
+        cached.cached = True
+        return cached
+
+    result = await _layer_chain(req)
+    _flog.record_request(result)
+    if result.success:
+        # H2: post-process for text/markdown regardless of force_layer
+        # (skip only for layers that already return processed text: jina, trafilatura)
+        _already_processed = result.layer in ("jina", "trafilatura") or "+trafilatura" in (result.layer or "") or "+markdown" in (result.layer or "")
+        if req.task == "text" and result.html and not _already_processed:
+            result = _postprocess_text(result)
+        elif req.task == "markdown" and result.html and not _already_processed:
+            result = _postprocess_markdown(result)
+        elif req.task == "visible_text" and result.html and "+" not in (result.layer or ""):
+            result = result.model_copy(update={"html": visible_lines(result.html),
+                                               "layer": result.layer + "+visible_text"})
+        _page_cache[key] = result
+        # H5: don't pin domain to a forced or CDP layer — that biases future unforced requests
+        if domain and not req.force_layer and result.layer != "cdp":
+            _domain_memory[domain] = (result.layer or "").split("+")[0]   # "chrome+trafilatura" -> "chrome"
+    else:
+        # Only cache confirmed bot challenges, not transient "All layers exhausted" failures
+        transient = any(t.endswith((":busy", ":timeout")) for t in (result.layers_tried or []))
+        if result.error and "All layers exhausted" not in result.error and not transient:
+            _neg_cache[_nk] = result.error
+    return result
+
+
+def _kept_too_little(extracted: str, html: str) -> bool:
+    """Main-content extraction dropped most of a big page (SPA profiles, feeds): say so honestly."""
+    total = len(visible_text(html))
+    return total > 3000 and len(extracted) < 0.25 * total
+
+
+def _postprocess_text(result: CrawlResult) -> CrawlResult:
+    try:
+        import trafilatura, re
+        text = trafilatura.extract(result.html, include_links=True, include_images=False,
+                                   favor_recall=True, include_tables=True)
+        if text:
+            upd = {"html": text, "layer": result.layer + "+trafilatura"}
+            if _kept_too_little(text, result.html):
+                upd["content_confidence"] = "low"
+            result = result.model_copy(update=upd)
+        else:
+            # SPA shell or minimal page — strip script/style content then tags
+            raw = re.sub(r'<(script|style)[^>]*>.*?</(script|style)>', ' ', result.html, flags=re.DOTALL | re.IGNORECASE)
+            raw = re.sub(r'<[^>]+>', ' ', raw)
+            raw = re.sub(r'\s+', ' ', raw).strip()
+            if raw:
+                result = result.model_copy(update={"html": raw, "layer": result.layer + "+raw_text"})
+    except Exception:
+        pass
+    return result
+
+
+def _postprocess_markdown(result: CrawlResult) -> CrawlResult:
+    try:
+        # Main content only (no menus / language lists / footers); whole-page markdownify is the fallback.
+        import trafilatura
+        md = trafilatura.extract(result.html, output_format="markdown", include_links=True,
+                                 include_images=False, include_tables=True, include_formatting=True,
+                                 favor_recall=True, url=result.url)
+        if md and len(md) > 200:
+            upd = {"html": md.strip(), "layer": result.layer + "+markdown"}
+            if _kept_too_little(md, result.html):
+                upd["content_confidence"] = "low"
+            return result.model_copy(update=upd)
+    except Exception:
+        pass
+    try:
+        # markdownify's strip= drops the tag but keeps its text, so remove script/style blocks first
+        from markdownify import markdownify
+        md = markdownify(_INVISIBLE.sub(" ", result.html), heading_style="ATX")
+        if md.strip():
+            return result.model_copy(update={"html": md.strip(), "layer": result.layer + "+markdownify"})
+    except Exception:     # markdownify missing or failed: plain visible text beats failing a good fetch
+        pass
+    return result.model_copy(update={"html": visible_lines(result.html), "layer": result.layer + "+visible_text"})
+
+
+async def _layer_chain(req: CrawlRequest) -> CrawlResult:
+    domain = urllib.parse.urlparse(req.url).netloc
+
+    if req.force_layer == "remote":
+        chain = ["remote"] + list(STEALTH_CHAINS.get(req.stealth, STEALTH_CHAINS["auto"]))
+    elif req.force_layer and req.force_layer in LAYER_MODULES:
+        chain = [req.force_layer]
+    else:
+        # For known heavy bot-wall domains with default stealth, skip fast layers
+        if req.stealth == "auto" and domain in _HEAVY_BOT_WALL_DOMAINS:
+            chain = list(STEALTH_CHAINS["high"])
+        else:
+            chain = list(STEALTH_CHAINS.get(req.stealth, STEALTH_CHAINS["auto"]))
+
+    skip = TASK_SKIP.get(req.task, set())
+    if not req.force_layer:
+        skip = skip | _FORCE_ONLY
+    chain = [l for l in chain if l not in skip]
+    if (req.scroll or req.actions) and not req.force_layer:
+        # Only these layers run scroll/actions; any other layer would silently ignore them.
+        chain = [l for l in chain if l in _ACTION_LAYERS] or [l for l in ("playwright", "patchright", "chrome")
+                                                               if not (l == "chrome" and is_public())]
+    # If task requires a browser but stealth chain had none, expand to auto
+    if not chain:
+        chain = [l for l in STEALTH_CHAINS["auto"] if l not in skip]
+    if req.proxy or proxy.POOL:
+        chain = [l for l in chain if l in _PROXY_LAYERS]
+    if is_public():
+        # stealth="high" has few public-safe layers; fall back to the public part of "auto"
+        chain = ([l for l in chain if l in _PUBLIC_LAYERS]
+                 or [l for l in STEALTH_CHAINS["auto"] if l in _PUBLIC_LAYERS and l not in skip])
+    best = _domain_memory.get(domain)
+    if best and best in chain and not req.force_layer:
+        idx = chain.index(best)
+        chain = chain[idx:] + chain[:idx]
+
+    layers_tried: List[str] = []
+    escalation_log: List[str] = []
+    best_partial: Optional[CrawlResult] = None
+    challenge_seen: bool = False
+    challenge_type_seen: Optional[str] = None   # M15: first challenge type for captcha field
+    first_error_sc: Optional[int] = None         # M2: first non-200 HTTP status seen
+    # Bug 11: an explicit req.timeout caps the whole chain; the default (30 s, a per-page wait)
+    # must not, or protected sites run out of time before camoufox/webcmd/firecrawl/chrome are tried.
+    budget = req.timeout if "timeout" in req.model_fields_set else TOTAL_BUDGET_S
+    extra = 25 * req.scroll + 12 * len(req.actions or [])   # scroll/actions run on top of the page load
+    budget += extra
+    deadline = time.monotonic() + budget
+    chain_start = time.monotonic()
+
+    # Low memory: a new local browser would be refused (or wait up to 60 s), so for screenshots try the
+    # user's already-running Chrome first; it needs no new process.
+    if req.task in ("screenshot", "mobile") and "chrome" in chain and not req.force_layer and not limits.memory_ok():
+        chain.remove("chrome")
+        chain.insert(0, "chrome")
+        escalation_log.append("chrome: tried first (RAM/commit too low for a new browser)")
+
+    for layer_name in chain:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        _cb_key = f"{layer_name}:{domain}"
+        if _layer_failures.get(_cb_key, 0) >= _CB_THRESHOLD and not req.force_layer:
+            layers_tried.append(f"{layer_name}:circuit_open")
+            escalation_log.append(f"{layer_name}: circuit open (skipping after {_CB_THRESHOLD}+ failures)")
+            continue
+        # Bug 7: skip layers that are globally timed-out (crawl4ai/webcmd perpetual timeouts)
+        if time.monotonic() < _global_timeout_until.get(layer_name, 0) and not req.force_layer:
+            layers_tried.append(f"{layer_name}:global_timeout_cooldown")
+            escalation_log.append(f"{layer_name}: skipped (global timeout cooldown)")
+            continue
+        module = LAYER_MODULES[layer_name]
+        if getattr(module, "_AVAILABLE", True) is False and not await selfheal.try_install(layer_name, module):
+            layers_tried.append(f"{layer_name}:missing")
+            escalation_log.append(f"{layer_name}: not installed")
+            continue
+        if layer_name == "vision" and not vision_layer.enabled():
+            continue
+        if layer_name == "gemini_vision" and not gemini_vision_layer.enabled():
+            continue
+        # Fresh proxy per attempt: a blocked proxy is rotated out before the next layer runs.
+        proxy_url = req.proxy or proxy.pick(domain)
+        layer_req = req.model_copy(update={"proxy": proxy_url}) if proxy_url else req
+        try:
+            # Browser layers wait for one of the machine-wide slots (shared by all ACS processes);
+            # the layer's own time starts once it has one.
+            if layer_name == "chrome":
+                limits.light_check()     # chrome runs inside the user's open Chrome: no new process, no slot
+                gate = contextlib.nullcontext()
+            else:
+                gate = limits.browser_slot(wait=remaining) if layer_name in BROWSER_LAYERS else contextlib.nullcontext()
+            async with gate:
+                layer_timeout = min(60 + extra, max(1.0, deadline - time.monotonic()))
+                result = await asyncio.wait_for(module.fetch(layer_req), timeout=layer_timeout)
+            # Bug B: attach content_confidence for HTML results before _classify runs
+            if result and result.success and result.html and not result.content_confidence:
+                result = result.model_copy(update={"content_confidence": _content_confidence(result.html)})
+        except limits.Busy as e:
+            layers_tried.append(f"{layer_name}:busy")
+            escalation_log.append(f"{layer_name}: skipped, {e}")
+            continue
+        except asyncio.TimeoutError:
+            layers_tried.append(f"{layer_name}:timeout")
+            escalation_log.append(f"{layer_name}: timed out after {int(layer_timeout)}s")
+            # H6: only count toward global cooldown when the layer had a fair budget (≥ 20 s)
+            # so short caller timeouts don't disable a layer for all subsequent requests
+            if layer_timeout >= 20:
+                _global_timeouts[layer_name] = _global_timeouts.get(layer_name, 0) + 1
+                if _global_timeouts[layer_name] >= _GLOBAL_TIMEOUT_THRESHOLD:
+                    _global_timeout_until[layer_name] = time.monotonic() + _GLOBAL_TIMEOUT_COOLDOWN
+                    _global_timeouts[layer_name] = 0
+            continue
+        except Exception as e:
+            logging.getLogger("acs.router").warning("%s crashed on %s", layer_name, req.url, exc_info=True)
+            layers_tried.append(f"{layer_name}:exception")
+            escalation_log.append(f"{layer_name}: exception — {str(e)[:300]}")
+            continue
+
+        verdict = _classify(result, layer_name)
+        layers_tried.append(f"{layer_name}:{verdict}")
+        # M2: track first non-200 HTTP status so it survives chain exhaustion
+        if result and result.status_code and result.status_code != 200 and first_error_sc is None:
+            first_error_sc = result.status_code
+        # Circuit breaker: track consecutive errors per domain
+        if verdict in ("error",):
+            _layer_failures[_cb_key] = _layer_failures.get(_cb_key, 0) + 1
+        elif verdict == "ok":
+            _layer_failures.pop(_cb_key, None)
+        if not req.proxy and result is not None and verdict in ("ok", "blocked"):
+            proxy.report(domain, proxy_url, verdict == "ok")
+
+        if verdict == "ok" and result:
+            result.layers_tried = layers_tried
+            result.escalation_log = escalation_log + [f"{layer_name}: {l}" for l in (result.escalation_log or [])]
+            if req.task == "metrics" and result.html:
+                result.metrics = await _metrics_for(req, result.html, result.dom_metrics)
+            return result
+
+        if verdict == "fatal":
+            if result:
+                updates: dict = {"layers_tried": layers_tried, "escalation_log": escalation_log}
+                sc = result.status_code or 0
+                # Bug 4 / M3: 4xx/5xx are real HTTP errors — mark as failure with an error string
+                if sc >= 400:
+                    updates["success"] = False
+                    if not result.error:
+                        updates["error"] = f"HTTP {sc}"
+                return result.model_copy(update=updates)
+            break
+
+        # Challenge detected — log and keep escalating to stealth/CDP layers
+        if verdict == "blocked" and result and is_bot_challenge(result.html or "", result.status_code):
+            challenge_type = _detect_challenge_type(result.html or "")
+            escalation_log.append(f"{layer_name}: challenge detected ({challenge_type}) — escalating")
+            challenge_seen = True
+            challenge_type_seen = challenge_type_seen or challenge_type  # M15: keep first seen type
+            if result.html:
+                best_partial = result
+            # A real bot wall (DataDome, Cloudflare...): the user's real Chrome is the layer most likely
+            # to pass, so try it next instead of after the slow layers eat the budget. Moving a later
+            # item to just after the current one is safe while iterating the list.
+            pos = chain.index(layer_name)
+            if "chrome" in chain[pos + 2:]:
+                chain.remove("chrome")
+                chain.insert(pos + 1, "chrome")
+                escalation_log.append("chrome: moved up (bot wall seen)")
+            continue
+
+        # Blocked but not a hard challenge — escalate with reason
+        if verdict == "blocked":
+            reason = f"HTTP {result.status_code}" if result and result.status_code else "blocked"
+            escalation_log.append(f"{layer_name}: {reason} — escalating")
+        elif verdict == "shell":
+            escalation_log.append(f"{layer_name}: JS shell returned, needs browser render — escalating")
+        elif verdict == "error":
+            err_detail = (result.error or "")[:100] if result else ""
+            escalation_log.append(f"{layer_name}: {err_detail or 'failed'} — escalating")
+
+        if result and result.html:
+            best_partial = result
+
+    error = _why_failed(req, layers_tried, escalation_log, challenge_seen, challenge_type_seen)
+    if req.task == "metrics" and not challenge_seen:
+        # No layer returned the page, but the measuring browser may still get partial numbers (heavy pages).
+        m = await _metrics_for(req, (best_partial.html if best_partial and best_partial.html else ""), None)
+        if m.weight_bytes or m.request_count or m.fcp_ms or m.title:
+            return CrawlResult(url=req.url, task="metrics", success=True, layer="measure_only", metrics=m,
+                               layers_tried=layers_tried, escalation_log=escalation_log + [error],
+                               latency_ms=int((time.monotonic() - chain_start) * 1000))
+    # M4: fill latency for exhausted chains
+    chain_ms = int((time.monotonic() - chain_start) * 1000)
+    if best_partial:
+        best_partial.success = False
+        best_partial.layers_tried = layers_tried
+        best_partial.escalation_log = escalation_log
+        best_partial.error = error
+        best_partial.challenge_detected = challenge_seen
+        # M2: attach first seen HTTP error status when exhausted result lacks one
+        if first_error_sc and not best_partial.status_code:
+            best_partial.status_code = first_error_sc
+        # M15: populate captcha field when a challenge was detected
+        if challenge_type_seen and not best_partial.captcha:
+            best_partial.captcha = challenge_type_seen
+        if not best_partial.latency_ms:
+            best_partial = best_partial.model_copy(update={"latency_ms": chain_ms})
+        return best_partial
+
+    return CrawlResult(url=req.url, task=req.task, success=False, layer="none",
+                       error=error, layers_tried=layers_tried, escalation_log=escalation_log,
+                       challenge_detected=challenge_seen, latency_ms=chain_ms,
+                       status_code=first_error_sc, captcha=challenge_type_seen)
+
+
+async def _metrics_for(req, html, dm):
+    """Page metrics from the fetched HTML plus a measuring browser pass (weight, requests, paint timings).
+    Heavy pages that do not finish loading still return what was collected (metrics.partial says so)."""
+    dm = dm or {}
+    w = await measure_weight(req.url, timeout=max(15, min(req.timeout if "timeout" in req.model_fields_set else 45, 90)))
+    m = extract_metrics(
+        html,
+        weight_bytes=w.get("weight_bytes"),
+        scroll_width=w.get("scroll_width"),
+        scroll_height=w.get("scroll_height"),
+        # Prefer same-pass DOM values from the layer (playwright/patchright); fall back to the measuring pass
+        dom_title=dm.get("title") or w.get("dom_title"),
+        dom_meta=dm.get("meta") or w.get("dom_meta"),
+        dom_img_big_count=dm.get("imgBig") if dm.get("imgBig") is not None else w.get("dom_img_big_count"),
+        dom_img_big_no_alt_count=dm.get("imgBigNoAlt") if dm.get("imgBigNoAlt") is not None else w.get("dom_img_big_no_alt_count"),
+        dom_img_big_offenders=dm.get("imgBigOffenders") or w.get("dom_img_big_offenders"),
+        dom_viewport_width=dm.get("vpW") or w.get("dom_viewport_width") or 1366,
+        dom_viewport_height=dm.get("vpH") or w.get("dom_viewport_height") or 768,
+    )
+    return m.model_copy(update={k: w.get(k) for k in ("request_count", "fcp_ms", "lcp_ms", "load_ms", "partial")})
+
+
+def _why_failed(req, layers_tried, log, challenge_seen, challenge_type) -> str:
+    """One message a calling agent can act on: what happened and what to do next."""
+    if layers_tried and all(t.endswith(":busy") for t in layers_tried):
+        return log[-1] + " Wait a minute and call again."   # low memory / browser slots busy
+    tried = ", ".join(layers_tried) or "none"
+    if challenge_seen:
+        msg = (f"All layers exhausted: the site showed a bot check ({challenge_type or 'challenge'}) "
+               f"to every method tried ({tried}). ")
+        if is_public():
+            return msg + "Try again later; this site blocks automated access."
+        if "chrome" in (req.force_layer or "") or any(t.startswith("chrome:ok") for t in layers_tried):
+            return msg + "Try again in a few minutes, or use search() to find the same content elsewhere."
+        return msg + (f"Next: crawl(url='{req.url}', force_layer='chrome', timeout=90) opens it in the "
+                      "user's real Chrome, which passes most bot checks. Never ask for a CAPTCHA to be solved.")
+    if any(t.endswith(":timeout") for t in layers_tried):
+        return (f"All layers exhausted: the page was too slow ({tried}). "
+                f"Next: call again with timeout=90, or force_layer='chrome'.")
+    why = " | ".join(l.removesuffix(" \u2014 escalating") for l in log[-3:])
+    msg = f"All layers exhausted ({tried}). Why: {why or 'see escalation_log'}."
+    refused = any(re.search(r"HTTP (403|429|999)|blocked|login", l, re.I) for l in log)
+    if refused and not is_public() and not any(t.startswith("chrome") for t in layers_tried):
+        msg += (f" The site refused automated access; crawl(url='{req.url}', force_layer='chrome') "
+                "opens it in the user's real Chrome with their logins.")
+    return msg
+
+
+def reset_cooldowns() -> None:
+    """Clear global timeout cooldowns. Called from DELETE /cache."""
+    _global_timeouts.clear()
+    _global_timeout_until.clear()
+
+
+def domain_stats() -> list:
+    """Return per-domain success/failure memory for the status endpoint (capped at 100)."""
+    out = {}
+    for domain, layer in _domain_memory.items():
+        out[domain] = {"host": domain, "ok": True, "lastLayer": layer}
+    for (url, _task), err in _neg_cache.items():
+        d = urllib.parse.urlparse(url).netloc
+        if d not in out:
+            out[d] = {"host": d, "ok": False, "lastLayer": None, "error": err}
+    items = list(out.values())
+    return items[-100:]  # keep the most recent 100
+
+
+async def health_check() -> dict:
+    layers = {name: getattr(mod, "_AVAILABLE", True) is not False for name, mod in LAYER_MODULES.items()}
+    # vision layers: only report true when keys are configured, not just importable
+    layers["vision"] = vision_layer.enabled()
+    layers["gemini_vision"] = gemini_vision_layer.enabled()
+    import httpx as _httpx
+    # camoufox live check
+    try:
+        async with _httpx.AsyncClient(timeout=3) as c:
+            r = await c.get(f"{camoufox_layer._LOCAL}/health")
+            layers["camoufox_live"] = r.status_code == 200
+    except Exception:
+        layers["camoufox_live"] = False
+    # CDP live check — only probe, never launch Chrome from health endpoint
+    layers["cdp_live"] = await cdp_layer.is_connected()
+    layers["chrome_live"] = await chrome_layer.connected()   # ACS extension in the user's Chrome
+    # SearXNG live check
+    try:
+        async with _httpx.AsyncClient(timeout=3) as c:
+            from acs.utils.searxng import _BASE as _sx
+            for attempt in range(2):          # one retry: a busy SearXNG can miss a 3 s probe
+                try:
+                    r = await c.get(f"{_sx}/healthz")
+                    layers["searxng_live"] = r.status_code == 200
+                except Exception:
+                    layers["searxng_live"] = False
+                if layers["searxng_live"]:
+                    break
+    except Exception:
+        layers["searxng_live"] = False
+    missing = selfheal.missing(LAYER_MODULES)
+    # Vision keys
+    if not vision_layer.enabled():
+        missing["vision"] = selfheal.fix_text("vision_key")
+    if not gemini_vision_layer.enabled():
+        missing["gemini_vision"] = "set GEMINI_API_KEY in .env (or run a key gateway at 127.0.0.1:8795)"
+    # Firecrawl live probe
+    from acs.layers.firecrawl_layer import FIRECRAWL_KEY, FIRECRAWL_URL, _CLOUD
+    if not FIRECRAWL_KEY and FIRECRAWL_URL == _CLOUD:
+        missing["firecrawl"] = "set FIRECRAWL_API_KEY (or FIRECRAWL_URL for a self-hosted instance)"
+        layers["firecrawl"] = False
+    else:
+        try:
+            fc_base = FIRECRAWL_URL if FIRECRAWL_URL != _CLOUD else "http://localhost:3002"
+            async with _httpx.AsyncClient(timeout=3) as c:
+                r = await c.get(f"{fc_base}/")
+            ok = r.status_code < 400
+            layers["firecrawl_live"] = ok
+            if not ok:
+                layers["firecrawl"] = False   # H11: bad status — mark layer unavailable
+        except Exception:
+            layers["firecrawl_live"] = False
+            layers["firecrawl"] = False   # H11: live probe failed — mark layer unavailable
+    # SearXNG
+    if not layers["searxng_live"]:
+        missing["searxng"] = "start SearXNG: docker run -p 8080:8080 searxng/searxng"
+    now = time.monotonic()
+    cooldowns = {l: int(_global_timeout_until[l] - now)
+                 for l in _global_timeout_until if _global_timeout_until[l] > now}
+    return {
+        "layers": layers,
+        "missing": missing,
+        "features": {
+            "proxies": bool(proxy.POOL),
+            "captcha_solver": captcha.configured(),
+            "vision": vision_layer.enabled(),
+            "gemini_vision": gemini_vision_layer.enabled(),
+            "firecrawl": bool(FIRECRAWL_KEY or FIRECRAWL_URL != _CLOUD),
+            "searxng": layers["searxng_live"],
+            "auto_install": os.environ.get("ACS_AUTO_INSTALL") == "1",
+            "cookie_db": session.DB_PATH.parent.exists(),
+        },
+        "cooldowns": cooldowns,
+        "limits": {"max_browsers": limits.MAX_BROWSERS, "ram_free_mb": limits.free_mb()[0],
+                   "commit_free_mb": limits.free_mb()[1], "max_memory_pct": limits.MAX_MEMORY_PCT,
+                   "min_commit_mb": limits.MIN_COMMIT_MB, "browser_mb": limits.BROWSER_MB},
+    }
+

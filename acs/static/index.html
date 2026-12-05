@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACS — All-Crawl-System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.1"></script>
+<style>
+  :root {
+    --bg:#09090b;--surface:#18181b;--surface2:#27272a;--border:#3f3f46;
+    --text:#fafafa;--muted:#a1a1aa;--accent:#6366f1;--accent2:#818cf8;
+    --ok:#22c55e;--err:#ef4444;--warn:#f59e0b;--r:8px;
+    --font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);margin:0;min-height:100vh;}
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);}
+  .inp{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);
+       padding:8px 12px;font-family:var(--font);font-size:14px;outline:none;transition:border-color .2s;width:100%;}
+  .inp:focus{border-color:var(--accent);}
+  .btn{border:none;border-radius:6px;padding:8px 16px;font-family:var(--font);font-size:14px;font-weight:500;
+       cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;}
+  .primary{background:var(--accent);color:#fff;}.primary:hover{background:var(--accent2);}
+  .primary:disabled{opacity:.5;cursor:not-allowed;}
+  .ghost{background:var(--surface2);color:var(--text);}.ghost:hover{background:var(--border);}
+  .danger{background:#450a0a;color:var(--err);}.danger:hover{background:#7f1d1d;}
+  .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;}
+  .b-ok{background:#052e16;color:var(--ok);}.b-err{background:#450a0a;color:var(--err);}
+  .b-warn{background:#451a03;color:var(--warn);}.b-indigo{background:#1e1b4b;color:var(--accent2);}
+  .b-blue{background:#0c1a2e;color:#60a5fa;}.b-purple{background:#2e1065;color:#c084fc;}
+  .b-gray{background:var(--surface2);color:var(--muted);}
+  .tab{padding:8px 16px;font-size:14px;font-weight:500;cursor:pointer;border:none;background:none;
+       color:var(--muted);border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+  .tab.on{color:var(--text);border-bottom-color:var(--accent);}
+  .tab:hover:not(.on){color:var(--text);}
+  .stab{padding:5px 10px;font-size:13px;cursor:pointer;border:none;background:none;
+        color:var(--muted);border-bottom:2px solid transparent;}
+  .stab.on{color:var(--text);border-bottom-color:var(--accent);}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .don{background:var(--ok);}.doff{background:var(--err);}.dwarn{background:var(--warn);}
+  .sc{font-family:var(--mono);}
+  .jv{font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-all;color:#a5f3fc;}
+  .lbl{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:4px;display:block;}
+  .sec{display:flex;flex-direction:column;gap:12px;}
+  .row{display:flex;gap:12px;align-items:flex-start;}
+  .col{flex:1;display:flex;flex-direction:column;gap:4px;}
+  .sthumb{cursor:pointer;border-radius:4px;border:1px solid var(--border);max-width:180px;max-height:110px;object-fit:cover;transition:transform .15s;}
+  .sthumb:hover{transform:scale(1.04);}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:1000;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .step{animation:fadeUp .2s ease;}
+  select.inp{cursor:pointer;}
+  textarea.inp{resize:vertical;}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header style="background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div style="width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:14px;">A</div>
+    <span style="font-weight:600;font-size:15px;">ACS</span>
+    <span style="color:var(--muted);font-size:12px;">All-Crawl-System</span>
+  </div>
+  <div style="flex:1;"></div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div id="hDot" class="dot dwarn" title="Connecting…"></div>
+    <select id="srv" class="inp" style="width:auto;padding:4px 8px;font-size:13px;" onchange="setSrv(this.value)">
+      <option value="http://127.0.0.1:8900">Local (127.0.0.1)</option>
+      <option value="custom">Custom…</option>
+    </select>
+    <input id="srvCustom" class="inp" style="width:200px;display:none;padding:4px 8px;font-size:13px;" placeholder="http://host:8900" oninput="BASE=this.value;chk()">
+  </div>
+</header>
+
+<!-- Tabs -->
+<nav style="background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;gap:4px;overflow-x:auto;">
+  <button class="tab on" onclick="showTab('crawl',this)">Crawl</button>
+  <button class="tab" onclick="showTab('agent',this)">Agent</button>
+  <button class="tab" onclick="showTab('extract',this)">Extract</button>
+  <button class="tab" onclick="showTab('batch',this)">Batch</button>
+  <button class="tab" onclick="showTab('spider',this)">Spider</button>
+  <button class="tab" onclick="showTab('schedules',this)">Schedules</button>
+  <button class="tab" onclick="showTab('sessions',this)">Sessions</button>
+  <button class="tab" onclick="showTab('health',this)">Health</button>
+  <button class="tab" onclick="showTab('search',this)">🔍 Search</button>
+  <button class="tab" onclick="showTab('research',this)">🧪 Research</button>
+  <button class="tab" onclick="showTab('browser',this)">🌐 Browser</button>
+</nav>
+
+<main style="max-width:1200px;margin:0 auto;padding:24px;">
+
+<!-- ═══ CRAWL ═══ -->
+<div id="t-crawl" class="sec">
+  <div class="card" style="padding:16px;">
+    <div class="row" style="align-items:center;">
+      <input id="cUrl" class="inp" placeholder="https://example.com" style="flex:1;font-size:15px;" onkeydown="if(event.key==='Enter')crawl()">
+      <button class="btn primary" onclick="crawl()" id="cBtn">▶ Crawl</button>
+    </div>
+    <details style="margin-top:10px;">
+      <summary style="color:var(--muted);font-size:13px;cursor:pointer;">Options</summary>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:10px;">
+        <div class="col" style="min-width:120px;max-width:150px;"><label class="lbl">Task</label>
+          <select id="cTask" class="inp"><option>html</option><option>text</option><option>markdown</option><option>screenshot</option><option>metrics</option><option>endpoints</option><option>mobile</option><option>crawl</option></select></div>
+        <div class="col" style="min-width:120px;max-width:150px;"><label class="lbl">Stealth</label>
+          <select id="cStealth" class="inp"><option>auto</option><option>none</option><option>low</option><option>medium</option><option>high</option></select></div>
+        <div class="col" style="min-width:150px;max-width:200px;"><label class="lbl">Force Layer</label>
+          <select id="cLayer" class="inp"><option value="">auto</option><option>curl_cffi</option><option>httpx</option><option>playwright</option><option>patchright</option><option>scrapling</option><option>crawl4ai</option><option>camoufox</option><option>webcmd</option><option>firecrawl</option><option>gemini_vision</option><option>vision</option><option>jina</option><option>trafilatura</option><option>cdp</option></select></div>
+        <div class="col" style="min-width:90px;max-width:110px;"><label class="lbl">Timeout (s)</label>
+          <input id="cTimeout" class="inp" type="number" value="30" min="5" max="120"></div>
+        <div class="col" style="min-width:70px;max-width:90px;padding-top:20px;">
+          <label style="display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);cursor:pointer;">
+            <input id="cMobile" type="checkbox" style="accent-color:var(--accent)"> Mobile</label></div>
+      </div>
+    </details>
+  </div>
+  <div id="cRes" style="display:none;" class="card">
+    <div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="cBadge"></span><span id="cMs" style="font-size:12px;color:var(--muted);margin-left:8px;"></span>
+      <div id="cEscLog" style="display:none;width:100%;margin-top:6px;padding:6px 8px;background:var(--surface2);border-radius:4px;border-left:3px solid #f59e0b;"></div>
+      <div style="margin-left:auto;display:flex;gap:4px;">
+        <button class="stab on" onclick="cSub('preview',this)">Preview</button>
+        <button class="stab" onclick="cSub('shot',this)">Screenshot</button>
+        <button class="stab" onclick="cSub('json',this)">JSON</button>
+        <button class="stab" onclick="cSub('metrics',this)">Metrics</button>
+      </div>
+    </div>
+    <div id="cs-preview" style="height:480px;overflow:hidden;position:relative;"><iframe id="cFrame" sandbox="allow-same-origin"style="width:100%;height:100%;border:none;background:#fff;"></iframe><div id="cText" style="display:none;padding:16px;height:100%;overflow:auto;font-family:var(--mono);font-size:12px;line-height:1.7;white-space:pre-wrap;color:var(--text);position:absolute;inset:0;background:var(--surface);"></div></div>
+    <div id="cs-shot" style="display:none;padding:16px;text-align:center;"><img id="cShot" style="max-width:100%;border-radius:6px;border:1px solid var(--border);"><div id="cShotEmpty" style="display:none;color:var(--muted);font-size:13px;padding:40px;">No screenshot — set task to <code>screenshot</code> to capture one.</div></div>
+    <div id="cs-json" style="display:none;padding:16px;">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="btn ghost" style="font-size:12px;" onclick="cpJ('cJ')">Copy</button></div>
+      <pre id="cJ" class="jv" style="max-height:440px;overflow:auto;"></pre></div>
+    <div id="cs-metrics" style="display:none;padding:16px;" id="cMetrics"></div>
+  </div>
+</div>
+
+<!-- ═══ AGENT ═══ -->
+<div id="t-agent" class="sec" style="display:none;">
+  <div class="card" style="padding:16px;">
+    <div class="sec">
+      <div><label class="lbl">URL</label><input id="aUrl" class="inp" placeholder="https://example.com" style="font-size:15px;"></div>
+      <div><label class="lbl">Task</label><textarea id="aTask" class="inp" rows="3" placeholder="e.g. Extract all product names and prices. OR: Click the sign-in button and get the page title."></textarea></div>
+      <div class="row" style="flex-wrap:wrap;gap:10px;">
+        <div class="col" style="min-width:160px;max-width:200px;"><label class="lbl">AI Backend</label>
+          <select id="aBack" class="inp" onchange="aHint()">
+            <option value="gemini">Gemini Flash</option>
+            <option value="groq">Groq (Llama 4)</option>
+            <option value="lmstudio">LM Studio (local)</option>
+          </select></div>
+        <div class="col" style="min-width:200px;max-width:280px;"><label class="lbl">Model <span id="aHint" style="color:var(--muted);font-weight:400;"></span></label>
+          <input id="aModel" class="inp" placeholder="leave blank for default"></div>
+        <div class="col" style="min-width:150px;max-width:200px;"><label class="lbl">Max steps: <span id="aStV">20</span></label>
+          <input type="range" id="aSt" min="1" max="50" value="20" style="width:100%;accent-color:var(--accent);" oninput="document.getElementById('aStV').textContent=this.value"></div>
+        <div class="col" style="min-width:100px;max-width:130px;"><label class="lbl">Timeout (s)</label>
+          <input id="aTO" class="inp" type="number" value="120" min="30" max="300"></div>
+      </div>
+      <div id="lmsRow" style="display:none;"><label class="lbl">LM Studio URL</label>
+        <input id="lmsUrl" class="inp" placeholder="http://localhost:1235/v1" value="" style="max-width:280px;"></div>
+      <div id="cdpRow" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px;display:none;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:13px;font-weight:600;">🌐 Chrome CDP mode — uses your real browser with existing sessions</span>
+          <span style="font-size:12px;color:var(--muted);">Works with WhatsApp, Instagram, Reddit, Gmail, IRCTC, any site you're already logged into</span>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:var(--warn);">
+          First run once: <code style="background:var(--surface);padding:2px 6px;border-radius:4px;">"C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222</code>
+        </div>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:10px;">
+          <label class="lbl" style="margin:0;">CDP URL:</label>
+          <input id="cdpUrl" class="inp" placeholder="http://localhost:9222" value="" style="max-width:220px;font-size:13px;">
+          <span id="cdpStatus" style="font-size:12px;color:var(--muted);"></span>
+          <button class="btn ghost" style="font-size:12px;" onclick="checkCdp()">Check</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+          <input type="checkbox" id="cdpCheck" onchange="toggleCdp()"> Use Chrome CDP (my real browser)
+        </label>
+        <span style="font-size:12px;color:var(--muted);">Preserves logins — Instagram, Reddit, Gmail, IRCTC etc.</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn primary" onclick="runAgent()" id="aRunBtn">▶ Run Agent</button>
+        <button class="btn ghost" onclick="stopAgent()" id="aStop" style="display:none;">■ Stop</button>
+      </div>
+    </div>
+  </div>
+  <div id="aFeed" class="sec" style="display:none;"></div>
+  <div id="aResCard" class="card" style="display:none;padding:16px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <span id="aResStatus"></span><span style="font-weight:600;font-size:14px;">Result</span>
+      <span id="aElap" style="color:var(--muted);font-size:12px;margin-left:auto;"></span>
+      <button class="btn ghost" style="font-size:12px;" onclick="cpJ('aResJ')">Copy</button>
+    </div>
+    <pre id="aResJ" class="jv" style="max-height:380px;overflow:auto;"></pre>
+  </div>
+</div>
+
+<!-- ═══ EXTRACT ═══ -->
+<div id="t-extract" class="sec" style="display:none;">
+  <div class="card" style="padding:16px;">
+    <div class="sec">
+      <div class="row" style="gap:12px;">
+        <div class="col"><label class="lbl">URL (optional — crawled first)</label><input id="eUrl" class="inp" placeholder="https://example.com/products"></div>
+        <div class="col" style="max-width:200px;"><label class="lbl">AI Backend</label>
+          <select id="eBack" class="inp" onchange="eHint()"><option value="groq">Groq (fast)</option><option value="gemini">Gemini Flash</option><option value="lmstudio">LM Studio</option></select></div>
+      </div>
+      <div id="eLmsRow" style="display:none;"><label class="lbl">LM Studio URL</label>
+        <input id="eLmsUrl" class="inp" placeholder="http://localhost:1235/v1" value="" style="max-width:280px;"></div>
+      <div><label class="lbl">Paste HTML (or leave empty + URL above)</label>
+        <textarea id="eHtml" class="inp sc" rows="4" placeholder="<html>...</html>"></textarea></div>
+      <div><label class="lbl">Instruction</label>
+        <input id="eInstr" class="inp" placeholder="extract all product names, prices and ratings as a JSON array" style="font-size:15px;"></div>
+      <div><label class="lbl">Output Schema (optional JSON Schema)</label>
+        <textarea id="eSchema" class="inp sc" rows="3" placeholder='{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"price":{"type":"string"}}}}'></textarea></div>
+      <button class="btn primary" onclick="runExtract()" id="eBtn" style="align-self:flex-start;">🔍 Extract</button>
+    </div>
+  </div>
+  <div id="eRes" class="card" style="display:none;padding:16px;">
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px;">
+      <button class="btn ghost" style="font-size:12px;" onclick="dlJ('eResJ','extracted.json')">Download</button>
+      <button class="btn ghost" style="font-size:12px;" onclick="cpJ('eResJ')">Copy</button>
+    </div>
+    <pre id="eResJ" class="jv" style="max-height:500px;overflow:auto;"></pre>
+  </div>
+</div>
+
+<!-- ═══ BATCH ═══ -->
+<div id="t-batch" class="sec" style="display:none;">
+  <div class="card" style="padding:16px;">
+    <div class="sec">
+      <div><label class="lbl">URLs (one per line)</label>
+        <textarea id="bUrls" class="inp sc" rows="8" placeholder="https://example.com&#10;https://httpbin.org/json&#10;https://quotes.toscrape.com"></textarea></div>
+      <div class="row" style="flex-wrap:wrap;gap:10px;">
+        <div class="col" style="min-width:120px;max-width:150px;"><label class="lbl">Task</label>
+          <select id="bTask" class="inp"><option>html</option><option>text</option><option>markdown</option><option>screenshot</option><option>metrics</option></select></div>
+        <div class="col" style="min-width:120px;max-width:150px;"><label class="lbl">Stealth</label>
+          <select id="bStealth" class="inp"><option>auto</option><option>none</option><option>low</option><option>medium</option><option>high</option></select></div>
+        <div class="col" style="min-width:100px;max-width:130px;"><label class="lbl">Concurrency</label>
+          <input id="bConc" class="inp" type="number" value="5" min="1" max="20"></div>
+        <div class="col" style="min-width:100px;max-width:130px;"><label class="lbl">Timeout (s)</label>
+          <input id="bTO" class="inp" type="number" value="30" min="5" max="120"></div>
+      </div>
+      <div><label class="lbl">Webhook URL (optional — called when batch completes)</label>
+        <input id="bWebhook" class="inp" placeholder="https://your-server.com/webhook" style="max-width:420px;"></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn primary" onclick="runBatch()" id="bBtn">Run Batch</button>
+        <div id="bProg" style="display:none;flex:1;">
+          <div style="background:var(--surface2);border-radius:999px;height:6px;overflow:hidden;">
+            <div id="bBar" style="height:100%;background:var(--accent);transition:width .3s;width:0%;"></div>
+          </div>
+          <span id="bProgTxt" style="font-size:12px;color:var(--muted);"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="bRes" style="display:none;" class="card">
+    <div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+      <span id="bSum" style="font-size:13px;color:var(--muted);"></span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn ghost" style="font-size:12px;" onclick="dlJ('bResJ','batch.json')">JSON</button>
+        <button class="btn ghost" style="font-size:12px;" onclick="dlCsv()">CSV</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr style="border-bottom:1px solid var(--border);">
+          <th style="text-align:left;padding:8px 16px;color:var(--muted);font-weight:500;">URL</th>
+          <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:500;">Status</th>
+          <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:500;">Layer</th>
+          <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:500;">Latency</th>
+          <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:500;">Error</th>
+        </tr></thead>
+        <tbody id="bTbody"></tbody>
+      </table>
+    </div>
+    <pre id="bResJ" style="display:none;"></pre>
+  </div>
+</div>
+
+<!-- ═══ SCHEDULES ═══ -->
+<div id="t-schedules" class="sec" style="display:none;">
+  <div class="card" style="padding:16px;">
+    <div class="sec">
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px;">Add Recurring Crawl</div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;">
+        <div class="col" style="flex:2;min-width:200px;"><label class="lbl">URL to crawl</label>
+          <input id="schUrl" class="inp" placeholder="https://example.com"></div>
+        <div class="col" style="min-width:140px;max-width:180px;"><label class="lbl">Task</label>
+          <select id="schTask" class="inp">
+            <option value="html">html</option><option value="text">text</option>
+            <option value="markdown">markdown</option><option value="screenshot">screenshot</option>
+          </select></div>
+        <div class="col" style="min-width:160px;max-width:220px;"><label class="lbl">Cron expression</label>
+          <input id="schCron" class="inp" placeholder="0 * * * *" value="0 * * * *">
+          <span style="font-size:11px;color:var(--muted);">hourly=0 * * * * daily=0 0 * * *</span></div>
+      </div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;">
+        <div class="col" style="min-width:120px;max-width:160px;"><label class="lbl">Stealth</label>
+          <select id="schStealth" class="inp"><option>auto</option><option>none</option><option>low</option><option>medium</option><option>high</option></select></div>
+        <div class="col" style="flex:2;min-width:200px;"><label class="lbl">Webhook URL (optional — POST results here)</label>
+          <input id="schWebhook" class="inp" placeholder="https://your-server.com/webhook"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn primary" onclick="addSchedule()">+ Add Schedule</button>
+        <span id="schMsg" style="font-size:12px;color:var(--ok);display:none;"></span>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="padding:16px;margin-top:12px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <span style="font-size:14px;font-weight:600;">Active Schedules</span>
+      <button class="btn ghost" style="margin-left:auto;font-size:12px;" onclick="loadSchedules()">Refresh</button>
+    </div>
+    <div id="schList" style="font-size:13px;color:var(--muted);">Loading…</div>
+  </div>
+</div>
+
+<!-- ═══ SESSIONS ═══ -->
+<div id="t-sessions" class="sec" style="display:none;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:13px;color:var(--muted);">Saved cookie sessions — <code style="color:var(--accent2);">data/acs.db</code></span>
+    <button class="btn ghost" style="margin-left:auto;font-size:12px;" onclick="loadSess()">Refresh</button>
+  </div>
+  <div id="sessTable" class="card"><div style="padding:16px;color:var(--muted);font-size:13px;">Loading…</div></div>
+  <div class="card" style="padding:16px;">
+    <div style="font-weight:600;font-size:14px;margin-bottom:10px;">Log in via Agent</div>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">Run the agent on a login page; cookies are saved automatically for future crawls on that domain.</p>
+    <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap;">
+      <div class="col"><label class="lbl">Login page URL</label><input id="loginUrl" class="inp" placeholder="https://site.com/login"></div>
+      <div class="col" style="max-width:280px;"><label class="lbl">Instructions</label><input id="loginTask" class="inp" placeholder="log in with username X and password Y"></div>
+      <button class="btn primary" onclick="loginAgent()" style="white-space:nowrap;flex-shrink:0;">Log in via Agent</button>
+    </div>
+    <div id="loginSt" style="margin-top:10px;font-size:13px;display:none;"></div>
+  </div>
+</div>
+
+<!-- ═══ SPIDER ═══ -->
+<div id="t-spider" class="sec" style="display:none;">
+  <div class="card" style="padding:16px;">
+    <div class="sec">
+      <div><label class="lbl">Seed URL</label>
+        <input id="spUrl" class="inp" placeholder="https://example.com" style="font-size:15px;" onkeydown="if(event.key==='Enter')runSpider()"></div>
+      <div class="row" style="flex-wrap:wrap;gap:10px;">
+        <div class="col" style="min-width:140px;max-width:180px;">
+          <label class="lbl">Depth: <span id="spDepV">2</span></label>
+          <input type="range" id="spDep" min="1" max="5" value="2" style="width:100%;accent-color:var(--accent);" oninput="document.getElementById('spDepV').textContent=this.value"></div>
+        <div class="col" style="min-width:160px;max-width:200px;">
+          <label class="lbl">Max Pages: <span id="spMaxV">50</span></label>
+          <input type="range" id="spMax" min="5" max="200" value="50" step="5" style="width:100%;accent-color:var(--accent);" oninput="document.getElementById('spMaxV').textContent=this.value"></div>
+        <div class="col" style="min-width:120px;max-width:150px;"><label class="lbl">Stealth</label>
+          <select id="spStealth" class="inp"><option>auto</option><option>none</option><option>low</option><option>medium</option><option>high</option></select></div>
+      </div>
+      <div class="row" style="gap:12px;">
+        <div class="col"><label class="lbl">Include (regex, comma-sep, optional)</label>
+          <input id="spInc" class="inp" placeholder="e.g. /products/,/blog/"></div>
+        <div class="col"><label class="lbl">Exclude (regex, comma-sep, optional)</label>
+          <input id="spExc" class="inp" placeholder="e.g. /login,/logout,/cart"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+          <input type="checkbox" id="spPag" checked> Follow pagination (Next page links)
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn primary" onclick="runSpider()" id="spBtn">▶ Start Spider</button>
+        <button class="btn ghost" onclick="stopSpider()" id="spStop" style="display:none;">■ Stop</button>
+      </div>
+    </div>
+  </div>
+  <div id="spFeed" style="display:none;" class="card">
+    <div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;">
+      <span id="spStat" style="font-size:13px;color:var(--muted);">Starting…</span>
+      <div style="flex:1;background:var(--surface2);border-radius:999px;height:5px;overflow:hidden;">
+        <div id="spBarFill" style="height:100%;background:var(--accent);transition:width .3s;width:0%;"></div>
+      </div>
+      <span id="spCount" style="font-size:12px;color:var(--muted);font-family:var(--mono);"></span>
+      <button class="btn ghost" style="font-size:11px;padding:3px 8px;" onclick="dlSpider()">JSON</button>
+    </div>
+    <div id="spRows" style="font-family:var(--mono);font-size:12px;max-height:520px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- ═══ HEALTH ═══ -->
+<div id="t-health" class="sec" style="display:none;">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="btn ghost" style="font-size:12px;" onclick="loadHealth()">Refresh</button>
+    <span id="hTs" style="font-size:12px;color:var(--muted);"></span>
+  </div>
+  <div id="hLayers" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;"></div>
+  <div id="hFeats" class="card" style="padding:16px;display:none;">
+    <div style="font-weight:600;font-size:14px;margin-bottom:10px;">Features</div>
+    <div id="hFeatGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;"></div>
+  </div>
+  <div id="hMiss" style="display:none;" class="card" style="padding:16px;">
+    <div style="font-weight:600;font-size:14px;margin-bottom:10px;color:var(--warn);">Missing — Fix Commands</div>
+    <div id="hMissList"></div>
+  </div>
+</div>
+
+<!-- ═══ SEARCH ═══ -->
+<div id="t-search" class="sec" style="display:none;">
+  <div class="card" style="padding:16px;">
+    <div class="sec">
+      <div class="row" style="gap:10px;">
+        <input id="srQ" class="inp" placeholder="Search anything…" style="flex:1;font-size:15px;" onkeydown="if(event.key==='Enter')runSearch()">
+        <div class="col" style="max-width:120px;"><label class="lbl">Results</label>
+          <input id="srMax" class="inp" type="number" value="10" min="1" max="50" style="width:80px;"></div>
+        <div class="col" style="max-width:160px;"><label class="lbl">Engines (optional)</label>
+          <input id="srEng" class="inp" placeholder="google,bing" style="max-width:160px;"></div>
+      </div>
+      <button class="btn primary" onclick="runSearch()" id="srBtn" style="align-self:flex-start;">🔍 Search via SearXNG</button>
+    </div>
+  </div>
+  <div id="srRes" style="display:none;" class="card">
+    <div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;">
+      <span id="srMeta" style="font-size:13px;color:var(--muted);"></span>
+      <button class="btn ghost" style="margin-left:auto;font-size:12px;" onclick="cpJ('srJ')">Copy JSON</button>
+    </div>
+    <div id="srList" style="padding:12px;display:flex;flex-direction:column;gap:8px;"></div>
+    <pre id="srJ" style="display:none;"></pre>
+  </div>
+</div>
+
+<!-- ═══ RESEARCH ═══ -->
+<div id="t-research" class="sec" style="display:none;">
+  <div class="card" style="padding:16px;">
+    <div class="sec">
+      <div><label class="lbl">Research Query</label>
+        <input id="rsQ" class="inp" placeholder="e.g. best headless browser for scraping 2024" style="font-size:15px;" onkeydown="if(event.key==='Enter')runResearch()"></div>
+      <div class="row" style="flex-wrap:wrap;gap:10px;">
+        <div class="col" style="min-width:100px;max-width:130px;"><label class="lbl">Top N to crawl</label>
+          <input id="rsMax" class="inp" type="number" value="5" min="1" max="20"></div>
+        <div class="col" style="min-width:120px;max-width:150px;"><label class="lbl">Crawl task</label>
+          <select id="rsTask" class="inp"><option>text</option><option>html</option><option>markdown</option></select></div>
+        <div class="col" style="min-width:150px;max-width:190px;"><label class="lbl">Output</label>
+          <select id="rsMode" class="inp"><option value="answer">Answer + sources</option><option value="pages">Pages only</option></select></div>
+        <div class="col" style="min-width:120px;max-width:150px;"><label class="lbl">Stealth</label>
+          <select id="rsStealth" class="inp"><option>auto</option><option>high</option><option>medium</option></select></div>
+      </div>
+      <button class="btn primary" onclick="runResearch()" id="rsBtn" style="align-self:flex-start;">🧪 Search + Crawl</button>
+    </div>
+  </div>
+  <div id="rsRes" style="display:none;" class="sec"></div>
+</div>
+
+<!-- ═══ BROWSER ═══ -->
+<div id="t-browser" class="sec" style="display:none;">
+  <div class="card" style="padding:16px;">
+    <div style="font-size:14px;font-weight:600;margin-bottom:10px;">Live Chrome Preview <span style="font-size:12px;font-weight:400;color:var(--muted);">— requires Chrome with <code>--remote-debugging-port=9222</code></span></div>
+    <div class="row" style="gap:8px;align-items:center;">
+      <input id="brUrl" class="inp" placeholder="https://example.com" style="flex:1;" onkeydown="if(event.key==='Enter')brNav()">
+      <button class="btn primary" onclick="brNav()" id="brNavBtn">Go</button>
+      <button class="btn ghost" onclick="brRefresh()">↻</button>
+      <button id="brLiveBtn" class="btn ghost" onclick="toggleLive()">▶ Live</button>
+      <span id="brCurUrl" style="font-size:12px;color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div id="brShot" style="display:flex;align-items:center;justify-content:center;min-height:400px;background:var(--surface2);">
+      <div style="color:var(--muted);font-size:13px;text-align:center;padding:40px;">
+        <div style="font-size:32px;margin-bottom:12px;">🌐</div>
+        <div>Start Chrome with <code style="color:var(--accent2);">--remote-debugging-port=9222</code></div>
+        <div style="margin-top:8px;">Then click ▶ Live or type a URL and hit Go.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- Screenshot lightbox -->
+<div id="modal" class="modal" style="display:none;" onclick="this.style.display='none'">
+  <img id="modalImg" style="max-width:90vw;max-height:90vh;border-radius:8px;box-shadow:0 0 60px #000a;">
+</div>
+
+<script>
+let BASE = 'http://127.0.0.1:8900';
+let aAbort = null;
+let bData = [];
+
+// ── XSS-safe HTML escaping ─────────────────────────────────────────────────
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+// ── Tabs ───────────────────────────────────────────────────────────────────
+function showTab(n,btn){
+  document.querySelectorAll('[id^=t-]').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('on'));
+  document.getElementById('t-'+n).style.display='flex';
+  if(btn)btn.classList.add('on');
+  if(n==='health')loadHealth();
+  if(n==='sessions')loadSess();
+  if(n==='schedules')loadSchedules();
+}
+function cSub(n,btn){
+  ['preview','shot','json','metrics'].forEach(k=>{
+    const el=document.getElementById('cs-'+k);
+    if(el)el.style.display=k===n?'':'none';
+  });
+  document.querySelectorAll('#t-crawl .stab').forEach(el=>el.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+}
+
+// ── Server ─────────────────────────────────────────────────────────────────
+function setSrv(v){
+  const c=document.getElementById('srvCustom');
+  if(v==='custom'){c.style.display='';BASE=c.value||BASE;}
+  else{c.style.display='none';BASE=v;}
+  chk();
+}
+async function chk(){
+  const d=document.getElementById('hDot');
+  try{
+    // /health probes every local service and takes about 5s when some are off
+    const r=await fetch(`${BASE}/health`,{signal:AbortSignal.timeout(20000)});
+    d.className='dot '+(r.ok?'don':'dwarn');
+  }catch{d.className='dot doff';}
+}
+
+// ── Crawl ──────────────────────────────────────────────────────────────────
+const LC={curl_cffi:'indigo',httpx:'blue',playwright:'purple',patchright:'purple',
+          scrapling:'warn',crawl4ai:'warn',camoufox:'warn',webcmd:'warn',
+          firecrawl:'warn',gemini_vision:'ok',vision:'ok',none:'err'};
+
+async function crawl(){
+  const url=document.getElementById('cUrl').value.trim();
+  if(!url)return;
+  const btn=document.getElementById('cBtn');
+  btn.disabled=true;btn.textContent='Crawling…';
+  document.getElementById('cRes').style.display='none';
+  try{
+    const req={url,task:document.getElementById('cTask').value,
+                stealth:document.getElementById('cStealth').value,
+                timeout:+document.getElementById('cTimeout').value,
+                mobile:document.getElementById('cMobile').checked};
+    const fl=document.getElementById('cLayer').value;
+    if(fl)req.force_layer=fl;
+    const r=await fetch(`${BASE}/crawl`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+    const d=await r.json();
+    showCrawl(d);
+  }catch(e){alert('Error: '+e);}
+  finally{btn.disabled=false;btn.textContent='▶ Crawl';}
+}
+
+let previewRun=0;
+// Counts text a visitor could actually see: off-screen, hidden and <noscript> text does not count.
+function onScreenChars(doc){
+  const w=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
+  let n=0,t;
+  while(n<30&&(t=w.nextNode())){
+    const el=t.parentElement;
+    if(el.closest('script,style,noscript'))continue;
+    const r=el.getBoundingClientRect(),s=doc.defaultView.getComputedStyle(el);
+    if(r.width>1&&r.right>0&&r.bottom>0&&s.visibility!=='hidden'&&+s.opacity>0)n+=t.textContent.trim().length;
+  }
+  return n;
+}
+async function previewShot(d,run){
+  const ct=document.getElementById('cText');
+  document.getElementById('cFrame').style.display='none';
+  ct.style.display='';
+  ct.textContent='This page is drawn by JavaScript, which the preview does not run. Taking a screenshot…';
+  let s;
+  try{
+    const r=await fetch(`${BASE}/crawl`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:d.url,task:'screenshot',wait_ms:5000})});
+    s=await r.json();
+  }catch(e){s={error:e.message};}
+  if(run!==previewRun)return;   // a newer crawl owns the panel now
+  if(s.screenshot_b64){
+    const img=new Image();
+    img.style.width='100%';
+    img.src='data:image/jpeg;base64,'+s.screenshot_b64;
+    ct.replaceChildren(img);
+  }else ct.textContent='No preview: screenshot failed ('+(s.error||'unknown error')+'). The crawled content is in the JSON tab.';
+}
+
+function showCrawl(d){
+  document.getElementById('cRes').style.display='';
+  const lc=LC[d.layer]||'gray';
+  let badge=`<span class="badge b-${lc}">${d.layer}</span> <span class="badge b-${d.success?'ok':'err'}" style="margin-left:4px;">${d.success?'OK':'FAIL'}</span>`;
+  if(d.challenge_detected) badge+=` <span class="badge" style="background:#f59e0b;color:#fff;margin-left:4px;">⚠ Challenge</span>`;
+  document.getElementById('cBadge').innerHTML=badge;
+  const escEl=document.getElementById('cEscLog');
+  if(escEl){
+    if(d.escalation_log&&d.escalation_log.length){
+      escEl.style.display='';
+      escEl.innerHTML='<div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Escalation log</div>'+
+        d.escalation_log.map(l=>`<div style="font-size:12px;padding:2px 0;">${esc(l)}</div>`).join('');
+    } else { escEl.style.display='none'; }
+  }
+  document.getElementById('cMs').textContent=`${d.latency_ms}ms`;
+  const ct=document.getElementById('cText');
+  const cf=document.getElementById('cFrame');
+  if(d.html){
+    if(d.html.trim().startsWith('<')){
+      // Actual HTML — render in iframe with light color-scheme
+      ct.style.display='none'; cf.style.display='';
+      let h=d.html;
+      const base=`<base href="${d.url}"><meta name="color-scheme" content="light">`;
+      h=h.includes('<head')?h.replace(/<head[^>]*>/i,m=>m+base):base+h;
+      const blob=new Blob([h],{type:'text/html'});
+      // Scripts are never run here (no allow-scripts), so a JS-drawn page is blank: show a screenshot instead.
+      const run=++previewRun;
+      cf.onload=function(){
+        if(run===previewRun&&onScreenChars(cf.contentDocument)<30)previewShot(d,run);
+      };
+      cf.src=URL.createObjectURL(blob);
+    } else {
+      // Accessibility tree / markdown — show as text
+      cf.style.display='none'; ct.style.display='';
+      ct.textContent=d.html.slice(0,12000);
+    }
+  }
+  const shot=document.getElementById('cShot');
+  const shotEmpty=document.getElementById('cShotEmpty');
+  if(d.screenshot_b64){shot.src='data:image/jpeg;base64,'+d.screenshot_b64;shot.style.display='';if(shotEmpty)shotEmpty.style.display='none';}
+  else{shot.style.display='none';if(shotEmpty)shotEmpty.style.display='';}
+  const jd={...d};
+  if(jd.html&&jd.html.length>2000)jd.html=jd.html.slice(0,2000)+`…[cut for display only: ${d.html.length} characters were crawled]`;
+  if(jd.screenshot_b64)jd.screenshot_b64='[base64 '+(jd.screenshot_b64.length*.75/1024).toFixed(0)+'KB]';
+  document.getElementById('cJ').textContent=JSON.stringify(jd,null,2);
+  const m=d.metrics;
+  const mel=document.getElementById('cs-metrics');
+  if(m){mel.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:16px;">
+    ${mk('Title',m.title||'—')}${mk('Description',(m.meta_description||'—').slice(0,70))}
+    ${mk('H1 count',m.h1_count)}${mk('Images',m.img_count+' ('+m.img_no_alt_count+' no alt)')}
+    ${mk('Canonical',m.canonical||'—')}${mk('Schema types',(m.structured_data_types||[]).join(', ')||'none')}
+    ${mk('Add-to-cart',m.has_add_to_cart?'Yes':'No')}${mk('Page weight',m.weight_bytes?(m.weight_bytes/1024).toFixed(0)+'KB':'—')}
+  </div>`;}
+}
+function mk(l,v){return `<div style="background:var(--surface2);border-radius:6px;padding:10px;"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">${l}</div><div style="font-size:13px;font-weight:500;word-break:break-all;">${v}</div></div>`;}
+
+// ── Agent ──────────────────────────────────────────────────────────────────
+const ACT={click:'indigo',type:'blue',scroll:'purple',goto:'warn',select:'blue',wait:'gray',extract:'ok',done:'ok'};
+function aHint(){
+  const b=document.getElementById('aBack').value;
+  document.getElementById('aHint').textContent={gemini:'(gemini-2.0-flash)',groq:'(llama-4-scout-17b)',lmstudio:'(loaded model)'}[b]||'';
+  document.getElementById('lmsRow').style.display=b==='lmstudio'?'':'none';
+}
+function toggleCdp(){
+  const on=document.getElementById('cdpCheck').checked;
+  document.getElementById('cdpRow').style.display=on?'':'none';
+}
+async function checkCdp(){
+  const url=document.getElementById('cdpUrl').value||'http://localhost:9222';
+  const st=document.getElementById('cdpStatus');
+  st.textContent='Checking…';st.style.color='var(--muted)';
+  try{
+    const r=await fetch(`${BASE}/health`);
+    const d=await r.json();
+    if(d.layers&&d.layers.cdp_live){st.textContent='✓ Connected';st.style.color='var(--ok)';}
+    else{st.textContent='✗ Not connected — start Chrome with --remote-debugging-port=9222';st.style.color='var(--err)';}
+  }catch(e){st.textContent='✗ Error: '+e.message;st.style.color='var(--err)';}
+}
+
+async function runAgent(){
+  const url=document.getElementById('aUrl').value.trim();
+  const task=document.getElementById('aTask').value.trim();
+  if(!url||!task){alert('URL and task required');return;}
+  document.getElementById('aRunBtn').style.display='none';
+  document.getElementById('aStop').style.display='';
+  document.getElementById('aFeed').style.display='flex';
+  document.getElementById('aFeed').innerHTML='';
+  document.getElementById('aResCard').style.display='none';
+  aAbort=new AbortController();
+  const aB=document.getElementById('aBack').value;
+  const useCdp=document.getElementById('cdpCheck').checked;
+  const req={url,task,max_steps:+document.getElementById('aSt').value,
+              timeout:+document.getElementById('aTO').value,
+              ai_backend:aB,
+              ai_model:document.getElementById('aModel').value||null,
+              ...(aB==='lmstudio'&&{lmstudio_url:document.getElementById('lmsUrl').value||document.getElementById('lmsUrl').placeholder}),
+              ...(useCdp&&{use_cdp:true,cdp_url:document.getElementById('cdpUrl').value||'http://localhost:9222'})};
+  try{
+    const res=await fetch(`${BASE}/agent`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req),signal:aAbort.signal});
+    const rdr=res.body.getReader(),dec=new TextDecoder();
+    let buf='';
+    while(true){
+      const{done,value}=await rdr.read();
+      if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const pts=buf.split('\n\n');buf=pts.pop()||'';
+      for(const p of pts){if(p.startsWith('data: ')){try{handleAEv(JSON.parse(p.slice(6)));}catch{}}}
+    }
+  }catch(e){if(e.name!=='AbortError')document.getElementById('aFeed').innerHTML+=`<div class="card" style="padding:10px;color:var(--err);">Connection error: ${esc(e.message)}</div>`;}
+  document.getElementById('aRunBtn').style.display='';
+  document.getElementById('aStop').style.display='none';
+  aAbort=null;
+}
+
+function handleAEv(ev){
+  const feed=document.getElementById('aFeed');
+  if(ev.type==='step'||ev.type==='step_error'){
+    const c=ev.type==='step_error'?'err':(ACT[ev.action]||'gray');
+    const sh=ev.screenshot_b64?`<img class="sthumb" src="data:image/jpeg;base64,${ev.screenshot_b64}" onclick="openShot(this.src)">`:''
+    feed.innerHTML+=`<div class="card step" style="padding:10px;display:flex;gap:10px;align-items:flex-start;">
+      <div style="min-width:26px;height:26px;background:var(--surface2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);">${esc(String(ev.step||'!'))}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge b-${c}">${esc(ev.action||'error')}</span>
+          <span style="font-size:13px;">${esc(ev.detail||ev.error||'')}</span>
+        </div>
+        ${ev.selector?`<code style="font-size:11px;color:var(--muted);display:block;margin-top:3px;">${esc(ev.selector)}</code>`:''}
+        ${ev.url?`<div style="font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ev.url)}</div>`:''}
+      </div>
+      <div style="flex-shrink:0;">${sh}</div></div>`;
+    feed.scrollTop=feed.scrollHeight;
+  }
+  if(ev.type==='done'){
+    document.getElementById('aResCard').style.display='';
+    document.getElementById('aResStatus').innerHTML=`<span class="badge b-${ev.success?'ok':'err'}">${ev.success?'Success':'Failed'}</span>`;
+    document.getElementById('aElap').textContent=`${(ev.elapsed||0).toFixed(1)}s`;
+    document.getElementById('aResJ').textContent=JSON.stringify(ev.result||{},null,2);
+  }
+  if(ev.type==='error')feed.innerHTML+=`<div class="card" style="padding:10px;color:var(--err);">Fatal: ${esc(ev.error||'')}</div>`;
+}
+function stopAgent(){if(aAbort){aAbort.abort();aAbort=null;}}
+function openShot(src){document.getElementById('modalImg').src=src;document.getElementById('modal').style.display='flex';}
+
+// ── Extract ────────────────────────────────────────────────────────────────
+function eHint(){
+  const b=document.getElementById('eBack').value;
+  document.getElementById('eLmsRow').style.display=b==='lmstudio'?'':'none';
+}
+async function runExtract(){
+  const btn=document.getElementById('eBtn');
+  btn.disabled=true;btn.textContent='Extracting…';
+  document.getElementById('eRes').style.display='none';
+  try{
+    const eB=document.getElementById('eBack').value;
+    const req={url:document.getElementById('eUrl').value.trim()||null,
+                html:document.getElementById('eHtml').value||null,
+                instruction:document.getElementById('eInstr').value.trim(),
+                schema_json:document.getElementById('eSchema').value.trim()||null,
+                ai_backend:eB,
+                ...(eB==='lmstudio'&&{lmstudio_url:document.getElementById('eLmsUrl').value||document.getElementById('eLmsUrl').placeholder})};
+    if(!req.instruction){alert('Instruction required');return;}
+    const r=await fetch(`${BASE}/extract`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+    const d=await r.json();
+    document.getElementById('eResJ').textContent=JSON.stringify(d.result||d,null,2);
+    document.getElementById('eRes').style.display='';
+  }catch(e){alert('Error: '+e);}
+  finally{btn.disabled=false;btn.textContent='🔍 Extract';}
+}
+
+// ── Batch ──────────────────────────────────────────────────────────────────
+async function runBatch(){
+  const urls=document.getElementById('bUrls').value.trim().split('\n').filter(u=>u.trim());
+  if(!urls.length){alert('Enter at least one URL');return;}
+  const btn=document.getElementById('bBtn');
+  btn.disabled=true;btn.textContent=`Running ${urls.length} URLs…`;
+  document.getElementById('bProg').style.display='';
+  document.getElementById('bRes').style.display='none';
+  document.getElementById('bBar').style.width='0%';
+  try{
+    const wh=document.getElementById('bWebhook').value.trim();
+    const req={urls,task:document.getElementById('bTask').value,stealth:document.getElementById('bStealth').value,
+                concurrency:+document.getElementById('bConc').value,timeout:+document.getElementById('bTO').value,
+                ...(wh&&{webhook_url:wh})};
+    const r=await fetch(`${BASE}/crawl/batch`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+    const d=await r.json();
+    bData=d.results||[];
+    document.getElementById('bResJ').textContent=JSON.stringify(d,null,2);
+    showBatch(d);
+  }catch(e){alert('Error: '+e);}
+  finally{btn.disabled=false;btn.textContent='Run Batch';document.getElementById('bProg').style.display='none';}
+}
+function showBatch(d){
+  document.getElementById('bRes').style.display='';
+  document.getElementById('bSum').textContent=`${d.success_count||0}/${d.total||0} succeeded`;
+  document.getElementById('bBar').style.width='100%';
+  document.getElementById('bTbody').innerHTML=(d.results||[]).map(r=>`
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:8px 16px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-family:var(--mono);">${esc(r.url)}</td>
+      <td style="padding:8px 10px;"><span class="badge b-${r.success?'ok':'err'}">${r.success?'OK':'FAIL'}</span></td>
+      <td style="padding:8px 10px;font-size:12px;color:var(--muted);">${esc(r.layer)}</td>
+      <td style="padding:8px 10px;font-size:12px;color:var(--muted);">${esc(String(r.latency_ms))}ms</td>
+      <td style="padding:8px 10px;font-size:12px;color:var(--err);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.error||'')}</td>
+    </tr>`).join('');
+}
+function dlCsv(){
+  if(!bData.length)return;
+  const rows=[['URL','Success','Layer','Latency(ms)','Error'],...bData.map(r=>[r.url,r.success,r.layer,r.latency_ms,r.error||''])];
+  dl('batch.csv',rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');
+}
+
+// ── Spider ─────────────────────────────────────────────────────────────────
+let spAbort=null, spResults=[];
+async function runSpider(){
+  const url=document.getElementById('spUrl').value.trim();
+  if(!url){alert('Enter a seed URL');return;}
+  spResults=[];
+  document.getElementById('spBtn').style.display='none';
+  document.getElementById('spStop').style.display='';
+  document.getElementById('spFeed').style.display='';
+  document.getElementById('spRows').innerHTML='';
+  document.getElementById('spCount').textContent='';
+  document.getElementById('spBarFill').style.width='0%';
+  const inc=document.getElementById('spInc').value.trim();
+  const exc=document.getElementById('spExc').value.trim();
+  const req={url,depth:+document.getElementById('spDep').value,
+              max_pages:+document.getElementById('spMax').value,
+              stealth:document.getElementById('spStealth').value,
+              follow_pagination:document.getElementById('spPag').checked};
+  if(inc)req.include=inc.split(',').map(s=>s.trim()).filter(Boolean);
+  if(exc)req.exclude=exc.split(',').map(s=>s.trim()).filter(Boolean);
+  spAbort=new AbortController();
+  try{
+    const res=await fetch(`${BASE}/crawl/site`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req),signal:spAbort.signal});
+    const rdr=res.body.getReader(),dec=new TextDecoder();let buf='';
+    while(true){
+      const{done,value}=await rdr.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const pts=buf.split('\n\n');buf=pts.pop()||'';
+      for(const p of pts){if(p.startsWith('data: ')){try{handleSpEv(JSON.parse(p.slice(6)));}catch{}}}
+    }
+  }catch(e){if(e.name!=='AbortError')document.getElementById('spRows').innerHTML+=`<div style="padding:8px 16px;color:var(--err);">Connection error: ${e.message}</div>`;}
+  document.getElementById('spBtn').style.display='';
+  document.getElementById('spStop').style.display='none';
+  spAbort=null;
+}
+function handleSpEv(ev){
+  const rows=document.getElementById('spRows');
+  const stat=document.getElementById('spStat');
+  if(ev.type==='start'){
+    stat.textContent=`Spidering ${ev.url} (depth ${ev.depth}, max ${ev.max_pages})…`;
+  }else if(ev.type==='crawled'){
+    spResults.push(ev);
+    const c=ev.success?'ok':'err';
+    rows.innerHTML+=`<div style="display:flex;gap:8px;padding:5px 16px;border-bottom:1px solid var(--border)80;align-items:center;">
+      <span class="badge b-${c}" style="min-width:32px;justify-content:center;font-size:10px;">${ev.page}</span>
+      <span class="badge b-gray">d${ev.depth}</span>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${ev.success?'var(--text)':'var(--err)'};">${esc(ev.url)}</span>
+      ${ev.layer?`<span style="color:var(--muted);font-size:11px;">${esc(ev.layer)}</span>`:''}
+      ${ev.latency_ms?`<span style="color:var(--muted);font-size:11px;">${esc(String(ev.latency_ms))}ms</span>`:''}
+      ${!ev.success&&ev.error?`<span style="color:var(--err);font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ev.error)}</span>`:''}
+    </div>`;
+    rows.scrollTop=rows.scrollHeight;
+    const maxP=+document.getElementById('spMax').value;
+    document.getElementById('spCount').textContent=`${ev.page}/${maxP}`;
+    document.getElementById('spBarFill').style.width=Math.min(100,ev.page/maxP*100)+'%';
+    stat.textContent=`Crawling… queued: ${ev.total_queued||0}`;
+  }else if(ev.type==='done'){
+    stat.textContent=`Done: ${ev.pages_crawled} pages in ${ev.elapsed}s`;
+    document.getElementById('spBarFill').style.width='100%';
+  }
+}
+function stopSpider(){if(spAbort){spAbort.abort();spAbort=null;}}
+function dlSpider(){
+  if(!spResults.length)return;
+  dl('spider.json',JSON.stringify(spResults,null,2),'application/json');
+}
+
+// ── Schedules ──────────────────────────────────────────────────────────────
+async function loadSchedules(){
+  const el=document.getElementById('schList');
+  try{
+    const r=await fetch(`${BASE}/schedules`);
+    const d=await r.json();
+    if(!d.schedules||!d.schedules.length){el.innerHTML='<div style="color:var(--muted);">No schedules yet.</div>';return;}
+    el.innerHTML=d.schedules.map(s=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+        <span style="font-family:var(--mono);font-size:12px;color:var(--accent);">${esc(s.id)}</span>
+        <span style="font-weight:600;">${esc(s.url||'')}</span>
+        <span class="badge" style="background:var(--surface2);">${esc(s.task||'html')}</span>
+        <span style="font-family:var(--mono);font-size:12px;">⏰ ${esc(s.cron)}</span>
+        ${s.webhook_url?`<span style="font-size:12px;color:var(--muted);">→ ${esc(s.webhook_url)}</span>`:''}
+        <button class="btn ghost" style="margin-left:auto;font-size:11px;color:var(--err);" onclick="delSchedule(${esc(JSON.stringify(s.id))})">Delete</button>
+      </div>`).join('');
+  }catch(e){el.innerHTML=`<div style="color:var(--err);">Error: ${e.message}</div>`;}
+}
+async function addSchedule(){
+  const url=document.getElementById('schUrl').value.trim();
+  const cron=document.getElementById('schCron').value.trim();
+  if(!url||!cron){alert('URL and cron expression required');return;}
+  const wh=document.getElementById('schWebhook').value.trim();
+  const req={url,task:document.getElementById('schTask').value,
+              stealth:document.getElementById('schStealth').value,cron,
+              ...(wh&&{webhook_url:wh})};
+  const msg=document.getElementById('schMsg');
+  try{
+    const r=await fetch(`${BASE}/schedule`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+    if(!r.ok)throw new Error(await r.text());
+    const d=await r.json();
+    msg.textContent=`✓ Created ${d.job_id}`;msg.style.display='';
+    setTimeout(()=>{msg.style.display='none';},3000);
+    loadSchedules();
+  }catch(e){alert('Error: '+e.message);}
+}
+async function delSchedule(id){
+  if(!confirm(`Delete schedule ${id}?`))return;
+  await fetch(`${BASE}/schedules/${id}`,{method:'DELETE'});
+  loadSchedules();
+}
+
+// ── Sessions ───────────────────────────────────────────────────────────────
+async function loadSess(){
+  const el=document.getElementById('sessTable');
+  el.innerHTML='<div style="padding:16px;color:var(--muted);font-size:13px;">Loading…</div>';
+  try{
+    const r=await fetch(`${BASE}/sessions`);
+    const d=await r.json();
+    const doms=d.domains||[];
+    if(!doms.length){el.innerHTML='<div style="padding:16px;color:var(--muted);font-size:13px;">No saved sessions yet. Crawl sites with browser layers and cookies are stored automatically.</div>';return;}
+    el.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead><tr style="border-bottom:1px solid var(--border);">
+        <th style="text-align:left;padding:8px 16px;color:var(--muted);font-weight:500;">Domain</th>
+        <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:500;">Profiles</th>
+        <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:500;">Last Updated</th>
+        <th style="padding:8px 10px;"></th>
+      </tr></thead>
+      <tbody>${doms.map(d=>`<tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:8px 16px;font-family:var(--mono);font-size:12px;">${esc(d.domain)}</td>
+        <td style="padding:8px 10px;color:var(--muted);">${d.profiles}</td>
+        <td style="padding:8px 10px;color:var(--muted);">${d.last_updated?new Date(d.last_updated*1000).toLocaleString():'—'}</td>
+        <td style="padding:8px 10px;"><button class="btn danger" style="font-size:11px;padding:3px 10px;" onclick="delSess(${esc(JSON.stringify(d.domain))})">Delete</button></td>
+      </tr>`).join('')}</tbody></table>`;
+  }catch(e){el.innerHTML=`<div style="padding:16px;color:var(--err);">Error: ${e.message}</div>`;}
+}
+async function delSess(domain){
+  await fetch(`${BASE}/cookies/${encodeURIComponent(domain)}`,{method:'DELETE'});
+  loadSess();
+}
+async function loginAgent(){
+  const url=document.getElementById('loginUrl').value.trim();
+  if(!url){alert('Enter a login URL');return;}
+  const st=document.getElementById('loginSt');
+  st.style.display='';st.style.color='var(--muted)';st.textContent='Running agent login flow…';
+  const req={url,task:document.getElementById('loginTask').value||'log in to this site',max_steps:15,timeout:120,ai_backend:'gemini'};
+  try{
+    const r=await fetch(`${BASE}/agent`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+    const rdr=r.body.getReader(),dec=new TextDecoder();let buf='',ok=false;
+    while(true){const{done,value}=await rdr.read();if(done)break;buf+=dec.decode(value,{stream:true});
+      const pts=buf.split('\n\n');buf=pts.pop()||'';
+      for(const p of pts){if(!p.startsWith('data: '))continue;try{const ev=JSON.parse(p.slice(6));if(ev.type==='done')ok=ev.success;}catch{}}}
+    st.style.color=ok?'var(--ok)':'var(--warn)';
+    st.textContent=ok?'✓ Login done — cookies saved. Future crawls on this domain will reuse them.':'⚠ Agent finished but may not have succeeded. Check the Agent tab.';
+    loadSess();
+  }catch(e){st.style.color='var(--err)';st.textContent='Error: '+e.message;}
+}
+
+// ── Health ─────────────────────────────────────────────────────────────────
+const LDESC={curl_cffi:'HTTP/2 + TLS fingerprint spoofing',httpx:'Standard async HTTP',playwright:'Headless Chromium',
+             patchright:'Stealth-patched Playwright',scrapling:'Smart DOM scraper',crawl4ai:'AI-optimised async crawler',
+             camoufox:'Anti-detect Firefox',webcmd:'Web-CMD remote browser',firecrawl:'Firecrawl cloud',
+             gemini_vision:'Gemini Flash reads screenshot (free)',vision:'Claude vision (paid)',camoufox_live:'Camoufox tunnel alive',
+             trafilatura:'Local clean-text extraction (no API, LLM-ready)',cdp:'Your real Chrome — bypasses all bot detection, inherits logins',
+             cdp_live:'Chrome CDP remote-debug connection live'};
+
+async function loadHealth(){
+  document.getElementById('hTs').textContent='';
+  try{
+    const r=await fetch(`${BASE}/health`);
+    const d=await r.json();
+    document.getElementById('hTs').textContent='Updated '+new Date().toLocaleTimeString();
+    renderHealth(d);
+  }catch(e){document.getElementById('hLayers').innerHTML=`<div style="color:var(--err);font-size:13px;">Cannot reach server: ${e.message}</div>`;}
+}
+function renderHealth(d){
+  const layers=d.layers||{},miss=d.missing||{},feats=d.features||{};
+  document.getElementById('hLayers').innerHTML=Object.entries(layers).map(([n,up])=>`
+    <div class="card" style="padding:12px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+        <span class="dot ${up?'don':'doff'}"></span>
+        <span style="font-weight:600;font-size:13px;">${n}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">${LDESC[n]||''}</div>
+      ${miss[n]?`<code style="display:block;margin-top:7px;font-size:10px;color:var(--warn);word-break:break-all;">${miss[n]}</code>`:''}
+    </div>`).join('');
+  document.getElementById('hFeats').style.display='';
+  document.getElementById('hFeatGrid').innerHTML=Object.entries(feats).map(([k,v])=>`
+    <div style="display:flex;align-items:center;gap:7px;font-size:13px;">
+      <span class="dot ${v?'don':'doff'}"></span>
+      <span style="color:${v?'var(--text)':'var(--muted)'};">${k.replace(/_/g,' ')}</span>
+    </div>`).join('');
+  const missEl=document.getElementById('hMiss');
+  if(Object.keys(miss).length){
+    missEl.style.display='';
+    document.getElementById('hMissList').innerHTML=Object.entries(miss).map(([l,c])=>`
+      <div style="margin-bottom:10px;">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:3px;">${l}</div>
+        <code style="display:block;background:var(--surface2);padding:7px 10px;border-radius:6px;font-size:12px;color:var(--text);word-break:break-all;">${c}</code>
+      </div>`).join('');
+  }else missEl.style.display='none';
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function cpJ(id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{const b=event.target;const o=b.textContent;b.textContent='Copied!';setTimeout(()=>b.textContent=o,1200);});}
+function dlJ(id,fn){dl(fn,document.getElementById(id).textContent,'application/json');}
+function dl(fn,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=fn;a.click();}
+
+// ── Search ─────────────────────────────────────────────────────────────────
+async function runSearch(){
+  const q=document.getElementById('srQ').value.trim();
+  if(!q)return;
+  const btn=document.getElementById('srBtn');
+  btn.disabled=true;btn.textContent='Searching…';
+  document.getElementById('srRes').style.display='none';
+  try{
+    const req={query:q,max_results:+document.getElementById('srMax').value,
+                engines:document.getElementById('srEng').value.trim()||null};
+    const r=await fetch(`${BASE}/search`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+    const d=await r.json();
+    document.getElementById('srMeta').textContent=`${d.total} results for "${d.query}"`;
+    document.getElementById('srJ').textContent=JSON.stringify(d,null,2);
+    document.getElementById('srList').innerHTML=(d.results||[]).map(x=>`
+      <div style="padding:10px;background:var(--surface2);border-radius:6px;">
+        <a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:600;font-size:14px;text-decoration:none;word-break:break-all;">${esc(x.title||x.url)}</a>
+        <div style="font-size:11px;color:var(--ok);margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.url)}</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.5;">${esc(x.content||'')}</div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <span style="font-size:11px;color:var(--muted);">${esc(x.engine)}</span>
+          <button class="btn ghost" style="font-size:11px;padding:2px 8px;" onclick="crawlFromSearch(${esc(JSON.stringify(x.url))})">Crawl</button>
+          <button class="btn ghost" style="font-size:11px;padding:2px 8px;" onclick="brGoTo(${esc(JSON.stringify(x.url))})">Open in Browser</button>
+        </div>
+      </div>`).join('');
+    document.getElementById('srRes').style.display='';
+  }catch(e){alert('Search error: '+e);}
+  finally{btn.disabled=false;btn.textContent='🔍 Search via SearXNG';}
+}
+function crawlFromSearch(url){
+  document.getElementById('cUrl').value=url;
+  showTab('crawl',document.querySelector('.tab'));
+  crawl();
+}
+
+// ── Research ───────────────────────────────────────────────────────────────
+async function runResearch(){
+  const q=document.getElementById('rsQ').value.trim();
+  if(!q)return;
+  const btn=document.getElementById('rsBtn');
+  btn.disabled=true;btn.textContent='Searching + crawling…';
+  document.getElementById('rsRes').style.display='none';
+  try{
+    const req={query:q,max_results:+document.getElementById('rsMax').value,
+                task:document.getElementById('rsTask').value,
+                stealth:document.getElementById('rsStealth').value,
+                mode:document.getElementById('rsMode').value};
+    const r=await fetch(`${BASE}/research`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.detail||r.status);
+    const el=document.getElementById('rsRes');
+    el.style.display='flex';
+    const ans=d.answer?`<div class="card" style="padding:16px;"><div class="lbl" style="margin-bottom:8px;">Answer (${esc(d.answer_model||'')}, from the sources below)</div><div style="font-size:14px;line-height:1.7;white-space:pre-wrap;">${esc(d.answer)}</div></div>`
+      :(d.answer_error?`<div style="font-size:12px;color:var(--err);">Answer failed: ${esc(d.answer_error)}</div>`:'');
+    el.innerHTML=`<div style="font-size:13px;color:var(--muted);">${esc(String((d.results||[]).filter(x=>x.crawled).length))} of ${esc(String(d.total))} sources crawled for <strong>${esc(d.query)}</strong> (search: ${esc(d.search_source||'?')})</div>`+ans+
+      (d.results||[]).map((x,i)=>`
+      <div class="card" style="padding:14px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+          <span style="background:var(--accent);color:#fff;border-radius:4px;padding:1px 8px;font-size:11px;font-weight:700;">${i+1}</span>
+          <a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:600;font-size:14px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${esc(x.title||x.url)}</a>
+          <span class="badge b-${x.crawled?'ok':'err'}">${esc(x.crawled?x.layer||'ok':'failed')}</span>
+        </div>
+        <div style="font-size:11px;color:var(--ok);margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.url)}</div>
+        ${x.error?`<div style="font-size:12px;color:var(--err);margin-bottom:6px;">${esc(x.error)}</div>`:''}
+        <div style="font-size:12px;line-height:1.6;color:var(--muted);max-height:120px;overflow:auto;font-family:var(--mono);">${esc((x.content||'').slice(0,800))}</div>
+      </div>`).join('');
+  }catch(e){alert('Research error: '+e);}
+  finally{btn.disabled=false;btn.textContent='🧪 Search + Crawl';}
+}
+
+// ── Browser (Live CDP) ─────────────────────────────────────────────────────
+let brTimer=null;
+function brGoTo(url){
+  document.getElementById('brUrl').value=url;
+  showTab('browser',document.querySelectorAll('.tab')[document.querySelectorAll('.tab').length-1]);
+  brNav();
+}
+async function brNav(){
+  const url=document.getElementById('brUrl').value.trim();
+  if(!url)return;
+  const btn=document.getElementById('brNavBtn');
+  btn.disabled=true;btn.textContent='Going…';
+  try{
+    const r=await fetch(`${BASE}/cdp/navigate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const d=await r.json();
+    if(!d.ok){showBrError(d.error);return;}
+    document.getElementById('brCurUrl').textContent=d.url;
+    setTimeout(brRefresh,1500);
+  }catch(e){showBrError(e.message);}
+  finally{btn.disabled=false;btn.textContent='Go';}
+}
+async function brRefresh(){
+  try{
+    const r=await fetch(`${BASE}/cdp/screenshot`);
+    const d=await r.json();
+    if(!d.ok){showBrError(d.error);return;}
+    document.getElementById('brCurUrl').textContent=d.url;
+    document.getElementById('brShot').innerHTML=
+      `<img src="data:image/jpeg;base64,${d.screenshot_b64}" style="width:100%;display:block;cursor:zoom-in;" onclick="openShot(this.src)" title="${d.url}">`;
+  }catch(e){showBrError(e.message);}
+}
+function showBrError(msg){
+  document.getElementById('brShot').innerHTML=
+    `<div style="color:var(--err);padding:40px;text-align:center;font-size:13px;">⚠ ${msg}<br><br><code style="font-size:11px;color:var(--muted);">chrome.exe --remote-debugging-port=9222</code></div>`;
+}
+function toggleLive(){
+  const btn=document.getElementById('brLiveBtn');
+  if(brTimer){clearInterval(brTimer);brTimer=null;btn.textContent='▶ Live';btn.style.background='';}
+  else{brTimer=setInterval(brRefresh,2000);btn.textContent='⏹ Live';btn.style.background='#450a0a';btn.style.color='var(--err)';brRefresh();}
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+aHint();chk();setInterval(chk,30000);
+</script>
+</body>
+</html>

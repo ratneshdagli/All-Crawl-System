@@ -1,0 +1,23 @@
+# secrets and per-machine state: never commit
+.env
+.mcp_secret
+extension/acs_token.js
+data/
+logs/
+acs_backup_*/
+# this PC's own launchers, notes and tool configs (personal paths, addresses): not part of the project
+.codex/
+.mcp.json.bak*
+acs_start.vbs
+start-acs.ps1
+start-all.ps1
+TUNNEL.md
+ACS_FINAL_REPORT.md
+ACS_REVIEW_*.md
+ACS_TESTING_GUIDE.md
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/

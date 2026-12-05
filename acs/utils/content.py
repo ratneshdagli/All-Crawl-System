@@ -1,0 +1,44 @@
+"""Non-HTML responses: a 200 with text/plain, JSON, PDF or binary is the real answer, never a bot wall."""
+import io
+import re
+from typing import Optional
+
+from acs.models import CrawlResult
+
+_TEXTUAL = ("text/", "application/json", "application/xml", "application/javascript",
+            "application/ld+json", "application/rss+xml", "application/atom+xml")
+
+
+def is_html_type(ct: Optional[str]) -> bool:
+    """Empty/unknown Content-Type counts as HTML (old behaviour)."""
+    ct = (ct or "").lower()
+    return not ct or "html" in ct
+
+
+def pdf_to_text(data: bytes) -> Optional[str]:
+    try:
+        import pdfplumber
+    except ImportError:
+        return None
+    try:
+        with pdfplumber.open(io.BytesIO(data)) as pdf:
+            return "\n\n".join(t for p in pdf.pages if (t := p.extract_text(x_tolerance=1))).strip() or None   # default tolerance glues words together
+    except Exception:
+        return None
+
+
+def non_html_result(req, layer: str, status: int, ct: str, body: bytes, latency_ms: int) -> CrawlResult:
+    base = dict(url=req.url, task=req.task, status_code=status, content_type=ct,
+                latency_ms=latency_ms, content_confidence="high", success=True)
+    low = ct.lower()
+    if any(low.startswith(t) for t in _TEXTUAL):
+        m = re.search(r"charset=([\w-]+)", low)
+        return CrawlResult(layer=layer, html=body.decode(m.group(1) if m else "utf-8", errors="replace"), **base)
+    if "pdf" in low:
+        text = pdf_to_text(body)
+        if text:
+            return CrawlResult(layer=f"{layer}+pdfplumber", html=text, **base)
+        return CrawlResult(layer=layer, html=None,
+                           error="PDF: no text extracted (pdfplumber missing or scanned PDF)", **base)
+    return CrawlResult(layer=layer, html=None,
+                       error=f"binary content ({ct}, {len(body)} bytes) not returned", **base)

@@ -1,0 +1,218 @@
+"""Web search that does not depend on one engine, and research = search + crawl (+ cited answer).
+
+Used by both the REST server and the MCP tools, so they behave the same.
+"""
+import asyncio
+import base64
+import html as _html
+import re
+from urllib.parse import parse_qs, quote_plus, unquote, urlparse
+
+from acs import router as crawl_router
+from acs.models import CrawlRequest
+from acs.utils import searxng
+
+_UA_IMPERSONATE = "chrome"
+_TAG = re.compile(r"<[^>]+>")
+
+
+def _clean(s: str) -> str:
+    return _html.unescape(_TAG.sub("", s or "")).strip()
+
+
+async def _get(url: str) -> str:
+    from curl_cffi.requests import AsyncSession
+    async with AsyncSession(impersonate=_UA_IMPERSONATE, timeout=15) as s:
+        r = await s.get(url)
+        r.raise_for_status()
+        return r.text
+
+
+async def _duckduckgo(query: str, language: str, n: int) -> list[dict]:
+    page = await _get(f"https://html.duckduckgo.com/html/?q={quote_plus(query)}&kl={language}-{language}")
+    out = []
+    for m in re.finditer(r'class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>(.*?)(?=class="result__a"|$)',
+                         page, re.S):
+        href, title, rest = m.groups()
+        href = _html.unescape(href)
+        if "duckduckgo.com/y.js" in href:      # ad
+            continue
+        if "uddg=" in href:
+            href = unquote(parse_qs(urlparse(href).query).get("uddg", [href])[0])
+        snip = re.search(r'class="result__snippet"[^>]*>(.*?)</a>', rest, re.S)
+        out.append({"title": _clean(title), "url": href, "content": _clean(snip.group(1)) if snip else "",
+                    "engine": "duckduckgo", "score": 0.0})
+        if len(out) >= n:
+            break
+    return out
+
+
+def _bing_url(href: str) -> str:
+    """Bing wraps results in /ck/a?...&u=a1<base64url>; unwrap it."""
+    if "bing.com/ck/a" not in href:
+        return href
+    u = parse_qs(urlparse(href).query).get("u", [""])[0]
+    if u.startswith("a1"):
+        try:
+            return base64.urlsafe_b64decode(u[2:] + "=" * (-len(u[2:]) % 4)).decode()
+        except Exception:
+            pass
+    return href
+
+
+async def _bing(query: str, language: str, n: int) -> list[dict]:
+    page = await _get(f"https://www.bing.com/search?q={quote_plus(query)}&setlang={language}&count={n}")
+    out = []
+    for block in re.findall(r'<li class="b_algo"(.*?)</li>', page, re.S):
+        a = re.search(r'<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', block, re.S)
+        if not a:
+            continue
+        snip = re.search(r"<p[^>]*>(.*?)</p>", block, re.S)
+        out.append({"title": _clean(a.group(2)), "url": _bing_url(_html.unescape(a.group(1))),
+                    "content": _clean(snip.group(1)) if snip else "", "engine": "bing", "score": 0.0})
+        if len(out) >= n:
+            break
+    return out
+
+
+async def search(query: str, language: str = "en", max_results: int = 10, engines=None) -> dict:
+    """SearXNG first (many engines at once); DuckDuckGo, then Bing, when it is down or empty."""
+    if not query or not query.strip():
+        raise ValueError("query must not be empty")
+    errors = []
+    for name, fn in (("searxng", lambda: searxng.search(query, engines=engines, language=language,
+                                                       max_results=max_results)),
+                     ("duckduckgo", lambda: _duckduckgo(query, language, max_results)),
+                     ("bing", lambda: _bing(query, language, max_results))):
+        try:
+            hits = [h for h in await fn() if h["url"].startswith(("http://", "https://"))]
+            if name != "searxng":   # scraped engines sometimes serve unrelated filler to bots
+                words = {w for w in re.findall(r"\w{4,}", query.lower())}
+                if words:
+                    hits = [h for h in hits
+                            if words & set(re.findall(r"\w{4,}", f"{h['title']} {h['content']} {h['url']}".lower()))]
+        except Exception as e:
+            errors.append(f"{name}: {str(e)[:150] or type(e).__name__}")
+            continue
+        if hits:
+            seen, uniq = set(), []
+            for h in hits:
+                key = h["url"].split("#")[0].rstrip("/")
+                if key not in seen:
+                    seen.add(key)
+                    uniq.append(h)
+            return {"query": query, "source": name, "results": uniq[:max_results],
+                    "total": len(uniq[:max_results]), "errors": errors}
+        errors.append(f"{name}: no results")
+    return {"query": query, "source": None, "results": [], "total": 0, "errors": errors}
+
+
+async def _llm(prompt: str) -> tuple[str, str]:
+    """Groq, then Gemini (your keys in .env, or a local key gateway: see acs.config)."""
+    import httpx
+    from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL
+    errs = []
+    async with httpx.AsyncClient(timeout=60) as c:
+        try:
+            r = await c.post(f"{GROQ_BASE}/chat/completions", headers=GROQ_HEADERS,
+                             json={"model": GROQ_MODEL, "temperature": 0.2,
+                                   "messages": [{"role": "user", "content": prompt}]})
+            r.raise_for_status()
+            text = r.json()["choices"][0]["message"]["content"]
+            return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip(), "groq"
+        except Exception as e:
+            errs.append(f"groq: {str(e)[:120]}")
+        try:
+            r = await c.post(f"{GEMINI_BASE}/models/gemini-2.0-flash:generateContent", headers=GEMINI_HEADERS,
+                             json={"contents": [{"parts": [{"text": prompt}]}],
+                                   "generationConfig": {"temperature": 0.2}})
+            r.raise_for_status()
+            return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip(), "gemini"
+        except Exception as e:
+            errs.append(f"gemini: {str(e)[:120]}")
+    raise RuntimeError("; ".join(errs))
+
+
+async def _crawl(url: str, task: str, stealth: str, timeout: float):
+    try:
+        return await asyncio.wait_for(crawl_router.run(CrawlRequest(url=url, task=task, stealth=stealth)), timeout)
+    except Exception as e:
+        return e
+
+
+async def research(query: str, language: str = "en", max_results: int = 5, task: str = "text",
+                   stealth: str = "auto", per_page_chars: int = 4000, mode: str = "pages",
+                   page_timeout: float = 90) -> dict:
+    """Search, crawl the hits in parallel, keep the pages that crawled.
+
+    mode="pages": the pages (content in `task` format: text | markdown | html = raw).
+    mode="answer": also a short answer written only from those pages, citing them as [1], [2]...
+    """
+    s = await search(query, language=language, max_results=max_results + 3)   # spares for failed crawls
+    hits = s["results"]
+    crawled = await asyncio.gather(*[_crawl(h["url"], task, stealth, page_timeout) for h in hits])
+    ok, failed = [], []
+    for h, cr in zip(hits, crawled):
+        if isinstance(cr, Exception) or not cr.success or not cr.html:
+            err = (f"timed out after {page_timeout:.0f}s" if isinstance(cr, asyncio.TimeoutError)
+                   else str(cr) if isinstance(cr, Exception) else cr.error)
+            failed.append({**h, "crawled": False, "content": h.get("content", ""), "layer": None, "error": err})
+            continue
+        content = cr.html[:per_page_chars] if per_page_chars else cr.html
+        row = {**h, "crawled": True, "content": content, "layer": cr.layer, "error": None}
+        if len(content) < len(cr.html):
+            row["truncated_note"] = (f"CUT OFF: {len(content):,} of {len(cr.html):,} characters. For the whole page "
+                                     f"call crawl(url='{h['url']}', max_html_chars=0).")
+        ok.append(row)
+    results = (ok + failed)[:max_results]   # crawled pages first; snippets fill the gap
+    out = {"query": query, "search_source": s["source"], "results": results, "total": len(results)}
+    if s["errors"]:
+        out["search_errors"] = s["errors"]
+    if mode == "answer" and results:
+        sources = []
+        for i, r in enumerate(results, 1):
+            text = re.sub(r"\s+", " ", _clean(r["content"]) if task == "html" else r["content"])[:3000]
+            sources.append(f"[{i}] {r['title']} ({r['url']})\n{text}")
+        prompt = ("Answer the question using ONLY the numbered sources below. Cite every claim with its "
+                  "source number like [1] or [2][3]. If the sources do not answer it, or disagree, say so. "
+                  "Be concise: a direct answer first, then short supporting points.\n\n"
+                  f"QUESTION: {query}\n\nSOURCES:\n" + "\n\n".join(sources))
+        try:
+            out["answer"], out["answer_model"] = await _llm(prompt[:16000])
+            out["citations"] = [{"n": i, "title": r["title"], "url": r["url"]} for i, r in enumerate(results, 1)]
+        except Exception as e:
+            out["answer"], out["answer_error"] = None, str(e)
+    return out
+
+
+async def google_answer(query: str, language: str = "en", timeout: int = 90) -> dict:
+    """Google AI Mode through the user's own Chrome: a new tab, the question typed like a person, the answer read.
+    Uses the user's Google login in their browser; no API key. Never available on the public endpoint."""
+    import os
+    from acs.layers import chrome_layer
+    if os.environ.get("ACS_PUBLIC") == "1":
+        return {"success": False, "error": "ask_google uses the owner's own Chrome and is not available on the public endpoint. "
+                                           "Use research(query, mode='answer') or search(query) instead."}
+    r = await chrome_layer.ask_google(query, timeout)
+    if not r.get("ok"):
+        return {"success": False, "error": r.get("error") or "no answer",
+                "hint": "Is the ACS Chrome extension connected (health shows chrome_live)? Otherwise use "
+                        "research(query, mode='answer') or search(query)."}
+    return {"success": True, "query": query, "source": "google_ai_mode", **ai_mode_answer(r["text"]),
+            "sources": r.get("links", []), "complete": r.get("complete")}
+
+
+def ai_mode_answer(page_text: str) -> dict:
+    """Just Google's reply out of the whole AI Mode page (menus, chat history, source cards and footer removed)."""
+    lines = page_text.replace("\u2060", "").splitlines()
+    start = next((i + 1 for i, l in enumerate(lines) if l.startswith("AI Mode reply for")), 0)
+    end = next((i for i, l in enumerate(lines) if i > start and l.strip() in
+                ("Skip to previous prompt", "AI Mode response is ready", "Show all")), len(lines))
+    date_card = re.compile(r"^(\w+ \d{1,2}, \d{4}|\d{1,2} \w+ \d{4}) \u2014")   # "November 30, 2026 - snippet"
+    for i in range(start, end):                       # source cards start at the "+N" line before the first dated card
+        if re.fullmatch(r"\+\d+", lines[i].strip()) and any(date_card.match(x.strip()) for x in lines[i + 1:i + 5]):
+            end = i
+            break
+    body = [l.strip() for l in lines[start:end]
+            if l.strip() and not l.startswith("[Highlight") and not re.fullmatch(r"\+\d+|\u00b7", l.strip())]
+    return {"answer": "\n".join(body), "raw_chars": len(page_text)}
