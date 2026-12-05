@@ -118,7 +118,7 @@ function pageStep(kind, arg) {
       if (!el) return "failed (no element matches)";
       if (kind === "click" && el.closest("form") && (el.type === "submit" || el.tagName === "INPUT" ||
           (el.tagName === "BUTTON" && !el.getAttribute("type"))))
-        return "refused (submits a form; actions are read-only)";
+        return "refused (this button submits a form: use {\"submit\": \"<selector>\"} to press it on purpose)";
       el.scrollIntoView({ block: "center" });
       const r = el.getBoundingClientRect(), o = { bubbles: true, cancelable: true, view: window,
         clientX: r.left + r.width * (0.3 + Math.random() * 0.4), clientY: r.top + r.height * (0.3 + Math.random() * 0.4) };
@@ -161,7 +161,7 @@ async function realClick(send, tabId, selector, forText = false) {
     const el = ([...document.querySelectorAll(sel)].find((e) => e.getBoundingClientRect().width) || document.querySelector(sel));
     if (!el) return { err: "failed (no element matches)" };
     if (!forText && el.closest("form") && (el.type === "submit" || el.tagName === "INPUT" || (el.tagName === "BUTTON" && !el.getAttribute("type"))))
-      return { err: "refused (submits a form; actions are read-only)" };
+      return { err: "refused (this button submits a form: use {\"submit\": \"<selector>\"} to press it on purpose)" };
     el.scrollIntoView({ block: "center" });
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) return { err: "failed (element is not visible)" };

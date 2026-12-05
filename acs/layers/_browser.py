@@ -148,7 +148,7 @@ async def run_actions(page, req: CrawlRequest) -> list:
                 visible = found.filter(visible=True)
                 el = (visible if await visible.count() else found).first
                 if kind == "click" and await el.evaluate(_SUBMITS):
-                    log.append(f"click {arg}: refused (submits a form; actions are read-only)")
+                    log.append(f"click {arg}: refused (this button submits a form: use {'submit': '<selector>'} to press it on purpose)")
                     continue
                 box = await el.bounding_box()
                 if box:     # glide the pointer to a spot inside the element (not its exact centre), then pause like a person
