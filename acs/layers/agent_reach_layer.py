@@ -6,6 +6,7 @@ Falls back gracefully with success=False if agent-reach is not set up or the cha
 import asyncio
 import json
 import os
+import re
 import shutil
 import urllib.parse
 
@@ -38,7 +39,9 @@ def detect_channel(url: str) -> str | None:
         host = urllib.parse.urlparse(url).hostname or ""
     except ValueError:
         return None
-    return _SOCIAL_HOSTS.get(host.lower())
+    host = host.lower()
+    # country and mobile hosts are the same site: in.linkedin.com, m.youtube.com, old.reddit.com
+    return _SOCIAL_HOSTS.get(host) or _SOCIAL_HOSTS.get(re.sub(r"^(?:www|m|mobile|old|new|[a-z]{2})\.", "", host))
 
 
 def is_video(url: str) -> bool:

@@ -442,7 +442,9 @@ if _MCP_OK:
             if not url:
                 return {"success": False, "error": "url required for action=read"}
             if channel not in allowed:
-                return {"success": False, "error": f"channel not available here; allowed: {sorted(allowed)}"}
+                why = (f"the {channel} channel is not available on this endpoint" if channel
+                       else "this URL is not a page on a supported social site")
+                return {"success": False, "error": f"{why}; social reads {sorted(allowed)}. Use crawl(url) instead."}
             result = await crawl_router.run(CrawlRequest(url=url, task="text", timeout=timeout))
             out = _trim(result, 15000)
             return {"success": result.success, "url": url, "content": out.get("html"),

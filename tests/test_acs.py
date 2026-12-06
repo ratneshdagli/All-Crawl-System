@@ -321,6 +321,10 @@ def test_agent_reach_detect_channel():
     assert detect_channel("https://youtube.com/watch?v=abc") == "youtube"
     assert detect_channel("https://github.com/anthropics/claude-code") == "github"
     assert detect_channel("https://example.com") is None
+    assert detect_channel("https://in.linkedin.com/in/someone") == "linkedin"
+    assert detect_channel("https://mobile.twitter.com/a") == "twitter"
+    assert detect_channel("https://docs.github.com/en") is None
+    assert detect_channel("https://in.linkedin.com.evil.example/") is None
 
 
 @pytest.mark.asyncio
