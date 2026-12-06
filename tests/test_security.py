@@ -119,3 +119,11 @@ def test_markdown_drops_script_text():
 def test_social_reply_parsing():
     assert ar.items_text({"ok": True, "items": []}) == ""
     assert "hello" in ar.items_text({"items": [{"title": "t", "text": "hello"}]})
+
+
+def test_llm_text_drops_menus_so_specs_fit_the_window():
+    from acs.utils.detect import llm_text
+    menu = "".join(f"<li>Menu entry {i}</li>" for i in range(2000))
+    html = f"<body><nav>{menu}</nav><main><p>{'Warranty 6 months. PPS 3.3-11V. ' * 30}</p></main><footer>Contact us</footer></body>"
+    t = llm_text(html)
+    assert "Warranty" in t and "Menu entry" not in t and len(t) < 12000

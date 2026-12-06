@@ -138,6 +138,17 @@ _BLOCK = re.compile(r'<(?:/?(?:p|div|section|article|header|footer|li|ul|ol|h[1-
                     r'blockquote|pre|dt|dd|figcaption)\b[^>]*|br\s*/?)>', re.I)
 
 
+_CHROME = re.compile(r'<(nav|header|footer|aside|noscript)\b[^>]*>.*?</\1>', re.I | re.S)
+
+
+def llm_text(html: str) -> str:
+    """Page text for an LLM: visible lines without menus, headers, footers and sidebars, so the model's
+    limited window is spent on the page's own content (product specs, article), not on navigation.
+    Falls back to all visible text when stripping leaves almost nothing."""
+    body = visible_lines(_CHROME.sub(' ', html))
+    return body if len(body) >= 500 else visible_lines(html)
+
+
 def visible_lines(html: str) -> str:
     """All visible text in DOM order, one block per line, repeated lines dropped (no main-content guessing)."""
     t = _INVISIBLE.sub(' ', html)

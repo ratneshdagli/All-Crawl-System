@@ -326,11 +326,8 @@ async def extract(req: ExtractRequest) -> dict:
     if not html:
         raise HTTPException(422, "Provide url or html")
 
-    import re as _re
-    # Strip scripts/styles then tags before sending to LLM — reduces payload ~10x
-    cleaned = _re.sub(r'<(script|style)[^>]*>.*?</(script|style)>', ' ', html, flags=_re.DOTALL | _re.IGNORECASE)
-    cleaned = _re.sub(r'<[^>]+>', ' ', cleaned)
-    cleaned = _re.sub(r'\s+', ' ', cleaned).strip()
+    from acs.utils.detect import llm_text
+    cleaned = llm_text(html)        # no menus/footers: the 12,000-char window goes to the page's own content
     truncated = cleaned[:12000]
     prompt = (f"Extract from page text: {req.instruction}\n"
               f"{('Use this JSON schema:\n' + req.schema_json + '\n') if req.schema_json else ''}"

@@ -265,7 +265,7 @@ if _MCP_OK:
         """
         Structured JSON from one page: crawls url (or uses the html/text you pass), then an LLM pulls out
         what instruction asks for, e.g. 'every product name and price as a list'.
-        Reads up to 12,000 chars of page text; longer pages get a truncated_note saying so.
+        Reads up to 12,000 chars of page text (menus, headers and footers removed first); longer pages get a truncated_note saying so.
         For many pages: crawl_batch, then extract(html=...) per page.
         ai_backend: gemini | groq | lmstudio
         """
@@ -283,11 +283,8 @@ if _MCP_OK:
             crawl_html = cr.html
         if not crawl_html:
             return {"error": "provide url or html"}
-        import re as _re2
-        # Strip script/style content before sending to LLM to reduce payload size
-        cleaned_html = _re2.sub(r'<(script|style)[^>]*>.*?</(script|style)>', ' ', crawl_html, flags=_re2.DOTALL | _re2.IGNORECASE)
-        cleaned_html = _re2.sub(r'<[^>]+>', ' ', cleaned_html)
-        cleaned_html = _re2.sub(r'\s+', ' ', cleaned_html).strip()
+        from acs.utils.detect import llm_text
+        cleaned_html = llm_text(crawl_html)     # no menus/footers: the window goes to the page's own content
         max_chars = 12000
         truncated = cleaned_html[:max_chars]
         cut_note = (f"Only the first {max_chars:,} of {len(cleaned_html):,} characters of page text were read, "
@@ -341,7 +338,11 @@ if _MCP_OK:
             resp = {"result": parsed}
             if cut_note:
                 resp["truncated_note"] = cut_note
-            if null_fields:
+            if isinstance(parsed, dict) and parsed and all(v in (None, "", [], {}) for v in parsed.values()):
+                resp["warnings"] = ["Every field came back empty. The page text the model read may not contain it "
+                                    "(login wall, content loaded later, or it sits further down). Check with "
+                                    "crawl(url, task='visible_text', save_to='page.txt'), or retry with a narrower instruction."]
+            elif null_fields:
                 resp["warnings"] = [f"field '{f}' could not be extracted (null)" for f in null_fields]
             return resp
         except Exception as e:
