@@ -401,7 +401,9 @@ if _MCP_OK:
         members-only or age-gated videos.
         Files go to data/downloads/ on the ACS PC; the result gives the path and size."""
         if crawl_router.is_public() and kind != "transcript":
-            return {"success": False, "error": "downloads are only available on the local ACS (they write to its disk)"}
+            return {"success": False, "error": "audio, video and file downloads are not available on this public endpoint, because they would be saved on the owner's PC. "
+                                  "Ask the owner to run download(url, kind=...) on the local ACS (the file lands in data/downloads/ there), "
+                                  "or use kind='transcript' here for the words of a video"}
         from acs import download as _dl
         return await _dl.download(url, kind=kind, lang=lang,
                                   cookies_from_browser=None if crawl_router.is_public() else cookies_from_browser)

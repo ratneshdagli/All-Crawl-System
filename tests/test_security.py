@@ -127,3 +127,14 @@ def test_llm_text_drops_menus_so_specs_fit_the_window():
     html = f"<body><nav>{menu}</nav><main><p>{'Warranty 6 months. PPS 3.3-11V. ' * 30}</p></main><footer>Contact us</footer></body>"
     t = llm_text(html)
     assert "Warranty" in t and "Menu entry" not in t and len(t) < 12000
+
+
+def test_text_returns_whole_thread_when_main_content_keeps_only_first_post(monkeypatch):
+    import trafilatura
+    from acs import router
+    from acs.models import CrawlResult
+    posts = "".join(f"<div class='post'><p>Post number {i}: " + "words about the split voice " * 25 + "</p></div>" for i in range(12))
+    html = f"<body><nav>menu</nav><main>{posts}</main></body>"
+    monkeypatch.setattr(trafilatura, "extract", lambda *a, **k: "Post number 0: first post only")
+    r = router._postprocess_text(CrawlResult(url="https://x.test/t", task="text", success=True, layer="curl_cffi", html=html))
+    assert "Post number 11" in r.html and r.layer.endswith("+visible_text") and r.escalation_log
