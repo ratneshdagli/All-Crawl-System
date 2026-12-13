@@ -9,3 +9,4 @@
 - Every fetch must pass `acs.utils.netguard` (no private/local addresses). Browser work must go through
   `acs.utils.limits` so the machine is never overloaded.
 - Errors returned to agents should say what happened and what to do next, in plain words.
+- `browser()` drives the owner's own Chrome. Its guards live in `acs/browser.py` (public refusal, private addresses, upload folders, eval off). Never expose it on the public endpoint or weaken a guard to make a task pass.

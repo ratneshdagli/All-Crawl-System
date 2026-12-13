@@ -125,6 +125,11 @@ async def logged_call(name: str, arguments: dict, call):
     """Run one MCP tool call, writing a start line (so hung calls are visible) and an end line."""
     cid, t0 = f"{os.getpid()}-{next(_ids)}", time.monotonic()
     ms = lambda: int((time.monotonic() - t0) * 1000)
+    if name == "browser":   # what an agent types, selects or runs in the owner's Chrome never goes to the log
+        arguments = {k: (f"<{len(str(v))} chars>" if k in ("text", "value", "js", "key") and v else v) for k, v in arguments.items()}
+        if arguments.get("steps"):
+            arguments["steps"] = [{k: (f"<{len(str(v))} chars>" if k in ("text", "value", "js", "key") and v else v)
+                                   for k, v in s.items()} if isinstance(s, dict) else s for s in arguments["steps"]]
     op("tool_start", call_id=cid, tool=name, args=arguments)
     try:
         out = await call()

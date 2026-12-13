@@ -487,6 +487,76 @@ if _MCP_OK:
         return {"success": False, "error": f"unknown action '{action}' — use read or search"}
 
     @mcp.tool()
+    async def browser(action: str, target: str = None, url: str = None, text: str = None, value: str = None,
+                      key: str = None, files: list[str] = None, steps: list[dict] = None, tab: int = None,
+                      see: bool = True, query: str = None, mode: str = None, full: bool = False,
+                      region: list[int] = None, js: str = None, until: str = None, timeout: int = None,
+                      to: str = None, x: int = None, y: int = None, dx: int = 0, dy: int = 0, width: int = None,
+                      height: int = None, mobile: bool = False, accept: bool = True, clear: bool = False,
+                      checked: bool = True, scope: str = None, diff: bool = False, level: str = None,
+                      limit: int = None, filter: str = None, only: str = None, all: bool = False,
+                      submit_after: bool = False, repeat: int = 1, modifiers: str = None,
+                      max_chars: int = None, allow_private: bool = False):
+        """Drive the owner's own Chrome (with their logins) like a person: open pages, read them as a tree of
+        elements, click, type, upload files, read the console and network, take screenshots. Tabs stay open between
+        calls. Local only: never on the public endpoint. Needs the ACS Bridge extension (health shows it).
+
+        THE LOOP: 1) browser("open", url=...) or browser("snapshot")  2) act on an element with its ref
+        3) read what came back (every action returns what changed on the page, see=False to skip) and repeat.
+        Snapshot lines look like: [e12] button "Sign in" / [e13] textbox "Email" / [e17] file "Resume".
+        Refs belong to the latest snapshot: after a navigation take a new one ("stale ref" means that).
+
+        target (for every element action) is ONE of: a ref "e12" | "css=<selector>" | "text=<visible text>" |
+        "role=button[name=Save]" | x and y (viewport pixels). When unsure of the name, find(query=...) lists matches.
+
+        ACTIONS
+        pages:   tabs(scope="acs"|"all") | open(url) | use(tab) adopts one of the user's own tabs | close(tab|all=True)
+                 | navigate(url | url="back"|"forward"|"reload") | wait(until=load|idle|text|gone|selector|time, value, timeout)
+        read:    snapshot(mode=interactive|all, target=ref to zoom in, diff=True for only the changes) | find(query)
+                 | text(target?) all visible text | screenshot(full, target, region=[x0,y0,x1,y1]) returns an image
+                 | console(level=all|error|warn, clear) | network(filter, only=failed|xhr, clear)
+                 | eval(js) runs JavaScript in the page (OFF unless the owner sets ACS_BROWSER_EVAL=1) | status
+        act:     click | dblclick | rightclick | hover | drag(to=) | scroll(dy, dx | to=top|bottom, target?) | scroll_to
+                 | type(text, target?, clear, submit_after) real key presses | fill(text) sets the value at once
+                 | key(key="Enter"|"Tab"|"ctrl+a", repeat) | select(value) | check(checked) | clear | focus
+                 | upload(files=[absolute paths], target=the file input or the Upload button)
+                 | submit(target) presses a form button. click REFUSES form-submit buttons on purpose: use submit.
+        pages with popups: dialog(accept=True, text=) answers a JavaScript alert/confirm/prompt that is open.
+        record_start / record_stop: records the actions as a GIF (path returned).
+        many at once: browser("steps", steps=[{"action":"open","url":...},{"action":"click","target":"text=Apply"}]).
+                 Stops at the first failure and says which step failed.
+
+        SEVERAL AGENTS: the extension keeps ONE "current tab". If more than one agent or session uses ACS at once,
+        pass tab=<id> (every result returns it) on every call so you never act in someone else's tab.
+
+        SAFETY (enforced here): local/private addresses are refused unless allow_private=true (also checked after
+        every action, so a page cannot bounce you onto one); password, card and one-time-code fields cannot be
+        typed into (the owner types those); uploads only come from the owner's Documents/Downloads/Desktop (or
+        ACS_UPLOAD_DIRS) and never secrets or ACS's own files; typed text and JavaScript are not written to the
+        ACS log. Only do what the user asked for: pressing submit, sending messages and buying things change
+        the real world.
+        """
+        p = {k: v for k, v in locals().items() if v is not None and k != "action"}
+        from acs import browser as _b
+        res = await _b.run(action, p)
+        b64 = res.pop("b64", None) if isinstance(res, dict) else None
+        if not b64:
+            return res
+        import base64 as _b64, io as _io
+        from PIL import Image as _PI
+        from mcp.server.fastmcp import Image
+        img = _PI.open(_io.BytesIO(_b64.b64decode(b64))).convert("RGB")
+        if img.width > 1280:
+            img = img.resize((1280, int(img.height * 1280 / img.width)), _PI.LANCZOS)
+        buf = _io.BytesIO()
+        img.save(buf, "JPEG", quality=72)
+        note = f"{res.get('url') or ''} ({img.width}x{img.height})"
+        if not res.get("dialog"):
+            return [note, Image(data=buf.getvalue(), format="jpeg")]
+        return [note + f" A {res['dialog'].get('type', 'JavaScript')} dialog is open: answer it with action='dialog'.",
+                Image(data=buf.getvalue(), format="jpeg")]
+
+    @mcp.tool()
     async def clear_cookies(domain: str) -> dict:
         """Delete stored cookie profiles for a domain (use when a saved session went stale)."""
         if crawl_router.is_public():
