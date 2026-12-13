@@ -354,7 +354,7 @@ async def _route(req: CrawlRequest) -> CrawlResult:
 def _kept_too_little(extracted: str, html: str) -> bool:
     """Main-content extraction dropped most of a big page (SPA profiles, feeds): say so honestly."""
     total = len(visible_text(html))
-    return total > 3000 and len(extracted) < 0.25 * total
+    return total > 3000 and len(extracted) < 0.35 * total
 
 
 def _postprocess_text(result: CrawlResult) -> CrawlResult:
@@ -365,7 +365,17 @@ def _postprocess_text(result: CrawlResult) -> CrawlResult:
         if text:
             upd = {"html": text, "layer": result.layer + "+trafilatura"}
             if _kept_too_little(text, result.html):
-                upd["content_confidence"] = "low"
+                # Threads, listings, profiles: "the main article" is only the first post. Return the whole page's
+                # text (menus, headers and footers removed) instead, and say so.
+                from acs.utils.detect import llm_text
+                full = llm_text(result.html)
+                if len(full) > len(text):
+                    upd = {"html": full, "layer": result.layer + "+visible_text",
+                           "escalation_log": list(result.escalation_log or []) +
+                           [f"text: main-content extraction kept only {len(text):,} of {len(full):,} characters "
+                            f"(a thread or list?); returned all visible page text instead"]}
+                else:
+                    upd["content_confidence"] = "low"
             result = result.model_copy(update=upd)
         else:
             # SPA shell or minimal page — strip script/style content then tags

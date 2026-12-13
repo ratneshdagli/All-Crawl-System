@@ -112,7 +112,9 @@ def _transcript(url: str, lang: str, opts: dict) -> dict:
                 "webpage_url": info.get("webpage_url") or url}
         track, is_auto = pick_track(info.get("subtitles"), info.get("automatic_captions"), lang)
         if not track:
-            return {"success": False, "error": "no subtitles or auto-captions for this video", **meta}
+            return {"success": False, "error": ("this video has no captions or auto-captions, so there is no transcript to fetch (ACS cannot transcribe audio). "
+                                      "Try another upload of the same song or talk (lyric and cover videos often have captions), "
+                                      "or ask the owner to run download(url, kind='audio') on the local ACS to get the audio file"), **meta}
         fmts = (info["automatic_captions"] if is_auto else info["subtitles"])[track]
         fmt = next((f for f in fmts if f.get("ext") == "vtt"), fmts[0])
         for wait in (0, 2, 6):                   # back off on 429 instead of failing at once
@@ -124,7 +126,8 @@ def _transcript(url: str, lang: str, opts: dict) -> dict:
                 if e.status != 429:
                     raise
         else:
-            raise RateLimited(f"YouTube rate-limited the caption request (HTTP 429) for track {track}")
+            raise RateLimited(f"YouTube rate-limited the caption request (HTTP 429) for track {track}. Wait a few minutes and try this video once more, "
+                              f"do not loop; the owner's local ACS has an extra fallback (it reads the transcript panel in Chrome)")
     text = _vtt_to_text(raw) if fmt.get("ext") == "vtt" or raw.startswith("WEBVTT") else re.sub(r"<[^>]+>", " ", raw)
     return {"success": True, "kind": "transcript", "language": track, "auto_generated": is_auto,
             "transcript": text, "chars": len(text), **meta}
