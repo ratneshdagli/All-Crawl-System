@@ -1,5 +1,6 @@
 // ACS Bridge: keeps one WebSocket to the ACS server on this PC and opens pages on request.
 importScripts("acs_token.js");   // const ACS_TOKEN, written by ACS
+importScripts("browser.js");     // op "browser": the agent's persistent tabs (see BROWSER_NOTES.md)
 
 const WS_URL = "ws://127.0.0.1:8900/ext?token=" + encodeURIComponent(ACS_TOKEN);
 const VERSION = chrome.runtime.getManifest().version;
@@ -36,6 +37,7 @@ function connect() {
       else if (msg.op === "ask_google") reply = await oneTabAtATime(() => askGoogle(msg));
       else if (msg.op === "cookies") reply = await siteCookies(msg);
       else if (msg.op === "ping") reply = { ok: true };
+      else if (msg.op === "browser") reply = await browserCmd(msg.cmd, msg.args || {});
       else if (msg.op === "reload") { setTimeout(() => chrome.runtime.reload(), 300); reply = { ok: true }; }  // pick up new files
       else reply = { ok: false, error: "unknown op " + msg.op };
     } catch (e) {

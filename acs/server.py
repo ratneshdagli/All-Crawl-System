@@ -269,6 +269,22 @@ async def ext_cookies(body: dict, x_acs_token: str = Header("")) -> dict:
         return {"ok": False, "error": str(e) or "timed out"}
 
 
+@app.post("/ext/browser")
+async def ext_browser(body: dict, x_acs_token: str = Header("")) -> dict:
+    """One browser-session command for the extension (tabs, snapshot, act, upload...). Token-only, local only.
+    The guards (URL, upload paths, eval, public refusal) live in acs/browser.py, which builds these bodies."""
+    _ext_auth(x_acs_token)
+    if os.environ.get("ACS_PUBLIC") == "1":
+        raise HTTPException(403, "browser control is not available on the public endpoint")
+    wait = min(max(float(body.get("wait", 40)), 5), 400)
+    if body.get("cmd") == "batch":   # steps go through acs/browser.py one by one, so every one is guarded
+        raise HTTPException(400, "send steps one at a time through acs.browser: a raw batch would skip the guards")
+    try:
+        return await _chrome.bridge.call("browser", wait, cmd=str(body.get("cmd", "")), args=body.get("args") or {})
+    except (ConnectionError, asyncio.TimeoutError) as e:
+        return {"ok": False, "error": str(e) or "timed out waiting for the extension"}
+
+
 @app.delete("/cookies/{domain}")
 async def clear_cookies(domain: str) -> dict:
     try:

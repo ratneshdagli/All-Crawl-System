@@ -50,6 +50,7 @@ flowchart LR
 | `discover_endpoints` | `POST /crawl` (`task=endpoints`) | Every page URL of a site, plus the hidden JSON/API calls its pages make, with sample fields |
 | `social` | – | Read posts from Reddit, X, YouTube and others, using your logged-in browser |
 | `run_agent` | `POST /agent` | A browsing agent that clicks, types and scrolls to finish a task on a site |
+| `browser` | `POST /ext/browser` | Drives your own Chrome like a person: tabs that stay open, a tree of the page's elements, real clicks and typing, file upload, console and network logs, screenshots. Local only ([details](#control-your-chrome-like-a-person-browser)) |
 | `ask_google` | `POST /ext/ask_google` | Asks Google AI Mode in your own Chrome and returns its answer |
 | `clear_cookies` | `DELETE /cookies/{domain}` | Forget a stale saved login for a site |
 | `health` | `GET /health` | Which layers work on this machine, what is missing and the exact command to fix it |
@@ -157,7 +158,39 @@ curl -s -X POST http://127.0.0.1:8900/research -H "Content-Type: application/jso
 ACS can then open pages in a background tab of your real Chrome, with your logins and a real fingerprint. It can also
 hand your cookies for one site to a download (for example a members-only video). The extension only talks to
 `127.0.0.1` and authenticates with a secret in `extension/acs_token.js`, which setup creates. Never share that file.
-ACS uses at most 2 tabs at a time and closes them when done.
+Page reads use at most 2 tabs at a time and close them when done; `browser` sessions use at most 8 and close idle ones.
+
+### Control your Chrome like a person (`browser`)
+
+With the extension loaded, the `browser` tool gives any MCP agent what a browser-control extension gives: tabs that stay
+open between calls, a compact tree of the page's elements with short refs (`[e12] button "Sign in"`), real mouse and
+keyboard input, file upload, console and network logs, screenshots and JavaScript.
+
+```text
+browser("open", url="https://example.com/jobs")
+browser("click", target="text=Apply")            # returns what changed on the page, no second call needed
+browser("upload", target="e17", files=["C:\\Users\\you\\Documents\\resume.pdf"])
+browser("steps", steps=[{"action": "type", "target": "e4", "text": "hello"}, {"action": "submit", "target": "e9"}])
+```
+
+Beyond the basics: one call can run many steps; every action returns the changes (or the new page) so an agent needs
+fewer round trips; elements can be named by ref, `css=`, `text=`, `role=button[name=Save]` or x/y; it works from
+any model, not one vendor's.
+
+Guards, enforced in `acs/browser.py` and the extension: refused on the public endpoint; private and local addresses
+(including `127.1`, `*.localhost` and names that do not resolve) refused unless `allow_private=true`, and checked again
+after every action so a page cannot bounce the agent onto one; `click` refuses form-submit buttons (use `submit` on
+purpose) and clicks that would land inside another site's iframe; password, card, PIN and one-time-code fields cannot
+be typed into, not even key by key (set `ACS_BROWSER_ALLOW_SENSITIVE=1` to lift that); uploads only come from your
+Documents, Downloads, Desktop, Pictures, Videos and Music folders (or the folders in `ACS_UPLOAD_DIRS`) and never
+secrets, login files, databases or ACS's own files; typed text, keys and JavaScript never reach the log. Running
+JavaScript in a page (`eval`) is **off** because it can read your logins: set `ACS_BROWSER_EVAL=1` in `.env` to allow
+it. It acts as you, so only point an agent at it that you trust, and only for things you asked for.
+
+**Is this a duplicate of Claude in Chrome?** They can sit side by side in one Chrome: ACS keeps its tabs in its own
+window and Claude in Chrome keeps its own tab group. Use Claude in Chrome when you chat with Claude and want it to
+use your browser. Use ACS's `browser` when the agent is not Claude (any local MCP client), when a script should drive
+your Chrome, or when you want its guards and the rest of ACS (search, crawl, extract) in one tool.
 
 ## Settings
 
