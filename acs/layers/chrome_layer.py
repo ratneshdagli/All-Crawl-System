@@ -119,6 +119,13 @@ async def cookies_file(domain: str, path: Path) -> bool:
     return True
 
 
+def _ext_error(e: Exception) -> str:
+    """A timeout has no message text; say what happened and what to do instead of 'chrome extension: '."""
+    why = str(e) or type(e).__name__
+    return (f"chrome extension: {why}. Chrome did not answer in time (it is probably busy or the PC is slow). "
+            "Wait about 2 minutes and retry once; do not retry in a loop.")
+
+
 async def ask_google(query: str, timeout: int = 90) -> dict:
     """Google AI Mode through the user's own Chrome: a new tab, the question typed, the answer read."""
     try:
@@ -127,7 +134,7 @@ async def ask_google(query: str, timeout: int = 90) -> dict:
                              json={"query": query, "timeout": timeout})
         return r.json()
     except Exception as e:
-        return {"ok": False, "error": f"chrome extension: {e}"}
+        return {"ok": False, "error": _ext_error(e)}
 
 
 async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
@@ -145,7 +152,7 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
                                    "shot": req.task if req.task in ("screenshot", "mobile") else ""})
         d = r.json()
     except Exception as e:
-        return fail(f"chrome extension: {e}")
+        return fail(_ext_error(e))
     if r.status_code != 200 or not d.get("ok"):
         return fail(f"chrome extension: {d.get('error') or d.get('detail') or r.status_code}", d.get("status"))
     html, status = d.get("html") or "", d.get("status")
