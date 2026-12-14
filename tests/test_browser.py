@@ -185,6 +185,12 @@ def test_steps_only_look_at_the_page_once_at_the_end(fake):
     assert [c for c, _ in fake.calls].count("snapshot") == 1
 
 
+def test_close_only_forces_when_asked(fake):
+    run("close", tab=5)
+    run("close", tab=5, force=True)
+    assert [a["force"] for c, a, *_ in fake.calls if c == "close"] == [False, True]
+
+
 def test_unknown_action_lists_the_valid_ones(fake):
     r = run("teleport")
     assert r["ok"] is False and "snapshot" in r["error"]

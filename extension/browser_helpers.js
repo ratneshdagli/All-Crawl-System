@@ -128,6 +128,12 @@ function brRedactUrl(u) {
   return out.length > 300 ? out.slice(0, 300) + "..." : out;
 }
 
+// A tab title that is really an address ("host/path?code=..."): cut its query when it looks secret.
+function brRedactTitle(t) {
+  var s = String(t == null ? "" : t), q = s.indexOf("?");
+  return q > 0 && !/\s/.test(s) && /=/.test(s.slice(q)) && BR_SECRET_PARAM.test(s.slice(q)) ? s.slice(0, q) + "?REDACTED" : s;
+}
+
 // f = {type, autocomplete, name, id, label}: true for passwords, card numbers, CVCs, one-time codes.
 function brIsSensitive(f) {
   if (!f) return false;
@@ -168,7 +174,7 @@ function brClamp(v, def, lo, hi) { var n = Number(v); if (v == null || v === "" 
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { brParseKey: brParseKey, brModifiers: brModifiers, brParseTarget: brParseTarget,
-    brRefName: brRefName, brPrefixRefs: brPrefixRefs, brDiffLines: brDiffLines, brRedactUrl: brRedactUrl,
+    brRefName: brRefName, brRedactTitle: brRedactTitle, brPrefixRefs: brPrefixRefs, brDiffLines: brDiffLines, brRedactUrl: brRedactUrl,
     brIsSensitive: brIsSensitive, brJpegSize: brJpegSize, brIsHttpUrl: brIsHttpUrl, brBaseName: brBaseName,
     brCut: brCut, brClamp: brClamp };
 }

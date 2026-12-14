@@ -154,6 +154,9 @@ async def bridge(cmd: str, args: dict, wait: float = 40) -> dict:
         d = r.json()
     except httpx.ConnectError:
         return {"ok": False, "error": "The ACS server is not running on 127.0.0.1:8900. Start ACS, then try again."}
+    except httpx.TimeoutException:
+        return {"ok": False, "error": "The ACS server did not answer in time (the PC is probably very busy). The action "
+                                      "may still have happened: take a snapshot before repeating it."}
     except Exception as e:
         return {"ok": False, "error": f"browser bridge: {type(e).__name__}: {e}"}
     if r.status_code != 200:
@@ -168,7 +171,9 @@ def _wait_for(cmd: str, args: dict) -> float:
     t = float(args.get("timeout") or 30)
     if cmd == "batch":
         return 20 + sum(_wait_for(s["cmd"], s.get("args", {})) for s in args.get("steps", []))
-    return min(t, 120) + (20 if cmd in ("open", "navigate", "wait", "act") else 12)
+    if cmd in ("open", "navigate", "wait"):
+        return min(t, 120) + 20
+    return max(min(t, 120), 30) + 25   # longer than the extension's own 45 s limit, so its plain error arrives
 
 
 # ---------------------------------------------------------------- build one step
@@ -245,7 +250,7 @@ async def build(action: str, p: dict) -> tuple:
             raise Refused("use needs tab (an id from tabs).")
         return "use", {"tab": p["tab"]}
     if action == "close":
-        return "close", {**base, "all": bool(p.get("all"))}
+        return "close", {**base, "all": bool(p.get("all")), "force": bool(p.get("force"))}
     if action == "snapshot":
         return "snapshot", {**base, "mode": p.get("mode") or "interactive", "ref": p.get("target"),
                             "max_chars": _cap(p.get("max_chars"), 12000), "diff": bool(p.get("diff"))}
@@ -300,7 +305,7 @@ def _clean(d: dict) -> dict:
 async def _see(res: dict, p: dict, navigated: bool) -> None:
     """Attach what the page looks like now: the full tree after a navigation, otherwise only what changed."""
     r = await bridge("snapshot", {"tab": res.get("tab"), "mode": "interactive", "max_chars": 6000,
-                                  "diff": not navigated}, 30)
+                                  "diff": not navigated}, 55)
     if r.get("ok"):
         for k in ("tree", "diff", "unchanged", "refs", "truncated"):
             if r.get(k) not in (None, False):

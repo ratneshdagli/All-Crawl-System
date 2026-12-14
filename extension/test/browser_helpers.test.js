@@ -6,6 +6,12 @@ const h = require(path.join(__dirname, "..", "browser_helpers.js"));
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok -", name); };
 
+t("tab titles that are addresses lose secret queries", () => {
+  assert.strictEqual(h.brRedactTitle("auth.example.com/cb?code=abc&state=1"), "auth.example.com/cb?REDACTED");
+  assert.strictEqual(h.brRedactTitle("Why? Because code = life"), "Why? Because code = life");
+  assert.strictEqual(h.brRedactTitle("site.com/search?q=shoes"), "site.com/search?q=shoes");
+});
+
 t("target parser: refs", () => {
   assert.deepStrictEqual(h.brParseTarget("e12"), { kind: "ref", frame: 0, ref: "e12" });
   assert.deepStrictEqual(h.brParseTarget("f3e5"), { kind: "ref", frame: 3, ref: "e5" });

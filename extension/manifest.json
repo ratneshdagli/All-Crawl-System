@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ACS Bridge",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Lets the ACS crawler on this PC open pages in this Chrome, with your logins. Talks only to 127.0.0.1.",
   "permissions": ["tabs", "scripting", "alarms", "webRequest", "cookies", "debugger", "webNavigation", "storage"],
   "host_permissions": ["<all_urls>"],
