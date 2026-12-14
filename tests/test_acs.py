@@ -342,6 +342,7 @@ async def test_agent_reach_no_binary(monkeypatch):
 async def test_agent_reach_non_social_url(monkeypatch):
     """Non-social URL gets a clear error without hitting the binary."""
     import acs.layers.agent_reach_layer as arl
+    monkeypatch.setattr(arl, "_ar_bin", lambda: "agent-reach")   # the program need not be installed
     from acs.models import CrawlRequest
     result = await arl.fetch(CrawlRequest(url="https://example.com", task="text", timeout=10))
     assert not result.success
@@ -366,6 +367,7 @@ async def test_agent_reach_failed_json(monkeypatch):
 
     async def fake_exec(*a, **kw): return FakeProc()
     monkeypatch.setattr(_aio, "create_subprocess_exec", fake_exec)
+    monkeypatch.setattr(arl, "_ar_bin", lambda: "agent-reach")   # the program need not be installed
     from acs.models import CrawlRequest
     result = await arl.fetch(CrawlRequest(url="https://linkedin.com/in/test", task="text", timeout=10))
     assert not result.success
