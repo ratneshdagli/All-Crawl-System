@@ -496,7 +496,7 @@ if _MCP_OK:
                       checked: bool = True, scope: str = None, diff: bool = False, level: str = None,
                       limit: int = None, filter: str = None, only: str = None, all: bool = False,
                       submit_after: bool = False, repeat: int = 1, modifiers: str = None,
-                      max_chars: int = None, allow_private: bool = False):
+                      max_chars: int = None, allow_private: bool = False, force: bool = False):
         """Drive the owner's own Chrome (with their logins) like a person: open pages, read them as a tree of
         elements, click, type, upload files, read the console and network, take screenshots. Tabs stay open between
         calls. Local only: never on the public endpoint. Needs the ACS Bridge extension (health shows it).
@@ -510,7 +510,8 @@ if _MCP_OK:
         "role=button[name=Save]" | x and y (viewport pixels). When unsure of the name, find(query=...) lists matches.
 
         ACTIONS
-        pages:   tabs(scope="acs"|"all") | open(url) | use(tab) adopts one of the user's own tabs | close(tab|all=True)
+        pages:   tabs(scope="acs"|"all") | open(url) | use(tab) adopts one of the user's own tabs | close(tab|all=True) closes the tabs ACS opened;
+                 close(tab, force=True) closes any one tab by id: only tabs you opened or were asked to close
                  | navigate(url | url="back"|"forward"|"reload") | wait(until=load|idle|text|gone|selector|time, value, timeout)
         read:    snapshot(mode=interactive|all, target=ref to zoom in, diff=True for only the changes) | find(query)
                  | text(target?) all visible text | screenshot(full, target, region=[x0,y0,x1,y1]) returns an image

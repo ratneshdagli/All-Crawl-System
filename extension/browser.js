@@ -3,9 +3,8 @@
 // rnd, nap, typeText and statusByTab from there. The act kinds live in browser_act.js. See BROWSER_NOTES.md.
 importScripts("browser_helpers.js", "browser_act.js");
 
-const BR_PAGE_V = 1;                       // must match __acsAgentV in browser_page.js
+const BR_PAGE_V = 2;                   // must match __acsAgentV in browser_page.js
 const BR_MAX_TABS = 8;
-const BR_IDLE_CLOSE_MS = 10 * 60 * 1000;   // ACS-owned tabs idle this long are closed
 const BR_IDLE_DETACH_MS = 5 * 60 * 1000;   // the debugger leaves tabs idle this long
 const BR_GLOBAL = new Set(["tabs", "open", "use", "close", "status", "record"]);   // not tied to one tab's queue
 const BR_LONG = new Set(["open", "navigate", "wait"]);                    // honour args.timeout (max 120 s)
@@ -13,19 +12,24 @@ const BR_LONG = new Set(["open", "navigate", "wait"]);                    // hon
 const brTabs = new Map();   // tabId -> {adopted, last}   (kept in chrome.storage.session too)
 const brDbg = new Map();    // tabId -> debugger state (brNewDbg)
 const brQ = new Map();      // tabId -> tail of that tab's command chain
+const brBusy = new Map();   // tabId -> the work still running there, even after its caller was told it timed out
 const brSnap = new Map();   // tabId -> text of the last snapshot (for diff)
 const brRec = new Map();    // tabId -> recorded jpeg frames
 let brOpening = 0;
 let brCurrent = null, brWin = null, brSize = null, brLoaded = null, brShown = 0, brHideTimer = null;
 
 // ---------------------------------------------------------------- state that survives a worker restart
-function brSave() {
-  return chrome.storage.session.set({ acsBrowser: { tabs: [...brTabs], current: brCurrent, win: brWin, size: brSize } })
-    .catch(() => {});
-}
+const brState = () => ({ tabs: [...brTabs], current: brCurrent, win: brWin, size: brSize });
+function brSave() { return chrome.storage.session.set({ acsBrowser: brState() }).catch(() => {}); }
+// Before a reload, so the tabs stay ours afterwards and can still be closed.
+async function brHandOver() { await brLoad(); await chrome.storage.local.set({ acsReload: brState() }).catch(() => {}); }
 function brLoad() {
   return brLoaded || (brLoaded = (async () => {
-    const s = (await chrome.storage.session.get("acsBrowser").catch(() => ({}))).acsBrowser;
+    let s = (await chrome.storage.session.get("acsBrowser").catch(() => ({}))).acsBrowser;
+    if (!s) {   // an extension reload empties session storage but keeps the tabs: take over the note left for it
+      s = (await chrome.storage.local.get("acsReload").catch(() => ({}))).acsReload;
+      await chrome.storage.local.remove("acsReload").catch(() => {});
+    }
     if (!s) return;
     for (const [id, v] of s.tabs || []) if (await chrome.tabs.get(id).catch(() => null)) brTabs.set(id, v);
     brCurrent = brTabs.has(s.current) ? s.current : null;
@@ -43,6 +47,7 @@ function brNewDbg() {
 }
 
 function brSend(tabId, method, params = {}, ms = 4000, sessionId) {
+  if (method.startsWith("Input.")) ms = Math.max(ms, 12000);   // a busy page answers input events late, not never
   const target = sessionId ? { tabId, sessionId } : { tabId };
   let timer;
   return Promise.race([chrome.debugger.sendCommand(target, method, params),
@@ -197,7 +202,6 @@ chrome.alarms.onAlarm.addListener(async (al) => {
   if (al.name !== "acs-browser-idle") return;
   await brLoad();
   const now = Date.now();
-  for (const [id, t] of [...brTabs]) if (!t.adopted && now - t.last > BR_IDLE_CLOSE_MS) chrome.tabs.remove(id).catch(() => {});
   for (const [id, st] of [...brDbg]) if (now - st.last > BR_IDLE_DETACH_MS) brDetach(id);
 });
 
@@ -208,7 +212,7 @@ function brTimed(p, ms, what) {
     .finally(() => clearTimeout(t));
 }
 
-function brExec(details, ms = 8000) {
+function brExec(details, ms = 20000) {
   return brTimed(chrome.scripting.executeScript(details), ms, "the page script");
 }
 
@@ -259,7 +263,7 @@ function brPageErr(r, target) {
 }
 
 // One page op in the given frames ("all" or [frameIds]); injects the agent where it is missing or outdated.
-async function brPage(tabId, frames, op, arg = {}, ms = 8000) {
+async function brPage(tabId, frames, op, arg = {}, ms = 20000) {
   const st = brDbg.get(tabId);
   if (st && st.dialog) throw new Error(brDialogBlock(st.dialog));
   const call = (target) => brExec({ target, func: brPageCall, args: [op, arg, BR_PAGE_V], injectImmediately: true }, ms);
@@ -418,7 +422,9 @@ async function brCmdTabs(a) {
     : (await Promise.all([...brTabs.keys()].map((id) => chrome.tabs.get(id).catch(() => null)))).filter(Boolean);
   return { _tab: brCurrent, current: brCurrent, tabs: list.map((t) => {
     const s = brTabs.get(t.id);
-    return { tab: t.id, url: t.url || t.pendingUrl || "", title: t.title || "", active: t.active, owned: !!s && !s.adopted, adopted: !!(s && s.adopted) };
+    // sign-in pages put one-time codes in the address (and Chrome repeats it as the title): never report those
+    return { tab: t.id, url: brRedactUrl(t.url || t.pendingUrl || ""), title: brRedactTitle(t.title || ""), active: t.active,
+      owned: !!s && !s.adopted, adopted: !!(s && s.adopted) };
   }) };
 }
 
@@ -452,6 +458,16 @@ async function brCmdUse(a) {
 }
 
 async function brCmdClose(a) {
+  // force + an explicit tab id: close that tab whoever opened it (left-overs from before a restart, a handed-over tab)
+  if (a.force && a.tab != null && !a.all) {
+    const id = Number(a.tab);
+    if (!(await chrome.tabs.get(id).catch(() => null))) throw new Error(`there is no tab ${a.tab}: call tabs {scope: "all"} to see tab ids`);
+    brDetach(id); brTabs.delete(id); brSnap.delete(id); brRec.delete(id);
+    await chrome.tabs.remove(id);
+    if (brCurrent === id) brCurrent = [...brTabs.keys()].pop() ?? null;
+    await brSave();
+    return { _tab: brCurrent, closed: [id], detached: [], current: brCurrent };
+  }
   const ids = a.all ? [...brTabs.keys()] : [a.tab != null ? Number(a.tab) : brCurrent];
   if (!ids.length || ids[0] == null) throw new Error("nothing to close: there is no current tab");
   const closed = [], detached = [];
@@ -530,16 +546,24 @@ async function brCmdWait(a, tabId) {
 }
 
 // ---------------------------------------------------------------- reading
+// snapshot and text zoom into one element: a ref is used as it is, any other target (css=, text=, role=) is found first.
+async function brRefTarget(tabId, target) {
+  const p = brParseTarget(target);
+  if (p.kind === "ref") return p;
+  if (p.kind === "xy") throw new Error("give an element here (a ref, css=, text= or role=), not a point");
+  const T = await brLocate(tabId, target, { scroll: false, settle: false });
+  return { kind: "ref", frame: T.frameId, ref: T.info.ref };
+}
+
 async function brCmdSnapshot(a, tabId) {
   const mode = a.mode === "all" ? "all" : "interactive", max = brClamp(a.max_chars, 12000, 500, 200000);
   let frames = "all";
   const arg = { mode, budget: max * 2 };
   if (a.ref) {
-    const p = brParseTarget(a.ref);
-    if (p.kind !== "ref") throw new Error("snapshot ref must be an element ref like e12 or f3e5");
+    const p = await brRefTarget(tabId, a.ref);
     frames = [p.frame]; arg.ref = p.ref;
   }
-  const res = await brPage(tabId, frames, "snapshot", arg, 12000).catch((e) => {
+  const res = await brPage(tabId, frames, "snapshot", arg, 25000).catch((e) => {
     if (a.ref && /frame is gone/.test(brErr(e))) throw new Error(`stale ref ${a.ref}: take a new snapshot`);
     throw e;
   });
@@ -589,8 +613,7 @@ async function brCmdText(a, tabId) {
   const max = brClamp(a.max_chars, 30000, 100, 500000);
   let res;
   if (a.ref) {
-    const p = brParseTarget(a.ref);
-    if (p.kind !== "ref") throw new Error("text ref must be an element ref like e12 or f3e5");
+    const p = await brRefTarget(tabId, a.ref);
     res = await brPage(tabId, [p.frame], "text", { ref: p.ref, max });
     if (!res.length || res[0].result.err) throw new Error(`stale ref ${a.ref}: take a new snapshot`);
     return { text: res[0].result.text, truncated: res[0].result.total > max };
@@ -732,13 +755,23 @@ const BR_CMDS = { tabs: brCmdTabs, open: brCmdOpen, use: brCmdUse, close: brCmdC
 async function brRunCmd(cmd, a, queued) {
   const h = Object.prototype.hasOwnProperty.call(BR_CMDS, cmd) ? BR_CMDS[cmd] : null;
   if (!h) return { ok: false, error: `unknown browser command "${cmd}": use one of ${Object.keys(BR_CMDS).concat("batch").join(", ")}` };
-  const ms = BR_LONG.has(cmd) ? brTimeout(a, cmd === "wait" ? 10 : 30) + 15000 : 30000;
+  const ms = BR_LONG.has(cmd) ? brTimeout(a, cmd === "wait" ? 10 : 30) + 15000 : 45000;
   let tabId = null;
   try {
     if (BR_GLOBAL.has(cmd)) { const r = await brTimed(h(a), ms, cmd); return await brEnvelope(r._tab ?? null, r); }
     tabId = await brTabFor(a);
     const id = tabId;
-    const job = () => brTimed((async () => { await brAttach(id); return h(a, id); })(), ms, cmd);
+    const job = () => {
+      const prev = brBusy.get(id);
+      const work = (async () => {
+        if (prev) await Promise.race([prev, nap(15000)]);   // a command that timed out may still be typing: let it end
+        await brAttach(id);
+        return h(a, id);
+      })();
+      const done = work.catch(() => {}).then(() => { if (brBusy.get(id) === done) brBusy.delete(id); });
+      brBusy.set(id, done);
+      return brTimed(work, ms, cmd);
+    };
     return await brEnvelope(id, await (queued ? brQueue(id, job) : job()));
   } catch (e) {
     const env = await brEnvelope(tabId, {}).catch(() => ({ tab: tabId }));

@@ -38,7 +38,7 @@ function connect() {
       else if (msg.op === "cookies") reply = await siteCookies(msg);
       else if (msg.op === "ping") reply = { ok: true };
       else if (msg.op === "browser") reply = await browserCmd(msg.cmd, msg.args || {});
-      else if (msg.op === "reload") { setTimeout(() => chrome.runtime.reload(), 300); reply = { ok: true }; }  // pick up new files
+      else if (msg.op === "reload") { await brHandOver().catch(() => {}); setTimeout(() => chrome.runtime.reload(), 300); reply = { ok: true }; }  // pick up new files
       else reply = { ok: false, error: "unknown op " + msg.op };
     } catch (e) {
       reply = { ok: false, error: String(e && e.message || e) };

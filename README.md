@@ -158,7 +158,7 @@ curl -s -X POST http://127.0.0.1:8900/research -H "Content-Type: application/jso
 ACS can then open pages in a background tab of your real Chrome, with your logins and a real fingerprint. It can also
 hand your cookies for one site to a download (for example a members-only video). The extension only talks to
 `127.0.0.1` and authenticates with a secret in `extension/acs_token.js`, which setup creates. Never share that file.
-Page reads use at most 2 tabs at a time and close them when done; `browser` sessions use at most 8 and close idle ones.
+Page reads use at most 2 tabs at a time and close them when done; `browser` sessions keep at most 8, which stay open until you or the agent closes them.
 
 ### Control your Chrome like a person (`browser`)
 

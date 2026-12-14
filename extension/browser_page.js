@@ -2,7 +2,7 @@
 // frame's isolated world (page scripts cannot see it) and then calls __acsAgent(op, args). Element refs live in
 // window.__acsRefs (ref -> WeakRef(element)) per frame; nothing is ever written into the page's DOM.
 // Errors come back as {err: "<code>"}; browser.js turns the codes into plain words.
-var __acsAgentV = 1;
+var __acsAgentV = 2;
 
 function __acsAgent(op, a) {
   a = a || {};
@@ -47,7 +47,10 @@ function __acsAgent(op, a) {
     const s = getComputedStyle(el);
     return s.display === "none" || s.visibility === "hidden";
   }
-  const skipEl = (el) => el.getAttribute("aria-hidden") === "true" || hiddenEl(el);
+  // aria-hidden alone is not "invisible": Gmail keeps its whole compose window under it. Drop such a subtree only
+  // when it holds nothing a person could use (decorative icons and duplicate text).
+  const USABLE = 'a[href],button,input:not([type=hidden]),select,textarea,[contenteditable]:not([contenteditable="false"]),[role=button],[role=textbox],[tabindex]:not([tabindex="-1"])';
+  const skipEl = (el) => hiddenEl(el) || (el.getAttribute("aria-hidden") === "true" && !el.matches(USABLE) && !el.querySelector(USABLE));
   const isFileInput = (el) => el.tagName === "INPUT" && el.type === "file";
   const hasBox = (r) => r.width > 0 && r.height > 0;
   const offscreen = (r) => r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth;
@@ -462,7 +465,8 @@ function __acsAgent(op, a) {
         R.focus();
         if (R.isContentEditable) document.execCommand("insertText", false, a.text);
         else {
-          setValue(R, (R.value || "") + a.text);
+          const v = R.value || "", from = R.selectionStart, to = R.selectionEnd;   // null on number, email and the like
+          setValue(R, from != null && to > from ? v.slice(0, from) + a.text + v.slice(to) : v + a.text);
           R.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true, inputType: "insertText", data: a.text }));
           fire(R, "change");
         }
@@ -471,6 +475,10 @@ function __acsAgent(op, a) {
       case "select_all": if (R) { R.focus(); selectContents(R); } return { ok: true };
       case "caret_end": {
         if (!R) return { ok: true };
+        if (a.keep) {   // the field already had focus and something is selected (ctrl+a): typing replaces it
+          const s = getSelection();
+          if (R.isContentEditable ? !s.isCollapsed && within(s.anchorNode, R) : R.selectionEnd > R.selectionStart) return { ok: true };
+        }
         if (R.isContentEditable) { const rg = document.createRange(); rg.selectNodeContents(R); rg.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(rg); }
         else try { const n = (R.value || "").length; R.setSelectionRange(n, n); } catch (e) {}
         return { ok: true };

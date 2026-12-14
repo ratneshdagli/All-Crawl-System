@@ -230,7 +230,7 @@ async function brTypeAct(a, tabId, st) {
     await brPage(tabId, fr, "select_all", { ref });
     if (real) await brKey(tabId, brParseKey("Backspace"));
     else brPick(await brPage(tabId, fr, "fill", { ref, text: "", allow: true }), a.target);
-  } else await brPage(tabId, fr, "caret_end", { ref });   // a click lands mid-text: type at the end
+  } else await brPage(tabId, fr, "caret_end", { ref, keep: T.info.focused });   // a click lands mid-text: type at the end
   if (text) {
     if (!real) brPick(await brPage(tabId, fr, "type_synthetic", { ref, text }), a.target);
     else if (text.length > 120) await brSend(tabId, "Input.insertText", { text }, 10000);   // long text: one real insert, stays under the time cap
