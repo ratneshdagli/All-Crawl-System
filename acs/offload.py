@@ -1,8 +1,9 @@
 """Send browser-layer work to the second PC (the ACS worker) when that is the better place, and keep it here when not.
 
-ACS_OFFLOAD=auto (default): browser layers go to the worker while it is healthy and has room, and run here when
-                            the worker is down, full or slow.
-ACS_OFFLOAD=spill:          run here; use the worker only when THIS PC is at its peak (no free slot, RAM high).
+ACS_OFFLOAD=spill (default): run here; use the worker only when THIS PC is at its peak (no free slot, RAM high).
+                            Measured: the worker PC is busy with the owner's own work and ran some layers 2x slower.
+ACS_OFFLOAD=auto:           browser layers go to the worker first while it is healthy and has room, and run here
+                            when the worker is down, full or slow.
 ACS_OFFLOAD=off:            never use the worker.
 
 Never offloaded, whatever the mode: the chrome and cdp layers (they use the owner's logged-in Chrome), anything
@@ -22,12 +23,12 @@ from acs.utils import limits, session
 log = logging.getLogger("acs.offload")
 
 WORKER = os.environ.get("ACS_WORKER_URL", "http://127.0.0.1:8902")
-MODE = os.environ.get("ACS_OFFLOAD", "auto").strip().lower()
+MODE = os.environ.get("ACS_OFFLOAD", "spill").strip().lower()
 OFFLOADABLE = {"playwright", "patchright", "crawl4ai", "camoufox", "scrapling", "webcmd"}
 TASKS = {"html", "text", "markdown", "visible_text", "screenshot", "mobile"}
 PROBE_TTL_S = 10      # how long a good answer from the worker is trusted
 BUSY_TTL_S = 15       # worker said it is full: look again soon
-DOWN_TTL_S = 45       # worker did not answer: leave it alone for a while
+DOWN_TTL_S = 20       # worker did not answer: leave it alone for a while
 
 _w = {"checked": 0.0, "ttl": 0.0, "ok": False, "layers": set(), "why": "not checked yet", "max": 1, "running": 0}
 _inflight = 0         # requests this process has out at the worker right now

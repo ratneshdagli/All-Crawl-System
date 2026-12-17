@@ -60,10 +60,10 @@ Also included: a web dashboard (`/app/`), async jobs with live progress (`/crawl
 machine as an extra layer (`force_layer="remote"`).
 
 **A second PC takes the heavy work, and this PC takes it back when that one is full.** With a second machine running ACS
-(`ACS_WORKER_URL`), browser work that needs no login (Playwright, Patchright, Crawl4AI, Camoufox, Scrapling, webcmd) goes
-there first while it is healthy and has a free browser, so this PC stays light. If the worker is down, slow or at its peak,
-the same layer runs here instead, and nothing fails because of it. If this PC is at its peak, more work moves to the
-worker. Your logged-in Chrome (`chrome`, `cdp`), proxies, local addresses, form-filling steps and sites with a saved
+(`ACS_WORKER_URL`), browser work that needs no login (Playwright, Patchright, Crawl4AI, Camoufox, Scrapling, webcmd) moves
+there when this PC is at its peak (no free browser slot, RAM above 88 %), so nothing waits or crashes here. If the worker
+is down, full or does not answer, the same layer runs here instead, and nothing fails because of it. `ACS_OFFLOAD=auto`
+sends such work to the worker first, even when this PC has room. Your logged-in Chrome (`chrome`, `cdp`), proxies, local addresses, form-filling steps and sites with a saved
 login cookie never leave this PC. `GET /health` shows what the worker last said and how often work moved (`offload`).
 Switch it off with `ACS_OFFLOAD=off`.
 
@@ -215,7 +215,7 @@ searches, downloads and gets transcripts.
 | `SEARXNG_URL` | Your SearXNG for search (default `http://127.0.0.1:8080`) |
 | `CAMOUFOX_URL` | A Camoufox server on another machine (otherwise Camoufox runs locally) |
 | `ACS_WORKER_URL` | A second machine running ACS: the `remote` layer, and where browser work is sent (see above) |
-| `ACS_OFFLOAD` | `auto` (default: worker first, this PC when the worker cannot) \| `spill` (this PC first, the worker only when this PC is at its peak) \| `off` |
+| `ACS_OFFLOAD` | `spill` (default: this PC first, the worker only when this PC is at its peak) \| `auto` (worker first, this PC when the worker cannot) \| `off` |
 | `ACS_MAX_BROWSERS`, `ACS_MAX_MEMORY_PCT` | How hard ACS may push this machine (defaults: 2 browsers, 96 % RAM) |
 | `ACS_SOFT_MEMORY_PCT` | The "peak" mark: above this % of RAM a machine counts as full and new browser work goes to the other PC (default 88 %) |
 
