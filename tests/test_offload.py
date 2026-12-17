@@ -323,3 +323,25 @@ def test_a_worker_service_error_runs_here_but_a_real_site_verdict_stays(worker_o
     assert asyncio.run(offload.run_on_worker("camoufox", req(), 40)) is None
     FakeWorker.answer = (200, {**broken, "status_code": 403, "error": "HTTP 403"})
     assert asyncio.run(offload.run_on_worker("camoufox", req(), 40)).status_code == 403
+
+
+def test_camofox_needs_its_browser_files_not_just_a_healthy_service(tmp_path, monkeypatch):
+    from acs import server
+    from acs.layers import camoufox_layer
+
+    class Healthy:
+        def __init__(self, **kw): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def get(self, url, **kw): return httpx.Response(200, json={"ok": True}, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(server.httpx, "AsyncClient", Healthy)
+    monkeypatch.setattr(camoufox_layer, "_HAS_PKG", False)
+    monkeypatch.setattr(camoufox_layer, "_LOCAL", "http://127.0.0.1:9377")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(server, "_camofox", {"at": 0.0, "up": False})
+    assert asyncio.run(server._camofox_up()) is False                      # service answers, browser files missing
+    (tmp_path / "camoufox" / "camoufox" / "Cache").mkdir(parents=True)
+    (tmp_path / "camoufox" / "camoufox" / "Cache" / "version.json").write_text("{}")
+    monkeypatch.setattr(server, "_camofox", {"at": 0.0, "up": False})
+    assert asyncio.run(server._camofox_up()) is True
