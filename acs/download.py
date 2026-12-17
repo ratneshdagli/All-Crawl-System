@@ -3,6 +3,7 @@
 Saves under data/downloads/. Never available on the public endpoint (it writes to this PC's disk).
 """
 import asyncio
+import threading
 import os
 import re
 import shutil
@@ -79,11 +80,15 @@ def _ytdlp(url: str, kind: str, lang: str, cookies_from_browser: str | None, coo
 
 
 class RateLimited(RuntimeError):
-    """YouTube answered 429 even after backing off."""
+    """YouTube answered 429 even after backing off. `meta` = title, channel, length, auto-caption flag."""
+    meta: dict = {}
 
 
 THROTTLE_COOLDOWN_S = 1800      # how long after a 429 the transcript panel is tried first
 _throttled_until = 0.0          # ponytail: per process, forgotten on restart
+CAPTION_GAP_S = 4.0             # a run of transcripts (18 in a row got 429) must not hit YouTube back to back
+_caption_lock = threading.Lock()
+_last_caption = 0.0
 
 
 def pick_track(subs: dict, auto: dict, lang: str):
@@ -102,8 +107,21 @@ def pick_track(subs: dict, auto: dict, lang: str):
     return None, None
 
 
+def _video_meta(url: str, lang: str) -> dict:
+    """Title, channel, length and auto-caption flag without touching the caption endpoint ({} if YouTube refuses)."""
+    import yt_dlp
+    try:
+        with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "skip_download": True}) as ydl:
+            info = ydl.extract_info(url, download=False)
+    except Exception:
+        return {}
+    track, is_auto = pick_track(info.get("subtitles"), info.get("automatic_captions"), lang)
+    return {"title": info.get("title"), "uploader": info.get("uploader"), "duration_s": info.get("duration"),
+            "webpage_url": info.get("webpage_url") or url, "auto_generated": is_auto if track else None}
+
+
 def _transcript(url: str, lang: str, opts: dict) -> dict:
-    import time
+    global _last_caption
     import yt_dlp
     from yt_dlp.networking.exceptions import HTTPError
     with yt_dlp.YoutubeDL({**opts, "skip_download": True}) as ydl:
@@ -115,19 +133,27 @@ def _transcript(url: str, lang: str, opts: dict) -> dict:
             return {"success": False, "error": ("this video has no captions or auto-captions, so there is no transcript to fetch (ACS cannot transcribe audio). "
                                       "Try another upload of the same song or talk (lyric and cover videos often have captions), "
                                       "or ask the owner to run download(url, kind='audio') on the local ACS to get the audio file"), **meta}
+        meta["auto_generated"] = is_auto
         fmts = (info["automatic_captions"] if is_auto else info["subtitles"])[track]
         fmt = next((f for f in fmts if f.get("ext") == "vtt"), fmts[0])
         for wait in (0, 2, 6):                   # back off on 429 instead of failing at once
             time.sleep(wait)
             try:
-                raw = ydl.urlopen(fmt["url"]).read().decode("utf-8", errors="replace")
+                with _caption_lock:              # one caption request at a time, a few seconds apart
+                    time.sleep(max(0.0, _last_caption + CAPTION_GAP_S - time.monotonic()))
+                    try:
+                        raw = ydl.urlopen(fmt["url"]).read().decode("utf-8", errors="replace")
+                    finally:
+                        _last_caption = time.monotonic()
                 break
             except HTTPError as e:
                 if e.status != 429:
                     raise
         else:
-            raise RateLimited(f"YouTube rate-limited the caption request (HTTP 429) for track {track}. Wait a few minutes and try this video once more, "
-                              f"do not loop; the owner's local ACS has an extra fallback (it reads the transcript panel in Chrome)")
+            err = RateLimited(f"YouTube rate-limited the caption request (HTTP 429) for track {track}. Wait a few minutes and try this video once more, "
+                              f"do not loop; ACS falls back to reading the transcript panel in a browser when it can")
+            err.meta = meta
+            raise err
     text = _vtt_to_text(raw) if fmt.get("ext") == "vtt" or raw.startswith("WEBVTT") else re.sub(r"<[^>]+>", " ", raw)
     return {"success": True, "kind": "transcript", "language": track, "auto_generated": is_auto,
             "transcript": text, "chars": len(text), **meta}
@@ -184,8 +210,10 @@ def parse_panel(html: str) -> list[tuple[str, str]]:
     return out
 
 
-async def _panel_transcript(url: str) -> dict:
-    """Caption file throttled (429): read the transcript the watch page itself shows, in the user's Chrome."""
+async def _panel_transcript(url: str, anonymous: bool = False) -> dict:
+    """Caption file throttled (429): read the transcript the watch page itself shows.
+    anonymous=False: in the user's Chrome (never on the public endpoint). anonymous=True: a fresh headless
+    browser with no login, which is safe anywhere."""
     from acs.layers import chrome_layer
     from acs.models import CrawlRequest
     from acs.utils import limits
@@ -196,26 +224,50 @@ async def _panel_transcript(url: str) -> dict:
     show = {"click": "ytd-video-description-transcript-section-renderer button"}
     actions = [{"wait_for": "ytd-watch-metadata #description"}, expand, {"wait": 4000}, expand, {"wait": 2000},
                show, {"wait_for": segment}, show, {"wait_for": segment}, {"wait_for": segment}, {"wait": 3000}]
-    deadline = time.monotonic() + limits.LOW_MEM_WAIT_S
-    while True:                       # same RAM ceiling as the router; free memory swings, so wait for a gap
+    req = CrawlRequest(url=url, task="html", wait_ms=8000, timeout=90, actions=actions)
+    if anonymous:
+        from acs.layers import playwright_layer
         try:
-            limits.light_check()
-            break
+            async with limits.browser_slot(wait=limits.LOW_MEM_WAIT_S):   # same slots and RAM ceiling as the router
+                res = await playwright_layer.fetch(req)
         except limits.Busy as e:
-            if time.monotonic() >= deadline:
-                return {"success": False, "error": str(e)}
-            await asyncio.sleep(3)
-    res = await chrome_layer.fetch(CrawlRequest(url=url, task="html", wait_ms=8000, timeout=90, actions=actions))
-    lines = parse_panel(res.html) if res.success and res.html else []
+            return {"success": False, "error": str(e)}
+    else:
+        deadline = time.monotonic() + limits.LOW_MEM_WAIT_S
+        while True:                   # same RAM ceiling as the router; free memory swings, so wait for a gap
+            try:
+                limits.light_check()
+                break
+            except limits.Busy as e:
+                if time.monotonic() >= deadline:
+                    return {"success": False, "error": str(e)}
+                await asyncio.sleep(3)
+        res = await chrome_layer.fetch(req)
+    lines = parse_panel(res.html) if res and res.success and res.html else []
     if not lines:
-        steps = "; ".join(res.escalation_log) or "no steps ran"      # all steps: which one broke matters
-        return {"success": False, "error": res.error or f"no transcript panel ({steps})"}
+        steps = "; ".join(res.escalation_log) if res else ""      # all steps: which one broke matters
+        return {"success": False, "error": (res.error if res else None) or f"no transcript panel ({steps or 'no steps ran'})"}
     text = " ".join(words for _, words in lines)
     title = re.search(r"<title>(.*?)(?: - YouTube)?</title>", res.html, re.S)
-    return {"success": True, "kind": "transcript", "source": "youtube transcript panel (Chrome)",
+    return {"success": True, "kind": "transcript",
+            "source": "youtube transcript panel (" + ("anonymous browser" if anonymous else "Chrome") + ")",
             "note": "caption file was rate-limited; language is the one YouTube's panel shows by default",
             "title": unescape(title.group(1)) if title else None, "webpage_url": url,
             "segments": len(lines), "last_timestamp": lines[-1][0], "transcript": text, "chars": len(text)}
+
+
+async def _panel_any(url: str, public: bool, meta: dict | None = None) -> dict:
+    """First transcript panel that answers: this PC's Chrome (never on the public endpoint), then an anonymous
+    headless browser. Video details from yt-dlp (channel, length, auto-caption flag) are added to the result."""
+    why = ""
+    for anonymous in ((True,) if public else (False, True)):
+        panel = await _panel_transcript(url, anonymous)
+        if panel["success"]:
+            return {**(meta or {}), **{k: v for k, v in panel.items() if v is not None}}
+        why = why or panel["error"]
+        if why.startswith("RAM ") or "browser slots busy" in why:      # no room for a second browser either
+            break
+    return {"success": False, "error": why}
 
 
 async def download(url: str, kind: str = "auto", lang: str = "en", cookies_from_browser: str | None = None) -> dict:
@@ -251,27 +303,32 @@ async def _download(url: str, kind: str, lang: str, cookies_from_browser: str | 
             else:
                 os.unlink(tmp)
         global _throttled_until
-        panel_ok = (kind == "transcript" and os.environ.get("ACS_PUBLIC") != "1"
-                    and re.search(r"youtube\.com|youtu\.be", urllib.parse.urlparse(url).netloc))
+        yt_transcript = (kind == "transcript"
+                         and re.search(r"youtube\.com|youtu\.be", urllib.parse.urlparse(url).netloc))
+        public = os.environ.get("ACS_PUBLIC") == "1"
         try:
             # Throttled a moment ago: go straight to the panel, more caption requests only prolong the block.
-            if panel_ok and time.monotonic() < _throttled_until:
-                panel = await _panel_transcript(url)
+            if yt_transcript and time.monotonic() < _throttled_until:
+                panel = await _panel_any(url, public, await asyncio.to_thread(_video_meta, url, lang))
                 if panel["success"]:
                     return panel
             return await asyncio.to_thread(_ytdlp, url, kind, lang, cookies_from_browser, cookiefile)
-        except RateLimited:
+        except RateLimited as rl:
             _throttled_until = time.monotonic() + THROTTLE_COOLDOWN_S
-            # Still 429 after backing off. On this PC (never on the public endpoint, which must not act
-            # as the owner): read the watch page's transcript panel, else retry with Chrome's login.
-            if os.environ.get("ACS_PUBLIC") == "1":
-                raise
+            # Still 429 after backing off: read the watch page's transcript panel (this PC's Chrome, then an
+            # anonymous browser; only the anonymous one on the public endpoint, which must not act as the
+            # owner), else retry with Chrome's login.
             why = ""
-            if panel_ok:
-                panel = await _panel_transcript(url)
+            if yt_transcript:
+                panel = await _panel_any(url, public, rl.meta)
                 if panel["success"]:
                     return panel
                 why = panel["error"]
+            if public:
+                if why:
+                    raise RateLimited(f"YouTube rate-limited the caption request (HTTP 429) and reading the transcript panel in a browser "
+                                      f"failed too ({why}). Do not loop: try this video once more later, or ask the owner to run it on the local ACS.")
+                raise
             if cookiefile or cookies_from_browser:
                 nxt = ("This PC is out of free RAM, so Chrome was not used: close something and call again."
                        if why.startswith("RAM ") else

@@ -149,9 +149,21 @@ def llm_text(html: str) -> str:
     return body if len(body) >= 500 else visible_lines(html)
 
 
+_SVG = re.compile(r'<svg\b[^>]*>.*?</svg\s*>', re.DOTALL | re.IGNORECASE)
+_SVG_LABEL = re.compile(r'<text\b[^>]*>(.*?)</text\s*>', re.DOTALL | re.IGNORECASE)
+
+
+def _svg_labels(m) -> str:
+    """Diagrams (roadmaps, charts) keep their words in <text>; icons have none and are dropped."""
+    labels = [re.sub(r'<[^>]+>', ' ', x) for x in _SVG_LABEL.findall(m.group(0))]
+    return '\n' + '\n'.join(labels) + '\n' if labels else ' '
+
+
 def visible_lines(html: str) -> str:
     """All visible text in DOM order, one block per line, repeated lines dropped (no main-content guessing)."""
-    t = _INVISIBLE.sub(' ', html)
+    t = re.sub(r'<(script|style|noscript|template)\b[^>]*>.*?</\1\s*>', ' ', html, flags=re.DOTALL | re.IGNORECASE)
+    t = _SVG.sub(_svg_labels, t)      # after scripts are gone, so SVG strings inside JavaScript do not leak in
+    t = _INVISIBLE.sub(' ', t)
     t = re.sub(r'<!--.*?-->', ' ', t, flags=re.DOTALL)
     t = _ATTRS.sub(r'<\1>', t)
     t = _BLOCK.sub('\n', t)

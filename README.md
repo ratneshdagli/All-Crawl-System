@@ -41,7 +41,7 @@ flowchart LR
 |---|---|---|
 | `crawl` | `POST /crawl` | One page as text, markdown, HTML, screenshot, metrics or links. YouTube links return the transcript |
 | `crawl_batch` | `POST /crawl/batch` | Many URLs in parallel, within a size budget that fits an agent's context |
-| `search` | `POST /search` | Web search: SearXNG, falling back to DuckDuckGo, then Bing |
+| `search` | `POST /search` | Web search: SearXNG, falling back to DuckDuckGo, then Bing. `kind="video"` searches YouTube itself and returns channel, length and views |
 | `research` | `POST /research` | Search, then read the top results in parallel. `mode="answer"` writes a short answer from those pages only, with [1] [2] citations |
 | `extract` | `POST /extract` | Structured JSON from a page, described in plain words ("all product names and prices") |
 | `download` | `POST /download` | A file, a video or MP3 from about 1,800 sites (yt-dlp), or a full transcript |
@@ -59,8 +59,10 @@ Also included: a web dashboard (`/app/`), async jobs with live progress (`/crawl
 (`/crawl/site`), scheduled re-crawls (`/schedule`), a response cache, cookie reuse per site, detailed logs, and a second
 machine as an extra layer (`force_layer="remote"`).
 
-**YouTube transcripts keep working when YouTube rate-limits the caption files.** ACS switches to the transcript panel
-in your Chrome and reads it from there.
+**YouTube transcripts keep working when YouTube rate-limits the caption files.** ACS spaces caption requests a few
+seconds apart, and when YouTube still answers 429 it reads the transcript panel from the watch page: in your Chrome on
+your PC, in an anonymous headless browser (no login) on the public endpoint. The title, channel, length and
+auto-caption flag come back either way.
 
 ## Quick start
 
@@ -252,7 +254,7 @@ docker-compose.yml   ACS + SearXNG + Firecrawl stack
 | `search` says SearXNG is unreachable | Fine: it falls back to DuckDuckGo and Bing. For SearXNG run `python -m acs.install --docker` |
 | An answer says *"Busy: this PC is out of free RAM"* | Close something heavy and call again, or lower `ACS_MAX_BROWSERS` |
 | `chrome` layer unavailable | Load the extension (see above) and keep Chrome open |
-| YouTube transcript slow (60–90 s) | YouTube is rate-limiting caption files. ACS is reading the transcript panel in your Chrome instead |
+| YouTube transcript slow (60–90 s) | YouTube is rate-limiting caption files. ACS is reading the transcript panel in a browser instead |
 | The MCP client cannot connect | Make sure `start.py` is running, then check `curl http://127.0.0.1:8900/health` |
 
 Logs: `logs/ops-server.jsonl` records every tool call with its arguments, timing and result. `logs/errors-server.log`
