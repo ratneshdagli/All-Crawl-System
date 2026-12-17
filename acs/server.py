@@ -7,6 +7,8 @@ if sys.platform == "win32":
 
 import asyncio
 import contextlib
+import hmac
+import httpx
 import json
 import logging
 import os
@@ -18,7 +20,7 @@ IDLE_MINUTES = int(os.environ.get("ACS_IDLE_MINUTES", "0"))   # 0 = never; the A
 _last_request: float = time.monotonic()
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse, StreamingResponse
+from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from acs.models import (AgentRequest, BatchRequest, CrawlRequest, CrawlResult, ExtractRequest,
@@ -53,6 +55,17 @@ class _TouchMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 app.add_middleware(_TouchMiddleware)
+
+
+# The second-PC worker is reachable over the tailnet: with ACS_WORKER_TOKEN set it answers only callers that send it
+# (the main PC does). /health and /openapi.json stay open for PC Bridge's liveness check.
+@app.middleware("http")
+async def _worker_token(request, call_next):
+    tok = os.environ.get("ACS_WORKER_TOKEN")
+    if (tok and os.environ.get("ACS_ROLE") == "worker" and request.url.path not in ("/health", "/openapi.json")
+            and not hmac.compare_digest(request.headers.get("x-acs-worker-token", ""), tok)):
+        return JSONResponse({"detail": "this worker needs the x-acs-worker-token header (set ACS_WORKER_TOKEN on the main PC)"}, 401)
+    return await call_next(request)
 
 
 # Detailed REST log (logs/ops-server.jsonl). /mcp tool calls are logged by the tool wrapper, so here only errors.
@@ -133,6 +146,24 @@ def _strip_allow_private(req):
     return req
 
 
+_camofox = {"at": 0.0, "up": False}
+
+
+async def _camofox_up() -> bool:
+    """Is the Camofox service (or the python package) there? Looked at once per 15 s."""
+    from acs.layers import camoufox_layer
+    if camoufox_layer._HAS_PKG:
+        return True
+    if time.monotonic() - _camofox["at"] > 15:
+        try:
+            async with httpx.AsyncClient(timeout=1.5) as c:
+                _camofox["up"] = (await c.get(f"{camoufox_layer._LOCAL}/health")).status_code == 200
+        except Exception:
+            _camofox["up"] = False
+        _camofox["at"] = time.monotonic()
+    return _camofox["up"]
+
+
 @app.get("/load")
 async def load() -> dict:
     """Cheap load reading for the other ACS PC (the health check is slow): is there room for a browser here, and
@@ -140,6 +171,8 @@ async def load() -> dict:
     from acs import offload
     layers = [l for l in sorted(offload.OFFLOADABLE)
               if getattr(crawl_router.LAYER_MODULES.get(l), "_AVAILABLE", True) is not False]
+    if "camoufox" in layers and not await _camofox_up():
+        layers.remove("camoufox")
     return {**limits.snapshot(), "layers": layers, "role": os.environ.get("ACS_ROLE") or "main"}
 
 

@@ -18,7 +18,7 @@ SOFT_MEMORY_PCT = float(os.environ.get("ACS_SOFT_MEMORY_PCT", "88"))  # "peak": 
 MIN_COMMIT_MB = int(os.environ.get("ACS_MIN_COMMIT_MB", "2048"))   # RAM+pagefile headroom (the 28 Nov crash ran this out)
 BROWSER_MB = int(os.environ.get("ACS_BROWSER_MB", "500"))         # headroom each running browser needs
 LOW_MEM_WAIT_S = 60            # wait this long for memory to free up, then give up (callers aren't held for minutes)
-_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "locks"
+_DIR = Path(os.environ.get("ACS_LOCK_DIR") or Path(__file__).resolve().parent.parent.parent / "data" / "locks")   # tests use a temp folder
 _held: set = set()             # slots this process holds (Windows file locks are per handle)
 _in_slot = contextvars.ContextVar("acs_in_slot", default=False)
 
