@@ -105,6 +105,7 @@ class HealthResponse(BaseModel):
     features: Dict[str, bool] = {}
     cooldowns: Dict[str, int] = {}     # layer -> seconds left in global timeout cooldown
     limits: Dict[str, float] = {}      # machine-wide browser/memory limits and current free memory
+    offload: Dict = {}                 # second-PC offload: mode, what the worker last said, counts
 
 
 class AgentRequest(BaseModel):

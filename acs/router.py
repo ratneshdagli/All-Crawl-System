@@ -11,6 +11,7 @@ from typing import Dict, List, Optional
 
 from cachetools import TTLCache
 
+from acs import offload
 from acs.models import CrawlRequest, CrawlResult, WRITE_ACTIONS
 from acs.utils.detect import _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence
 from acs.utils.metrics import extract_metrics
@@ -497,24 +498,35 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
         # Fresh proxy per attempt: a blocked proxy is rotated out before the next layer runs.
         proxy_url = req.proxy or proxy.pick(domain)
         layer_req = req.model_copy(update={"proxy": proxy_url}) if proxy_url else req
+        result = None
+        on_worker = False
         try:
-            # Browser layers wait for one of the machine-wide slots (shared by all ACS processes);
-            # the layer's own time starts once it has one.
-            if layer_name == "chrome":
-                limits.light_check()     # chrome runs inside the user's open Chrome: no new process, no slot
-                gate = contextlib.nullcontext()
-            else:
-                gate = limits.browser_slot(wait=remaining) if layer_name in BROWSER_LAYERS else contextlib.nullcontext()
-            async with gate:
-                layer_timeout = min(60 + extra, max(1.0, deadline - time.monotonic()))
-                result = await asyncio.wait_for(module.fetch(layer_req), timeout=layer_timeout)
-            # Bug B: attach content_confidence for HTML results before _classify runs
-            if result and result.success and result.html and not result.content_confidence:
-                result = result.model_copy(update={"content_confidence": _content_confidence(result.html)})
+            # The second PC takes browser work while it is healthy and has room, or when this PC is at its peak;
+            # when it cannot, the layer runs here as before. chrome/cdp (the owner's logins) never leave this PC.
+            if layer_name in offload.OFFLOADABLE and await offload.choose(layer_name, layer_req, domain) == "worker":
+                result = await offload.run_on_worker(layer_name, layer_req, min(60 + extra, max(1.0, deadline - time.monotonic())))
+                on_worker = result is not None
+                if result is None:
+                    escalation_log.append(f"{layer_name}: the worker PC could not take it ({offload.why()}), running it here")
+            if result is None:
+                # Browser layers wait for one of the machine-wide slots (shared by all ACS processes);
+                # the layer's own time starts once it has one.
+                if layer_name == "chrome":
+                    limits.light_check()     # chrome runs inside the user's open Chrome: no new process, no slot
+                    gate = contextlib.nullcontext()
+                else:
+                    gate = limits.browser_slot(wait=remaining) if layer_name in BROWSER_LAYERS else contextlib.nullcontext()
+                async with gate:
+                    layer_timeout = min(60 + extra, max(1.0, deadline - time.monotonic()))
+                    result = await asyncio.wait_for(module.fetch(layer_req), timeout=layer_timeout)
         except limits.Busy as e:
-            layers_tried.append(f"{layer_name}:busy")
-            escalation_log.append(f"{layer_name}: skipped, {e}")
-            continue
+            # no room here after waiting: last chance, the worker (unless it was already tried)
+            if layer_name in offload.OFFLOADABLE and not on_worker and offload._unsuitable(layer_name, layer_req) is None:
+                result = await offload.run_on_worker(layer_name, layer_req, max(5.0, deadline - time.monotonic()))
+            if result is None:
+                layers_tried.append(f"{layer_name}:busy")
+                escalation_log.append(f"{layer_name}: skipped, {e}")
+                continue
         except asyncio.TimeoutError:
             layers_tried.append(f"{layer_name}:timeout")
             escalation_log.append(f"{layer_name}: timed out after {int(layer_timeout)}s")
@@ -532,6 +544,9 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
             escalation_log.append(f"{layer_name}: exception — {str(e)[:300]}")
             continue
 
+        # Bug B: attach content_confidence for HTML results before _classify runs
+        if result and result.success and result.html and not result.content_confidence:
+            result = result.model_copy(update={"content_confidence": _content_confidence(result.html)})
         verdict = _classify(result, layer_name)
         layers_tried.append(f"{layer_name}:{verdict}")
         # M2: track first non-200 HTTP status so it survives chain exhaustion
@@ -767,6 +782,7 @@ async def health_check() -> dict:
             "cookie_db": session.DB_PATH.parent.exists(),
         },
         "cooldowns": cooldowns,
+        "offload": offload.status(),
         "limits": {"max_browsers": limits.MAX_BROWSERS, "ram_free_mb": limits.free_mb()[0],
                    "commit_free_mb": limits.free_mb()[1], "max_memory_pct": limits.MAX_MEMORY_PCT,
                    "min_commit_mb": limits.MIN_COMMIT_MB, "browser_mb": limits.BROWSER_MB},

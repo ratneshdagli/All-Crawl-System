@@ -59,6 +59,14 @@ Also included: a web dashboard (`/app/`), async jobs with live progress (`/crawl
 (`/crawl/site`), scheduled re-crawls (`/schedule`), a response cache, cookie reuse per site, detailed logs, and a second
 machine as an extra layer (`force_layer="remote"`).
 
+**A second PC takes the heavy work, and this PC takes it back when that one is full.** With a second machine running ACS
+(`ACS_WORKER_URL`), browser work that needs no login (Playwright, Patchright, Crawl4AI, Camoufox, Scrapling, webcmd) goes
+there first while it is healthy and has a free browser, so this PC stays light. If the worker is down, slow or at its peak,
+the same layer runs here instead, and nothing fails because of it. If this PC is at its peak, more work moves to the
+worker. Your logged-in Chrome (`chrome`, `cdp`), proxies, local addresses, form-filling steps and sites with a saved
+login cookie never leave this PC. `GET /health` shows what the worker last said and how often work moved (`offload`).
+Switch it off with `ACS_OFFLOAD=off`.
+
 **YouTube transcripts keep working when YouTube rate-limits the caption files.** ACS spaces caption requests a few
 seconds apart, and when YouTube still answers 429 it reads the transcript panel from the watch page: in your Chrome on
 your PC, in an anonymous headless browser (no login) on the public endpoint. The title, channel, length and
@@ -206,8 +214,10 @@ searches, downloads and gets transcripts.
 | `FIRECRAWL_URL` / `FIRECRAWL_CLOUD_KEY` | A self-hosted Firecrawl, or hosted Firecrawl as a last resort for the hardest bot walls (uses credits) |
 | `SEARXNG_URL` | Your SearXNG for search (default `http://127.0.0.1:8080`) |
 | `CAMOUFOX_URL` | A Camoufox server on another machine (otherwise Camoufox runs locally) |
-| `ACS_WORKER_URL` | A second machine running ACS, used as the `remote` layer |
+| `ACS_WORKER_URL` | A second machine running ACS: the `remote` layer, and where browser work is sent (see above) |
+| `ACS_OFFLOAD` | `auto` (default: worker first, this PC when the worker cannot) \| `spill` (this PC first, the worker only when this PC is at its peak) \| `off` |
 | `ACS_MAX_BROWSERS`, `ACS_MAX_MEMORY_PCT` | How hard ACS may push this machine (defaults: 2 browsers, 96 % RAM) |
+| `ACS_SOFT_MEMORY_PCT` | The "peak" mark: above this % of RAM a machine counts as full and new browser work goes to the other PC (default 88 %) |
 
 **It will not freeze your computer.** Every ACS process on the machine shares one limit: at most 2 browsers at once,
 2 tabs in your Chrome, and no new browser once RAM is nearly full. Extra requests wait their turn. Work that times out
