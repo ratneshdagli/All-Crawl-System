@@ -75,6 +75,41 @@ async def _bing(query: str, language: str, n: int) -> list[dict]:
     return out
 
 
+def _ytsearch(query: str, n: int) -> list:
+    import yt_dlp
+    with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "skip_download": True, "extract_flat": True}) as y:
+        return y.extract_info(f"ytsearch{n}:{query}", download=False).get("entries") or []
+
+
+def _video_hit(e: dict) -> dict:
+    secs, views = e.get("duration"), e.get("view_count")
+    channel = e.get("channel") or e.get("uploader") or ""
+    length = f"{int(secs) // 3600}:{int(secs) % 3600 // 60:02d}:{int(secs) % 60:02d}" if secs and secs >= 3600 else \
+             f"{int(secs) // 60}:{int(secs) % 60:02d}" if secs else ""
+    return {"title": e.get("title") or "", "url": e.get("url") or f"https://www.youtube.com/watch?v={e.get('id')}",
+            "content": " | ".join(x for x in (channel, length, f"{views:,} views" if views else "") if x),
+            "engine": "youtube", "channel": channel, "duration_s": secs, "views": views}
+
+
+async def video_search(query: str, max_results: int = 10) -> dict:
+    """YouTube's own search (title, channel, length, views). Falls back to the web search limited to youtube.com."""
+    errors = []
+    try:
+        entries = await asyncio.wait_for(asyncio.to_thread(_ytsearch, query, max(1, min(max_results, 50))), 45)
+        hits = [_video_hit(e) for e in entries if e.get("id") or e.get("url")]
+        if hits:
+            return {"query": query, "source": "youtube", "results": hits, "total": len(hits), "errors": []}
+        errors.append("youtube: no results")
+    except Exception as e:
+        errors.append(f"youtube: {str(e)[:150] or type(e).__name__}")
+    d = await search(f"{query} site:youtube.com/watch", max_results=max_results * 2)
+    hits = [h for h in d["results"] if urlparse(h["url"]).hostname in ("www.youtube.com", "youtube.com", "m.youtube.com", "youtu.be")
+            and ("watch" in h["url"] or "youtu.be" in h["url"])][:max_results]
+    return {"query": query, "source": d["source"], "results": hits, "total": len(hits),
+            "errors": errors + d["errors"],
+            "note": "YouTube's own search failed, so these are web-search hits for youtube.com: no channel or length shown"}
+
+
 async def search(query: str, language: str = "en", max_results: int = 10, engines=None) -> dict:
     """SearXNG first (many engines at once); DuckDuckGo, then Bing, when it is down or empty."""
     if not query or not query.strip():

@@ -87,6 +87,8 @@ if _MCP_OK:
               order, one block per line, duplicates dropped: use it for profiles, dashboards, SPAs and
               whenever content_confidence is "low") | markdown | html | screenshot | metrics | endpoints | mobile
         scroll: scroll to the bottom first so lazy-loaded sections render (profiles, feeds, long pages).
+        A page that draws its content in the browser (an interactive roadmap, a chart) may come back from the
+        quick fetch as just its frame: repeat with force_layer="playwright" to get the drawn text too.
         actions: steps run before reading, in order, each with ONE key:
                  {"click": "<css selector>"} (opens a tab/modal/"see more"; form submit buttons are refused)
                  | {"wait_for": "<css selector>"} | {"scroll": "bottom" or pixels} | {"wait": ms}
@@ -352,11 +354,15 @@ if _MCP_OK:
 
     @mcp.tool()
     async def search(query: str, engines: list[str] = None, language: str = "en",
-                     max_results: int = 10) -> dict:
+                     max_results: int = 10, kind: str = "web") -> dict:
         """Web search. SearXNG (Google, Bing, DuckDuckGo, Brave... at once), falling back to
         DuckDuckGo then Bing directly. Returns title, url, snippet (content), engine per result,
-        plus `source` (which backend answered). Use research() to also read the pages."""
+        plus `source` (which backend answered). Use research() to also read the pages.
+        kind="video": YouTube's own search instead: each result has title, url, channel, duration_s
+        and views (use it to find a video, then download(url, kind="transcript") to read it)."""
         from acs import research as _rs
+        if kind == "video":
+            return await _rs.video_search(query, max_results=max_results)
         return await _rs.search(query, language=language, max_results=max_results, engines=engines)
 
     @mcp.tool()
@@ -393,7 +399,9 @@ if _MCP_OK:
         or a video's transcript.
         BEST TOOL FOR "transcript / what does this video say": kind="transcript" returns the COMPLETE text
         in the result (never cut off, nothing saved), picks real subtitles over auto-captions, and already
-        retries by itself if YouTube rate-limits (HTTP 429), including once with the user's Chrome login.
+        retries by itself if YouTube rate-limits (HTTP 429): it spaces caption requests apart, then reads the
+        transcript panel in a browser (the owner's Chrome on the local ACS, an anonymous browser on the public
+        one). The result keeps title, uploader, duration_s and auto_generated either way.
         So do not retry a failed transcript yourself in a loop; report the error instead.
         kind: auto (video for media sites, else the file) | file | video | audio (mp3) | transcript
         lang: transcript language, e.g. "en", "hi", "en-IN" (falls back to English; auto-captions count).

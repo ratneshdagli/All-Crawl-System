@@ -153,6 +153,7 @@ class SearchRequest(BaseModel):
     language: str = "en"
     # Bug 14: accept both "google,bing" string and ["google","bing"] list
     engines: Optional[Union[str, List[str]]] = None
+    kind: Literal["web", "video"] = "web"   # "video" = YouTube videos with channel, length and views
 
 
 class SearchResult(BaseModel):
@@ -161,6 +162,9 @@ class SearchResult(BaseModel):
     content: str = ""
     engine: str = ""
     score: float = 0
+    channel: Optional[str] = None           # video results only
+    duration_s: Optional[float] = None
+    views: Optional[int] = None
 
 
 class SearchResponse(BaseModel):

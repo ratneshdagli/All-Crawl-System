@@ -517,7 +517,8 @@ async def cdp_navigate(body: dict) -> dict:
 async def search(req: SearchRequest) -> SearchResponse:
     """Web search: SearXNG, falling back to DuckDuckGo then Bing."""
     from acs import research as _rs
-    d = await _rs.search(req.query, language=req.language, max_results=req.max_results, engines=req.engines)
+    d = (await _rs.video_search(req.query, max_results=req.max_results) if req.kind == "video" else
+         await _rs.search(req.query, language=req.language, max_results=req.max_results, engines=req.engines))
     if not d["results"]:
         raise HTTPException(503, "no search results: " + "; ".join(d["errors"]))
     return SearchResponse(query=req.query, results=[SearchResult(**r) for r in d["results"]],

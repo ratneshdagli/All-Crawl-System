@@ -135,23 +135,90 @@ def test_youtube_panel_transcript_parsing():
     assert parse_panel(f"<html><body>{new}{old}</body></html>") == [("0:02", "Hello there."), ("0:06", "Hello there.")]
 
 
-def test_throttled_captions_fall_back_to_panel_but_never_on_public(monkeypatch):
+def test_throttled_captions_fall_back_to_panel(monkeypatch):
     from acs import download
+    tried = []
+
+    def throttled(*a):
+        err = download.RateLimited("429")
+        err.meta = {"title": "T", "uploader": "Chan", "duration_s": 99, "auto_generated": True}
+        raise err
+
+    async def panel(url, anonymous=False):
+        tried.append(anonymous)
+        return {"success": True, "transcript": "from panel", "title": None}
+
+    monkeypatch.setattr(download, "_ytdlp", throttled)
+    monkeypatch.setattr(download, "_panel_transcript", panel)
+    monkeypatch.setattr(download, "_video_meta", lambda url, lang: {"title": "T2", "uploader": "Chan", "auto_generated": False})
+    monkeypatch.setattr(download, "_throttled_until", 0.0)
+    monkeypatch.delenv("ACS_PUBLIC", raising=False)
+    url = "https://www.youtube.com/watch?v=x"
+    r = asyncio.run(download.download(url, kind="transcript"))
+    # this PC: Chrome first, and the details yt-dlp learned are kept (the panel has none of them)
+    assert r["transcript"] == "from panel" and tried == [False]
+    assert (r["title"], r["uploader"], r["duration_s"], r["auto_generated"]) == ("T", "Chan", 99, True)
+    # while throttled, the next video does not touch the caption endpoint at all, but still gets its details
+    monkeypatch.setattr(download, "_ytdlp", lambda *a: {"success": False, "error": "caption endpoint was hit"})
+    r = asyncio.run(download.download(url, kind="transcript"))
+    assert r["transcript"] == "from panel" and r["uploader"] == "Chan" and r["auto_generated"] is False
+
+
+def test_public_endpoint_reads_the_panel_anonymously_never_in_the_owners_chrome(monkeypatch):
+    from acs import download
+    tried = []
 
     def throttled(*a):
         raise download.RateLimited("429")
 
-    async def panel(url):
-        return {"success": True, "transcript": "from panel"}
+    async def panel(url, anonymous=False):
+        tried.append(anonymous)
+        return {"success": True, "transcript": "from panel"} if anonymous else {"success": False, "error": "chrome used"}
 
     monkeypatch.setattr(download, "_ytdlp", throttled)
     monkeypatch.setattr(download, "_panel_transcript", panel)
     monkeypatch.setattr(download, "_throttled_until", 0.0)
+    monkeypatch.setenv("ACS_PUBLIC", "1")
     url = "https://www.youtube.com/watch?v=x"
     assert asyncio.run(download.download(url, kind="transcript"))["transcript"] == "from panel"
-    # while throttled, the next video does not touch the caption endpoint at all
-    monkeypatch.setattr(download, "_ytdlp", lambda *a: {"success": False, "error": "caption endpoint was hit"})
-    assert asyncio.run(download.download(url, kind="transcript"))["transcript"] == "from panel"
-    monkeypatch.setattr(download, "_ytdlp", throttled)
-    monkeypatch.setenv("ACS_PUBLIC", "1")
-    assert not asyncio.run(download.download(url, kind="transcript"))["success"]
+    assert tried == [True]
+    # when even that fails the error says what happened and what to do, and nothing loops
+    async def failing(url, anonymous=False):
+        return {"success": False, "error": "no transcript panel"}
+    monkeypatch.setattr(download, "_panel_transcript", failing)
+    monkeypatch.setattr(download, "_throttled_until", 0.0)
+    r = asyncio.run(download.download(url, kind="transcript"))
+    assert not r["success"] and "no transcript panel" in r["error"] and "Do not loop" in r["error"]
+
+
+def test_video_search_returns_video_details_and_falls_back(monkeypatch):
+    from acs import research
+    monkeypatch.setattr(research, "_ytsearch", lambda q, n: [
+        {"id": "abc", "url": "https://www.youtube.com/watch?v=abc", "title": "Talk", "channel": "Chan", "duration": 3725, "view_count": 1200},
+        {"id": "def", "title": "Short", "uploader": "Other", "duration": 65}])
+    d = asyncio.run(research.video_search("talk", max_results=5))
+    assert d["source"] == "youtube" and d["total"] == 2
+    assert d["results"][0]["channel"] == "Chan" and d["results"][0]["content"] == "Chan | 1:02:05 | 1,200 views"
+    assert d["results"][1]["url"] == "https://www.youtube.com/watch?v=def" and d["results"][1]["content"] == "Other | 1:05"
+
+    def broken(q, n):
+        raise RuntimeError("blocked")
+
+    async def web(query, **kw):
+        return {"source": "searxng", "errors": [], "results": [
+            {"title": "A", "url": "https://www.youtube.com/watch?v=1", "content": ""},
+            {"title": "B", "url": "https://example.com/watch", "content": ""},
+            {"title": "C", "url": "https://www.youtube.com/@chan", "content": ""}]}
+
+    monkeypatch.setattr(research, "_ytsearch", broken)
+    monkeypatch.setattr(research, "search", web)
+    d = asyncio.run(research.video_search("talk"))
+    assert [h["title"] for h in d["results"]] == ["A"] and "blocked" in d["errors"][0] and "note" in d
+
+
+def test_visible_text_keeps_diagram_labels_but_not_icons():
+    from acs.utils.detect import visible_lines
+    page = ('<p>Intro</p><svg viewBox="0 0 8 8"><path d="M0 0"/></svg>'
+            '<script>var icon = "<svg><text>LEAK</text></svg>";</script>'
+            '<svg><g><text x="1"><tspan>Prompt Engineering</tspan></text><text>RAGs</text></g></svg><p>Outro</p>')
+    assert visible_lines(page).split("\n") == ["Intro", "Prompt Engineering", "RAGs", "Outro"]
