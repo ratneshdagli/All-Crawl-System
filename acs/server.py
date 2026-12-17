@@ -157,7 +157,13 @@ async def _camofox_up() -> bool:
     if time.monotonic() - _camofox["at"] > 15:
         try:
             async with httpx.AsyncClient(timeout=1.5) as c:
-                _camofox["up"] = (await c.get(f"{camoufox_layer._LOCAL}/health")).status_code == 200
+                up = (await c.get(f"{camoufox_layer._LOCAL}/health")).status_code == 200
+            # ponytail: /health is 200 even when the browser files are gone (seen: cache on an unplugged drive). On the
+            # same Windows PC, also require the installed-version file; remote services are trusted as they answer.
+            local = os.environ.get("LOCALAPPDATA")
+            if up and local and "127.0.0.1" in camoufox_layer._LOCAL:
+                up = (Path(local) / "camoufox" / "camoufox" / "Cache" / "version.json").exists()
+            _camofox["up"] = up
         except Exception:
             _camofox["up"] = False
         _camofox["at"] = time.monotonic()
