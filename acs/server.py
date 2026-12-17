@@ -16,7 +16,7 @@ from pathlib import Path
 # ponytail: idle shutdown — kills the process after IDLE_MINUTES of no requests
 IDLE_MINUTES = int(os.environ.get("ACS_IDLE_MINUTES", "0"))   # 0 = never; the ACS-Watchdog task would just restart it
 _last_request: float = time.monotonic()
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -27,6 +27,7 @@ from acs.models import (AgentRequest, BatchRequest, CrawlRequest, CrawlResult, E
                         ResearchRequest)
 from acs import agent, jobs, router as crawl_router, spider, scheduler
 from acs.utils import failure_log as _oplog
+from acs.utils import limits
 from acs.utils import session
 
 app = FastAPI(title="ACS — All-Crawl-System", version="2.0.0")
@@ -132,8 +133,22 @@ def _strip_allow_private(req):
     return req
 
 
+@app.get("/load")
+async def load() -> dict:
+    """Cheap load reading for the other ACS PC (the health check is slow): is there room for a browser here, and
+    which offloadable layers are installed. No secrets."""
+    from acs import offload
+    layers = [l for l in sorted(offload.OFFLOADABLE)
+              if getattr(crawl_router.LAYER_MODULES.get(l), "_AVAILABLE", True) is not False]
+    return {**limits.snapshot(), "layers": layers, "role": os.environ.get("ACS_ROLE") or "main"}
+
+
 @app.post("/crawl", response_model=CrawlResult)
-async def crawl(req: CrawlRequest) -> CrawlResult:
+async def crawl(req: CrawlRequest, request: Request) -> CrawlResult:
+    # The other ACS PC sends browser work here: when this PC is at its peak, say so at once (503) instead of
+    # queueing behind other browsers, so that PC can run the job itself.
+    if request.headers.get("x-acs-offload") and (why := limits.pressure()):
+        raise HTTPException(503, f"worker at its limit: {why}")
     # M6: catch totally malformed URLs before they hit the router
     try:
         import urllib.parse as _up

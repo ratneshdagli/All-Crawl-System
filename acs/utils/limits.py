@@ -14,6 +14,7 @@ from filelock import FileLock, Timeout
 
 MAX_BROWSERS = max(1, int(os.environ.get("ACS_MAX_BROWSERS", "2")))
 MAX_MEMORY_PCT = float(os.environ.get("ACS_MAX_MEMORY_PCT", "96"))  # no new browser once RAM use would pass this
+SOFT_MEMORY_PCT = float(os.environ.get("ACS_SOFT_MEMORY_PCT", "88"))  # "peak": above this, new work should go to the other PC
 MIN_COMMIT_MB = int(os.environ.get("ACS_MIN_COMMIT_MB", "2048"))   # RAM+pagefile headroom (the 28 Nov crash ran this out)
 BROWSER_MB = int(os.environ.get("ACS_BROWSER_MB", "500"))         # headroom each running browser needs
 LOW_MEM_WAIT_S = 60            # wait this long for memory to free up, then give up (callers aren't held for minutes)
@@ -60,6 +61,47 @@ def light_check() -> None:
     pct = memory_pct(ram, 0)
     if pct >= MAX_MEMORY_PCT:
         raise Busy(f"RAM {pct:.0f}% used, at the {MAX_MEMORY_PCT:.0f}% limit (ACS_MAX_MEMORY_PCT)")
+
+
+def running_browsers() -> int:
+    """Browsers running machine-wide right now (a look only: no slot is kept)."""
+    n = 0
+    for i in range(MAX_BROWSERS):
+        if i in _held:
+            n += 1
+            continue
+        lock = FileLock(_DIR / f"browser-{i}.lock")
+        try:
+            lock.acquire(timeout=0)
+            lock.release()
+        except Timeout:
+            n += 1
+    return n
+
+
+def pressure() -> str | None:
+    """Why this PC should not start another browser, or None while it has room. Looks further ahead than the hard
+    limit that browser_slot enforces: it says "peak" early, so work can move to the other PC before anything fails."""
+    _DIR.mkdir(parents=True, exist_ok=True)
+    ram, commit = free_mb()
+    running = running_browsers()
+    pct = memory_pct(ram, running)
+    if running >= MAX_BROWSERS:
+        return f"all {MAX_BROWSERS} browser slots are in use"
+    if pct >= SOFT_MEMORY_PCT:
+        return f"RAM {pct:.0f}% used (peak mark {SOFT_MEMORY_PCT:.0f}%)"
+    if commit < MIN_COMMIT_MB * 1.5:
+        return f"only {commit} MB of memory headroom left"
+    return None
+
+
+def snapshot() -> dict:
+    """What another ACS needs to decide whether to send work here."""
+    why = pressure()
+    ram, commit = free_mb()
+    return {"ok": why is None, "reason": why, "running": running_browsers(), "max_browsers": MAX_BROWSERS,
+            "ram_free_mb": ram, "commit_free_mb": commit, "ram_pct": round(memory_pct(ram, 0), 1),
+            "cpu_pct": psutil.cpu_percent(interval=None)}
 
 
 def _try_slot():
