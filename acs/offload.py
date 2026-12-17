@@ -157,8 +157,9 @@ async def run_on_worker(layer: str, req: CrawlRequest, timeout: float) -> CrawlR
         _last_why = f"worker could not run {layer} ({', '.join(res.layers_tried)})"
         stats["fell_back_busy"] += 1
         return None
-    # the layer returned nothing at all (e.g. the Camofox service on the worker is down): no verdict about the site
-    if not res.success and not res.html and res.status_code is None and (res.error or "").endswith(": failed."):
+    # no page and no HTTP status from the site (e.g. the worker's Camofox service is down or cannot open a browser):
+    # that says nothing about the site, so run it here. A real verdict (403, 404, a bot wall page) keeps its answer.
+    if not res.success and not res.html and res.status_code is None:
         _last_why = f"worker's {layer} gave no answer"
         stats["fell_back_busy"] += 1
         return None

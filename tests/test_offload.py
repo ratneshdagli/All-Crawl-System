@@ -313,3 +313,13 @@ def test_a_worker_never_uses_saved_cookie_jars(monkeypatch):
 
 def test_tests_use_their_own_lock_folder():
     assert "acs-test-locks-" in str(limits._DIR)
+
+
+def test_a_worker_service_error_runs_here_but_a_real_site_verdict_stays(worker_ok, monkeypatch):
+    monkeypatch.setattr(offload.httpx, "AsyncClient", FakeWorker)
+    broken = {**ok_result("camoufox"), "success": False, "html": None, "status_code": None, "layers_tried": ["camoufox:error"],
+              "error": "All layers exhausted (camoufox:error). Why: camoufox: Server error '500 Internal Server Error' for url 'http://127.0.0.1:9377/tabs'"}
+    FakeWorker.answer = (200, broken)
+    assert asyncio.run(offload.run_on_worker("camoufox", req(), 40)) is None
+    FakeWorker.answer = (200, {**broken, "status_code": 403, "error": "HTTP 403"})
+    assert asyncio.run(offload.run_on_worker("camoufox", req(), 40)).status_code == 403
