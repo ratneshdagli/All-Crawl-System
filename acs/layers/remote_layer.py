@@ -20,7 +20,7 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
     body["task"] = "html"        # local router does text/markdown post-processing as usual
     try:
         async with httpx.AsyncClient(timeout=req.timeout + 120) as c:
-            r = await c.post(f"{WORKER}/crawl", json=body)
+            r = await c.post(f"{WORKER}/crawl", json=body, headers=({"x-acs-worker-token": os.environ["ACS_WORKER_TOKEN"]} if os.environ.get("ACS_WORKER_TOKEN") else {}))
             r.raise_for_status()
             d = r.json()
     except Exception as e:

@@ -252,3 +252,64 @@ def test_worker_side_refuses_at_once_when_at_its_peak_and_reports_its_load(monke
 def test_the_worker_never_offloads_to_itself(worker_ok, monkeypatch):
     monkeypatch.setenv("ACS_ROLE", "worker")
     assert choose("playwright", req()) == "local" and offload.why() == "this is the worker"
+
+
+def test_the_workers_token_is_sent_and_a_rejection_keeps_work_here(worker_ok, monkeypatch):
+    monkeypatch.setenv("ACS_WORKER_TOKEN", "t0ken")
+    monkeypatch.setattr(offload.httpx, "AsyncClient", FakeWorker)
+    FakeWorker.sent = []
+    FakeWorker.answer = (200, ok_result())
+    asyncio.run(offload.run_on_worker("playwright", req(), 40))
+    assert FakeWorker.sent[0][2] == {"x-acs-offload": "1", "x-acs-worker-token": "t0ken"}
+
+    class Rejects(FakeWorker):
+        async def get(self, url, headers=None, **kw):
+            assert headers == {"x-acs-worker-token": "t0ken"}
+            return httpx.Response(401, json={"detail": "no"}, request=httpx.Request("GET", url))
+    monkeypatch.setattr(offload.httpx, "AsyncClient", Rejects)
+    monkeypatch.setitem(offload._w, "checked", 0.0)
+    monkeypatch.setitem(offload._w, "ttl", 0.0)
+    assert choose("playwright", req()) == "local" and "ACS_WORKER_TOKEN" in offload.why()
+
+
+def test_worker_answers_only_callers_with_the_token(monkeypatch):
+    from fastapi.testclient import TestClient
+    from acs import server
+    monkeypatch.setenv("ACS_ROLE", "worker")
+    monkeypatch.setenv("ACS_WORKER_TOKEN", "t0ken")
+    c = TestClient(server.app)
+    assert c.get("/load").status_code == 401 and c.get("/load", headers={"x-acs-worker-token": "no"}).status_code == 401
+    assert c.post("/crawl", json={"url": "https://x.example/"}).status_code == 401
+    assert c.get("/load", headers={"x-acs-worker-token": "t0ken"}).status_code == 200
+    assert c.get("/openapi.json").status_code == 200                       # PC Bridge's liveness check stays open
+
+
+def test_a_camofox_service_that_is_down_is_not_offered_and_a_silent_answer_runs_here(worker_ok, monkeypatch):
+    from fastapi.testclient import TestClient
+    from acs import server
+    from acs.layers import camoufox_layer
+    monkeypatch.setattr(server, "_camofox", {"at": time.monotonic(), "up": False})
+    monkeypatch.setattr(camoufox_layer, "_HAS_PKG", False)
+    assert "camoufox" not in TestClient(server.app).get("/load").json()["layers"]
+    monkeypatch.setattr(offload.httpx, "AsyncClient", FakeWorker)
+    FakeWorker.answer = (200, {**ok_result("camoufox"), "success": False, "html": None, "status_code": None,
+                               "error": "All layers exhausted (camoufox:error). Why: camoufox: failed.", "layers_tried": ["camoufox:error"]})
+    assert asyncio.run(offload.run_on_worker("camoufox", req(), 40)) is None
+
+
+def test_a_worker_never_uses_saved_cookie_jars(monkeypatch):
+    seen = []
+
+    async def fetch(r):
+        seen.append(r.use_cookies)
+        return CrawlResult(url=r.url, task=r.task, success=True, layer="playwright", html=PAGE, status_code=200)
+
+    monkeypatch.setenv("ACS_ROLE", "worker")
+    monkeypatch.setitem(router.STEALTH_CHAINS, "auto", ["playwright"])
+    monkeypatch.setattr(router.LAYER_MODULES["playwright"], "fetch", fetch)
+    router._page_cache.clear()
+    assert asyncio.run(router.run(req(url="https://example.com/?jars=1", use_cookies=True))).success and seen == [False]
+
+
+def test_tests_use_their_own_lock_folder():
+    assert "acs-test-locks-" in str(limits._DIR)

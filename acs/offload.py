@@ -23,6 +23,11 @@ from acs.utils import limits, session
 log = logging.getLogger("acs.offload")
 
 WORKER = os.environ.get("ACS_WORKER_URL", "http://127.0.0.1:8902")
+def _auth() -> dict:
+    t = os.environ.get("ACS_WORKER_TOKEN")
+    return {"x-acs-worker-token": t} if t else {}
+
+
 MODE = os.environ.get("ACS_OFFLOAD", "spill").strip().lower()
 OFFLOADABLE = {"playwright", "patchright", "crawl4ai", "camoufox", "scrapling", "webcmd"}
 TASKS = {"html", "text", "markdown", "visible_text", "screenshot", "mobile"}
@@ -71,7 +76,9 @@ async def _probe() -> None:
     _w["checked"] = now                      # set first: concurrent callers use the old answer, not a second probe
     try:
         async with httpx.AsyncClient(timeout=3) as c:
-            r = await c.get(f"{WORKER}/load")
+            r = await c.get(f"{WORKER}/load", headers=_auth())
+            if r.status_code == 401:
+                raise PermissionError("the worker rejected our ACS_WORKER_TOKEN")
             r.raise_for_status()
             d = r.json()
         ok = bool(d.get("ok"))
@@ -122,7 +129,7 @@ async def run_on_worker(layer: str, req: CrawlRequest, timeout: float) -> CrawlR
     _inflight += 1
     try:
         async with httpx.AsyncClient(timeout=seconds + 20) as c:
-            r = await c.post(f"{WORKER}/crawl", json=body, headers={"x-acs-offload": "1"})
+            r = await c.post(f"{WORKER}/crawl", json=body, headers={"x-acs-offload": "1", **_auth()})
     except Exception as e:
         _last_why = f"worker did not answer ({type(e).__name__})"
         _mark(DOWN_TTL_S, _last_why)
@@ -148,6 +155,11 @@ async def run_on_worker(layer: str, req: CrawlRequest, timeout: float) -> CrawlR
     # "no browser / not installed / worker too busy" says nothing about the site: run it here instead
     if not res.success and any(t.endswith((":busy", ":missing")) for t in res.layers_tried):
         _last_why = f"worker could not run {layer} ({', '.join(res.layers_tried)})"
+        stats["fell_back_busy"] += 1
+        return None
+    # the layer returned nothing at all (e.g. the Camofox service on the worker is down): no verdict about the site
+    if not res.success and not res.html and res.status_code is None and (res.error or "").endswith(": failed."):
+        _last_why = f"worker's {layer} gave no answer"
         stats["fell_back_busy"] += 1
         return None
     stats["sent"] += 1

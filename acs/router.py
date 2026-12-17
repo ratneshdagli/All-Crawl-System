@@ -245,6 +245,8 @@ async def _route(req: CrawlRequest) -> CrawlResult:
             return CrawlResult(url=req.url, task=req.task, success=False, layer="none",
                                error="fill and submit actions change pages and are disabled on the public endpoint")
         req = req.model_copy(update={"use_cookies": False})   # never act as the owner
+    if os.environ.get("ACS_ROLE") == "worker" and req.use_cookies:
+        req = req.model_copy(update={"use_cookies": False})   # the worker never acts with saved logins
     if req.proxy and req.force_layer and req.force_layer not in _PROXY_LAYERS:
         return CrawlResult(url=req.url, task=req.task, success=False, layer="none",
                            error=f"layer '{req.force_layer}' cannot use a proxy")
