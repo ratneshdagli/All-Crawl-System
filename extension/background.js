@@ -313,7 +313,13 @@ async function askGoogle({ query, timeout = 90 }) {
     const c = await realClick(send, tab.id, box, true);
     if (!String(c).startsWith("ok")) return { ok: false, error: "AI Mode input box not found: " + c };
     await nap(rnd(300, 800));
-    await typeText(send, String(query).trim());
+    const q = String(query).trim();
+    // One trusted insert instead of ~130 ms per key (about 20 s for a 154-char query) and 2 debugger calls
+    // per key (those are what time out when the PC is busy). Falls back to key-by-key if the box stays empty.
+    const inserted = await send("Input.insertText", { text: q }).then(() => true, () => false);
+    // -1 = could not read the box back: assume the insert worked, never type the query a second time
+    const got = inserted ? await inPage(tab.id, () => { const e = document.activeElement; return ((e && (e.value ?? e.innerText)) || "").length; }).catch(() => -1) : 0;
+    if (got === 0) await typeText(send, q);
     await nap(rnd(300, 700));
     await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: String.fromCharCode(13) });
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
