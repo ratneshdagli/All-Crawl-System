@@ -29,7 +29,7 @@ const mine = (engine, field) => {
     const md = page[field] || "";
     const row = rows.get(String(x.id));
     return md && !x.error
-      ? { id: x.id, status: "ok", ...scoreRow(md, row), responseTimeMs: x.latency_ms }
+      ? { id: x.id, status: "ok", ...scoreRow(md, row), responseTimeMs: x.latency_ms, errorPage: x.status >= 400 }
       : { id: x.id, status: "scrape_error", responseTimeMs: x.latency_ms };
   });
 };
@@ -40,7 +40,9 @@ const summary = (results) => {
   const ok = all.filter((r) => r.status === "ok");
   const avg = (k) => ok.reduce((a, r) => a + r[k], 0) / ok.length;
   const times = all.map((r) => r.responseTimeMs).sort((a, b) => a - b);
-  return { urls: all.length, success: ok.filter((r) => r.covered).length / all.length, recall: avg("recall"), f1: avg("f1"),
+  // published runs carry no HTTP status, so this can only be told for runs made here
+  const real = all.some((r) => "errorPage" in r) ? ok.filter((r) => r.covered && !r.errorPage).length / all.length : null;
+  return { urls: all.length, real, success: ok.filter((r) => r.covered).length / all.length, recall: avg("recall"), f1: avg("f1"),
     noiseFree: ok.filter((r) => !r.lieFound).length / ok.length, errors: all.length - ok.length,
     median: times[Math.floor(times.length / 2)] / 1000, p95: times[Math.floor(times.length * 0.95)] / 1000 };
 };
@@ -48,7 +50,7 @@ const summary = (results) => {
 const table = [...published].map(([name, rs]) => [name, summary(rs)]);
 for (const file of readdirSync(run).filter((f) => f.endsWith(".jsonl"))) {
   const engine = file.slice(0, -6);
-  table.push([`ACS (${engine}, run here)`, summary(mine(engine, "markdown"))]);
+  table.push([`${{ acs: "ACS", acs_full: "ACS, whole page" }[engine] || engine} (run here)`, summary(mine(engine, "markdown"))]);
 }
 table.sort((a, b) => b[1].success - a[1].success);
 const pct = (x) => (100 * x).toFixed(1) + " %";
@@ -59,8 +61,8 @@ const notes = readdirSync(run).filter((f) => f.endsWith(".jsonl")).map((f) => {
   const before = summary(mine(f.slice(0, -6), "markdown").map((r) => (again.has(String(r.id)) ? { ...r, status: "scrape_error" } : r)));
   return `\n${f.slice(0, -6)}: ${again.size} pages that failed were fetched a second time (longer timeout); without that success is ${pct(before.success)}. Their times include both tries.`;
 }).join("");
-const md = `# Firecrawl dataset, first 1,000 rows, published harness\n\n${counted.length} URLs counted. Other tools' rows are the harness's published runs (their cloud, their dates); only ACS rows were run here.\n\n` +
-  "| Tool | URLs | Success | Recall | F1 | Noise-free | Errors | Median | p95 |\n|---|---|---|---|---|---|---|---|---|\n" +
-  table.map(([n, s]) => `| ${n} | ${s.urls} | ${pct(s.success)} | ${pct(s.recall)} | ${s.f1.toFixed(3)} | ${pct(s.noiseFree)} | ${s.errors} | ${s.median.toFixed(1)} s | ${s.p95.toFixed(1)} s |`).join("\n") + "\n" + notes + "\n";
+const md = `# Firecrawl dataset, first 1,000 rows, published harness\n\n${counted.length} URLs counted. Other tools' rows are the harness's published runs (their cloud, their dates); only rows marked "run here" were run here. A page the server answered with 404 or 500 can still match a snippet in its menu and count as a success; the second success column leaves those out.\n\n` +
+  "| Tool | URLs | Success | Success, error pages not counted | Recall | F1 | Noise-free | Errors | Median | p95 |\n|---|---|---|---|---|---|---|---|---|---|\n" +
+  table.map(([n, s]) => `| ${n} | ${s.urls} | ${pct(s.success)} | ${s.real === null ? "not recorded" : pct(s.real)} | ${pct(s.recall)} | ${s.f1.toFixed(3)} | ${pct(s.noiseFree)} | ${s.errors} | ${s.median.toFixed(1)} s | ${s.p95.toFixed(1)} s |`).join("\n") + "\n" + notes + "\n";
 writeFileSync(join(run, "public_report.md"), md);
 console.log(md);

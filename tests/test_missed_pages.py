@@ -2,7 +2,7 @@
 import asyncio
 
 from acs import router
-from acs.models import CrawlResult
+from acs.models import CrawlRequest, CrawlResult
 from acs.utils.detect import is_bot_challenge
 from acs.utils.netguard import private_host_reason
 
@@ -43,3 +43,23 @@ def test_scrapling_goes_next_after_a_failed_plain_fetch():
     assert chain == ["curl_cffi", "scrapling", "playwright", "patchright"]
     router._scrapling_next(chain, "playwright")     # after a browser the order stays
     assert chain == ["curl_cffi", "scrapling", "playwright", "patchright"]
+
+
+def test_scrapling_gives_up_early_unless_forced(monkeypatch):
+    """A Cloudflare solve that never finishes must not hold a browser slot for the whole request."""
+    from acs.layers import scrapling_layer
+
+    class Stuck:
+        @staticmethod
+        async def async_fetch(url, **kw):
+            await asyncio.sleep(5)
+
+    async def direct(req):
+        return None
+
+    monkeypatch.setattr(scrapling_layer, "StealthyFetcher", Stuck, raising=False)
+    monkeypatch.setattr(scrapling_layer, "_AVAILABLE", True)
+    monkeypatch.setattr(scrapling_layer.egress, "for_request", direct)
+    monkeypatch.setattr(scrapling_layer, "AUTO_CAP_S", 0.05)
+    res = asyncio.run(scrapling_layer.fetch(CrawlRequest(url="https://example.com", timeout=1)))
+    assert not res.success and "gave up" in res.error and res.latency_ms < 900
