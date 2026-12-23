@@ -5,6 +5,7 @@ import hashlib
 import os
 import logging
 import re
+from html import escape
 import time
 import urllib.parse
 from typing import Dict, List, Optional
@@ -13,7 +14,7 @@ from cachetools import TTLCache
 
 from acs import offload
 from acs.models import CrawlRequest, CrawlResult, WRITE_ACTIONS
-from acs.utils.detect import _CHROME, _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence
+from acs.utils.detect import _CHROME, _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence, looks_unrendered
 from acs.utils.metrics import extract_metrics
 from acs.utils.weight import measure_weight
 from acs.utils import captcha, limits, proxy, selfheal, session
@@ -121,7 +122,7 @@ def _cache_key(req: CrawlRequest) -> str:
     # M1: include wait_ms/proxy/timeout so different call options don't share a cache entry
     return hashlib.sha1(
         f"{req.url}|{req.task}|{req.mobile}|{req.stealth}|{req.force_layer or ''}|{req.wait_ms}|{req.proxy or ''}|{req.timeout}"
-        f"|{req.scroll}|{req.actions}".encode()
+        f"|{req.scroll}|{req.actions}|{req.main_content}".encode()
     ).hexdigest()
 
 
@@ -157,9 +158,11 @@ def _classify(result: Optional[CrawlResult], layer_name: str) -> str:
         return "fatal"
     # Other 4xx (not 403 Forbidden or 429 Rate-limit — those are bot walls worth escalating)
     # and 5xx errors are also fatal for the overall request
-    robot_check = sc == 401 and re.search(r"robot|roboter|captcha", visible_text(result.html or "")[:3000], re.I)
+    robot_check = sc == 401 and (re.search(r"robot|roboter|captcha", visible_text(result.html or "")[:3000], re.I)
+                                 or is_bot_challenge(result.html or ""))
     if sc >= 400 and sc not in (403, 429, 503, 999) and not robot_check:     # 999 = LinkedIn's bot/auth wall
-        return "fatal"
+        # a plain HTTP client is often answered 401, 412 or 502 only for not being a browser: a browser's word is final
+        return "fatal" if layer_name in BROWSER_LAYERS or sc == 401 else "blocked"      # 401 really means log in
     if not result.success:
         return "blocked" if result.html else "error"
     if is_bot_challenge(result.html or "", result.status_code):
@@ -338,7 +341,9 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         # H2: post-process for text/markdown regardless of force_layer
         # (skip only for layers that already return processed text: jina, trafilatura)
         _already_processed = result.layer in ("jina", "trafilatura") or "+trafilatura" in (result.layer or "") or "+markdown" in (result.layer or "")
-        if req.task == "text" and result.html and not _already_processed:
+        if not req.main_content and req.task in ("text", "markdown") and result.html and not _already_processed:
+            result = _whole_page(result, req.task == "markdown")
+        elif req.task == "text" and result.html and not _already_processed:
             result = _postprocess_text(result)
         elif req.task == "markdown" and result.html and not _already_processed:
             result = _postprocess_markdown(result)
@@ -358,12 +363,9 @@ async def _route(req: CrawlRequest) -> CrawlResult:
 
 
 def _kept_too_little(extracted: str, html: str) -> bool:
-    """Main-content extraction dropped most of a big page (SPA profiles, feeds): say so honestly.
-    Measured against the page without its menus and footers, so a short article on a menu-heavy site is not mistaken
-    for a thread. Threshold chosen on the WCXB development split and Scrapinghub's set (benchmarks/extraction.py)."""
-    from acs.utils.detect import llm_text
-    total = len(llm_text(html))
-    return total > 3000 and len(extracted) < 0.20 * total
+    """Main-content extraction dropped most of a big page (SPA profiles, feeds): say so honestly."""
+    total = len(visible_text(html))
+    return total > 1500 and len(extracted) < 0.35 * total
 
 
 _HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", re.S | re.I)
@@ -373,8 +375,8 @@ def _keep_headings(html: str) -> str:
     """trafilatura drops headings from markdown when the content is not inside <article> (documentation sites lose
     their title and every section name). Hand them over as paragraphs that already carry the markdown marks."""
     def as_paragraph(m):
-        inner = " ".join(m[2].split())
-        return f"<p>{'#' * int(m[1])} {inner}</p>" if re.sub(r"<[^>]+>", "", inner).strip() else ""
+        text = visible_text(m[2])      # words only: a permalink inside the heading makes the extractor drop it
+        return f"<p>{'#' * int(m[1])} {escape(text)}</p>" if text else ""
     return _HEADING.sub(as_paragraph, html)
 
 
@@ -388,10 +390,19 @@ def _with_title(body: str, html: str, mark: str = "") -> str:
     return f"{mark}{title}\n\n{body}"
 
 
+def _whole_page(result: CrawlResult, markdown: bool) -> CrawlResult:
+    """main_content=False: everything a reader can see, menus and footers included."""
+    if markdown:
+        from markdownify import markdownify
+        return result.model_copy(update={"html": markdownify(_INVISIBLE.sub(" ", result.html), heading_style="ATX").strip(),
+                                         "layer": result.layer + "+markdownify"})
+    return result.model_copy(update={"html": visible_lines(result.html), "layer": result.layer + "+visible_text"})
+
+
 def _postprocess_text(result: CrawlResult) -> CrawlResult:
     try:
         import trafilatura, re
-        text = trafilatura.extract(result.html, include_links=False, include_images=False,     # links are in markdown and task=links
+        text = trafilatura.extract(result.html, include_links=True, include_images=False,
                                    favor_recall=True, include_tables=True)
         if text:
             upd = {"html": _with_title(text, result.html), "layer": result.layer + "+trafilatura"}
@@ -496,6 +507,8 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
     best_partial: Optional[CrawlResult] = None
     challenge_seen: bool = False
     challenge_type_seen: Optional[str] = None   # M15: first challenge type for captcha field
+    thin: Optional[CrawlResult] = None           # a plain fetch with little text, waiting for one rendered try
+    walled: Optional[CrawlResult] = None         # a page with a login box AND real text around it
     first_error_sc: Optional[int] = None         # M2: first non-200 HTTP status seen
     # Bug 11: an explicit req.timeout caps the whole chain; the default (30 s, a per-page wait)
     # must not, or protected sites run out of time before camoufox/webcmd/firecrawl/chrome are tried.
@@ -604,6 +617,24 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
         if not req.proxy and result is not None and verdict in ("ok", "blocked"):
             proxy.report(domain, proxy_url, verdict == "ok")
 
+        if thin is not None and layer_name in BROWSER_LAYERS:
+            # one rendered try: whatever it says, the chain ends here with the copy that has more text
+            if not (verdict == "ok" and len(visible_text(result.html or "")) > 1.2 * len(visible_text(thin.html or ""))):
+                escalation_log.append(f"{layer_name}: rendering found nothing more, keeping {thin.layer}")
+                result, verdict = thin, "ok"
+            thin = None
+        elif (verdict == "ok" and result and layer_name not in BROWSER_LAYERS and not req.force_layer
+              and req.task in ("text", "markdown", "visible_text", "html")
+              and any(l in BROWSER_LAYERS for l in chain[chain.index(layer_name) + 1:])
+              and looks_unrendered(result.html or "")):
+            thin = result
+            escalation_log.append(f"{layer_name}: little text on a script-driven page, rendering it once")
+            continue
+
+        if (verdict == "blocked" and result and result.success and result.content_confidence == "login_wall"
+                and len(visible_text(result.html or "")) >= 600 and not is_bot_challenge(result.html or "", result.status_code)):
+            walled = result      # keep trying (the owner's Chrome may be logged in), but do not throw this away
+
         if verdict == "ok" and result:
             result.layers_tried = layers_tried
             result.escalation_log = escalation_log + [f"{layer_name}: {l}" for l in (result.escalation_log or [])]
@@ -655,6 +686,13 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
         if result and result.html:
             best_partial = result
 
+    if thin is not None:      # no browser could be used (busy, out of time): the plain copy is still an answer
+        thin.layers_tried, thin.escalation_log = layers_tried, escalation_log
+        return thin
+    if walled is not None:
+        walled.layers_tried = layers_tried
+        walled.escalation_log = escalation_log + ["part of this page needs a log-in: returning what it shows without one"]
+        return walled
     error = _why_failed(req, layers_tried, escalation_log, challenge_seen, challenge_type_seen)
     if req.task == "metrics" and not challenge_seen:
         # No layer returned the page, but the measuring browser may still get partial numbers (heavy pages).

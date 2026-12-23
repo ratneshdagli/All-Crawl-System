@@ -65,20 +65,24 @@ async function brMove(tabId, st, x, y, buttons = 0) {
   const s = st.mouse || { x: Math.max(0, x + rnd(-300, 300)), y: Math.max(0, y + rnd(-200, 200)) };
   const cx = (s.x + x) / 2 + rnd(-120, 120), cy = (s.y + y) / 2 + rnd(-120, 120);
   const n = Math.floor(rnd(12, 22));
+  // Chrome answers a mouse move only when it draws a frame, about once a second in the minimized ACS window: waiting
+  // for each step made one click take 20 s. Send the steps at the same human pace and wait for them together.
+  const sent = [];
   for (let i = 1; i <= n; i++) {   // curved path, uneven speed: the same curve background.js realClick draws
     const u = i / n, v = 1 - u;
-    await brSend(tabId, "Input.dispatchMouseEvent", { type: "mouseMoved", button: buttons ? "left" : "none", buttons,
-      x: Math.max(0, v * v * s.x + 2 * v * u * cx + u * u * x), y: Math.max(0, v * v * s.y + 2 * v * u * cy + u * u * y) });
+    sent.push(brSend(tabId, "Input.dispatchMouseEvent", { type: "mouseMoved", button: buttons ? "left" : "none", buttons,
+      x: Math.max(0, v * v * s.x + 2 * v * u * cx + u * u * x), y: Math.max(0, v * v * s.y + 2 * v * u * cy + u * u * y) }));
     await nap(rnd(6, 22));
   }
+  await Promise.all(sent);
   st.mouse = { x, y };
 }
 
 async function brClickAt(tabId, x, y, button = "left", clickCount = 1, modifiers = 0) {
   const buttons = button === "right" ? 2 : 1;
-  await brSend(tabId, "Input.dispatchMouseEvent", { type: "mousePressed", x, y, button, buttons, clickCount, modifiers });
+  const down = brSend(tabId, "Input.dispatchMouseEvent", { type: "mousePressed", x, y, button, buttons, clickCount, modifiers });
   await nap(rnd(45, 130));   // press-to-release gap, like a finger
-  await brSend(tabId, "Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button, buttons: 0, clickCount, modifiers });
+  await Promise.all([down, brSend(tabId, "Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button, buttons: 0, clickCount, modifiers })]);
 }
 
 const BR_MAC = /Mac/i.test((typeof navigator !== "undefined" && navigator.userAgent) || "");

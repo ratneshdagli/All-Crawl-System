@@ -32,6 +32,16 @@ WCXB_DATA = HERE / "data" / f"wcxb-{WCXB_REV[:12]}"
 TYPES = ["article", "forum", "product", "collection", "listing", "documentation", "service"]
 
 
+
+# trafilatura writes links as [anchor](url) or [anchor](<url (with brackets)>), with [ ] in the anchor escaped
+LINK = re.compile(r"\[((?:\\.|[^\]\\])*)\]\((?:<[^>]*>|(?:[^()]|\([^()]*\))*)\)")
+
+
+def unlinked(text):
+    """task=text keeps link URLs for agents; the ground truth is words only."""
+    return re.sub(r"\\([\[\]])", r"\1", LINK.sub(r"\1", text))
+
+
 def fetch_data() -> Path:
     if not (DATA / "ground-truth.json").exists():
         url = f"https://codeload.github.com/scrapinghub/article-extraction-benchmark/zip/{REV}"
@@ -61,7 +71,7 @@ def acs_extractors():
     def unmarked(md):   # markdown to words. score.strip_markdown alone would delete code blocks, which are content here
         return score.strip_markdown(re.sub(r"^```.*$", "", md, flags=re.M).replace("`", ""))
 
-    return {"ACS text": lambda h, u: run(router._postprocess_text, h, u),
+    return {"ACS text": lambda h, u: unlinked(run(router._postprocess_text, h, u)),
             "ACS markdown": lambda h, u: unmarked(run(router._postprocess_markdown, h, u))}
 
 
@@ -158,6 +168,8 @@ def scrapinghub() -> None:
             t0 = time.perf_counter()
             body = process(page).html or ""
             spent[name] += time.perf_counter() - t0
+            if name == "ACS text":
+                body = unlinked(body)
             if name == "ACS markdown":
                 body = score.strip_markdown(re.sub(r"^```.*$", "", body, flags=re.M).replace("`", ""))
             ours[name][key] = {"articleBody": body}

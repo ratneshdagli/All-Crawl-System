@@ -76,7 +76,8 @@ if _MCP_OK:
                     wait_ms: int = 2000, mobile: bool = False,
                     timeout: int = None, force_layer: str = None,
                     proxy: str = None, max_html_chars: int = 15000,
-                    scroll: bool = False, actions: list[dict] = None, save_to: str = None) -> dict:
+                    scroll: bool = False, actions: list[dict] = None, save_to: str = None,
+                    main_content: bool = True) -> dict:
         """
         Crawl a URL and return clean text (default) or html/screenshot/metrics/endpoints.
         Escalates automatically through every layer until the page comes back. YouTube/video links
@@ -109,12 +110,14 @@ if _MCP_OK:
                      | remote (the ACS worker on the second PC; falls back to this PC if it is down)
         proxy: optional proxy URL (otherwise picked from the ACS_PROXIES pool if configured)
         max_html_chars: content is cut to this length (html_truncated_from tells the original size)
+        main_content: true (default) removes menus, sidebars and footers from text/markdown; false returns the
+                 whole page. Use false when something you expect is missing.
         """
         if save_to and crawl_router.is_public():
             return {"success": False, "error": "save_to is not available on the public endpoint"}
         opts = {} if timeout is None else {"timeout": timeout}    # no timeout = let slow layers run (up to ~150 s)
         req = CrawlRequest(url=url, task=task, stealth=stealth, wait_ms=wait_ms, mobile=mobile,
-                           force_layer=force_layer, proxy=proxy, scroll=scroll, actions=actions, **opts)
+                           force_layer=force_layer, proxy=proxy, scroll=scroll, actions=actions, main_content=main_content, **opts)
         result = await crawl_router.run(req)
         if save_to and result.success and result.html:
             from pathlib import Path

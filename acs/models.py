@@ -21,6 +21,7 @@ class CrawlOptions(BaseModel):
     screenshot_width: Optional[int] = Field(None, ge=320, le=3840)
     screenshot_quality: int = Field(70, ge=10, le=100)
     scroll: bool = False                       # scroll to the bottom before reading (lazy-loaded sections)
+    main_content: bool = True                  # text/markdown: False = whole page, menus and footers included
     # Page steps for browser layers (fill and submit change pages: local only), e.g. [{"click": "a#contact-info"}, {"wait_for": ".modal"}].
     # Each step has one key: click (CSS selector) | wait_for (CSS selector) | scroll ("bottom" or pixels) | wait (ms).
     actions: Optional[List[Dict[str, Union[str, int, Dict[str, str]]]]] = Field(None, max_length=15)

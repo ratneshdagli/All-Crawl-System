@@ -66,13 +66,13 @@ def test_off_switches(monkeypatch):
     assert asyncio.run(egress.proxy_url()) is None
 
 
-def test_plain_text_output_has_no_link_urls():
-    """Link URLs in `text` cost 0.1 F1 on the extraction benchmark; `markdown` is where links belong."""
+def test_text_output_keeps_link_urls():
+    """An agent needs the URLs to follow links; the benchmark strips them on its own side."""
     from acs import router
     from acs.models import CrawlResult
     html = "<html><body><article><h1>Title</h1><p>" + 'Read <a href="https://example.org/very/long/path">this part</a> of it. ' * 30 + "</p></article></body></html>"
     page = CrawlResult(url="https://example.com/", task="text", success=True, layer="httpx", html=html)
-    assert "example.org" not in router._postprocess_text(page).html
+    assert "example.org" in router._postprocess_text(page).html
     assert "example.org" in router._postprocess_markdown(page).html
 
 
@@ -80,7 +80,7 @@ def test_markdown_and_text_keep_the_title_and_headings():
     """LexBench: documentation pages lost their title and every section heading."""
     body = "words here and there, enough to count. " * 30
     html = (f"<html><body><div class='doc'><h1>Run a Deployment</h1><p>{body}</p>"
-            f"<h2>Objectives<a class='self' href='#o'></a></h2><ul><li>create one deployment here</li></ul><p>{body}</p></div></body></html>")
+            f"<h2>Objectives<a class='td-heading-self-link' href='#objectives' aria-label='Heading self-link'></a></h2><ul><li>create one deployment here</li></ul><p>{body}</p></div></body></html>")
     page = CrawlResult(url="https://docs.example/", task="markdown", success=True, layer="httpx", html=html)
     md = router._postprocess_markdown(page).html
     assert md.startswith("# Run a Deployment") and "## Objectives" in md and "\\#" not in md

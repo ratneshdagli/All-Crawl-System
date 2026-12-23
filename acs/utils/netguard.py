@@ -1,6 +1,7 @@
 """SSRF guard: refuse URLs whose host is not a public internet address."""
 import asyncio
 import ipaddress
+import re
 import socket
 import urllib.parse
 from typing import Optional
@@ -23,7 +24,7 @@ def _unwrap(ip: ipaddress.IPv6Address):
 async def private_host_reason(url: str) -> Optional[str]:
     # ponytail: resolve-then-fetch has a DNS-rebinding gap; pin the resolved IP in each client if that matters.
     # Browsers read "\" as "/", Python does not: the two would disagree about the host.
-    if "\\" in url:
+    if "\\" in re.split(r"[?#]", url, maxsplit=1)[0]:      # after "?" or "#" it cannot change the host
         return f"{BLOCK_MSG}: backslash in URL"
     try:
         parsed = urllib.parse.urlparse(url)

@@ -212,6 +212,10 @@ seconds apart, and when YouTube still answers 429 it reads the transcript panel 
 your PC, in an anonymous headless browser (no login) on the public endpoint. The title, channel, length and
 auto-caption flag come back either way.
 
+**Nothing you ask for is silently cut.** `text` and `markdown` remove menus, sidebars and footers; pass
+`main_content=false` to get the whole page. `task=visible_text` and `task=html` also return everything. Over MCP,
+`max_html_chars` sets how much comes back at once (the reply says when there is more, and `0` means no limit).
+
 ## Use your own Chrome (optional, strongest layer)
 
 1. Open `chrome://extensions` and turn on **Developer mode**.

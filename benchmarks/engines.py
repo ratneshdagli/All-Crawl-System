@@ -3,7 +3,7 @@
 import os
 
 WAIT_MS = 2000      # the settle time ACS uses by default; the plain browser gets the same
-TIMEOUT_S = 30      # per navigation / request
+TIMEOUT_S = int(os.environ.get("BENCH_TIMEOUT_S", 30))      # per navigation / request
 
 
 def _r(status=None, html="", markdown=None, error=None, final_layer=None, layers_tried=None):
@@ -110,7 +110,7 @@ async def open_firecrawl():
     return fetch, client.aclose
 
 
-def _acs(only=None):
+def _acs(only=None, main_content=True):
     """ACS's own router, in process. Never the owner's Chrome, cookies, paid vision models or a second PC."""
     async def open_():
         os.environ["ACS_OFFLOAD"] = "off"
@@ -131,7 +131,8 @@ def _acs(only=None):
             if res.success and res.layer == "pdfplumber":
                 md = res.html                                   # already text
             elif res.success and res.html:
-                md = router._postprocess_markdown(res.model_copy(update={"task": "markdown"})).html
+                page = res.model_copy(update={"task": "markdown"})
+                md = (router._postprocess_markdown(page) if main_content else router._whole_page(page, True)).html
             winner = res.layer if res.success else None
             return _r(res.status_code if res.status_code else (200 if res.success else None), res.html, md,
                       None if res.success else (res.error or "failed")[:300], winner, res.layers_tried)
@@ -144,6 +145,7 @@ def _acs(only=None):
 ENGINES = {
     "httpx": open_httpx, "trafilatura": open_trafilatura, "curl_cffi": open_curl_cffi, "playwright": open_playwright,
     "crawl4ai": open_crawl4ai, "scrapling": open_scrapling, "firecrawl": open_firecrawl, "acs": _acs(),
+    "acs_full": _acs(main_content=False),     # main_content=false: the whole page, as Crawl4AI returns it
 }
 
 

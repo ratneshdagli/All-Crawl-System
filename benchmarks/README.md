@@ -10,6 +10,7 @@ other people's scoring rules**, run every engine on one machine, and keep the ra
 | `extraction.py` | How clean is the text taken from a saved page? (no network) | [article-extraction-benchmark](https://github.com/scrapinghub/article-extraction-benchmark), 181 pages | Its own evaluator (4-word shingles) | Scrapinghub (Zyte). Articles only |
 | `run.py --suite lexbench` | Did the tool deliver what the task needs from a live page? | [LexBench-Web-Fetch](https://huggingface.co/datasets/Lexmount/LexBench-Web-Fetch), 532 tasks ([paper](https://arxiv.org/abs/2612.28703)) | [Webstone](https://github.com/lexmount/webstone) 0.12.0 `score_attempt`, main-content scope | Lexmount, who sell a fetch product |
 | `run.py --suite quality` | How much of the wanted text comes back from a live page? | [Firecrawl's dataset](https://huggingface.co/datasets/firecrawl/scrape-content-dataset-v1), 1000 pages | The window recall/precision/F1 of [scrape-evals](https://github.com/firecrawl/scrape-evals) | **Made by Firecrawl**, one of the engines compared |
+| `run.py --suite public` | The same pages other tools publish numbers for: the first 1,000 rows of Firecrawl's dataset | Same dataset, 806 URLs after dropping broken and dead ones | The functions of the [open harness](https://github.com/WebCrawlerAPI/scraping-benchmark), via `public_score.mjs` | **Dataset by Firecrawl, harness and published runs by WebCrawlerAPI**, both compared here |
 | `run.py --suite protected` | Does the tool get past bot walls? | [web-data-frontier-benchmark](https://github.com/usestring/web-data-frontier-benchmark), 100 URLs | 2xx and the expected text | string.ai, who sell an unblocking service |
 
 The licences of the two copied evaluators are next to them in `third_party/`. Datasets are downloaded at pinned versions
@@ -30,6 +31,36 @@ Add `firecrawl` to `--engines` when a Firecrawl answers at `FIRECRAWL_URL`. Scor
 
 Each run folder holds `report.md`, `report.html`, `results.csv`, `summary.json`, one `<engine>.jsonl` record per request
 (status, latency, layer used, layers tried, error) and, locally only, the raw pages.
+
+To compare with the published runs (needs Node):
+
+```bash
+git clone https://github.com/WebCrawlerAPI/scraping-benchmark ../scraping-benchmark && (cd ../scraping-benchmark && npm install)
+python benchmarks/run.py --suite public --n 1000 --engines acs --concurrency 4 --out benchmarks/results/public
+node benchmarks/public_score.mjs ../scraping-benchmark benchmarks/results/public
+```
+
+The other tools ran as cloud APIs on other dates, with their own timeouts (60-120 s) and concurrency. ACS runs on one
+home PC with a 30 s budget per page. Compare success and content; do not compare latency closely.
+
+## Browser tools (our own test)
+
+No public benchmark that we found tests what a browser tool itself can do without an AI model in the loop (the
+published comparisons run a model and count tokens and task success). `benchmarks/browser/` is ours:
+24 tasks on a local site, each built on something that breaks browser agents (frames from another origin, shadow DOM,
+lazy lists, dialogs, sites that reject scripted clicks, new tabs, uploads). The server decides pass or fail. A script
+finds each element by its visible name in the tool's own snapshot, so the result does not depend on a model.
+
+```bash
+npm install --prefix ../browser-tools @playwright/mcp chrome-devtools-mcp
+python benchmarks/browser/run.py --tools acs,playwright,devtools --node-modules ../browser-tools/node_modules
+```
+
+Read it knowing that: **we wrote it, and ran it on the tool we build.** It found a real ACS bug (every click took
+20 s in the minimized window), which is fixed. Playwright MCP and ACS both pass everything, so it no longer tells
+them apart; harder tasks are welcome as pull requests. ACS drives your own Chrome in a minimized window, the other
+two started a headless browser, so times are not like for like. Claude in Chrome is not included: only a model can
+drive it, so it cannot be run by a script.
 
 ## Fairness rules
 

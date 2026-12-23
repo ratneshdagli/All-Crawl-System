@@ -26,6 +26,8 @@ RUN pip install --no-cache-dir -r requirements.lock
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/browsers
 RUN python -m playwright install --with-deps chromium firefox && python -m patchright install chromium \
     && chmod -R a+rX /opt/browsers
+# the fingerprint model lives in site-packages, so root installs it; the browser itself goes to the acs home
+RUN python -m fpgen fetch && chown -R acs /usr/local/lib/python3.11/site-packages/fpgen
 RUN chown -R acs /app
 USER acs
 RUN python -m camoufox fetch

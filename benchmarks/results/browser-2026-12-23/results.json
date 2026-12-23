@@ -1,0 +1,584 @@
+{
+ "acs": [
+  {
+   "task": "click",
+   "passed": true,
+   "seconds": 6.67,
+   "calls": 3,
+   "chars_read": 752,
+   "error": ""
+  },
+  {
+   "task": "form",
+   "passed": true,
+   "seconds": 15.81,
+   "calls": 8,
+   "chars_read": 2195,
+   "error": ""
+  },
+  {
+   "task": "select",
+   "passed": true,
+   "seconds": 7.22,
+   "calls": 5,
+   "chars_read": 1664,
+   "error": ""
+  },
+  {
+   "task": "custom_select",
+   "passed": true,
+   "seconds": 7.6,
+   "calls": 5,
+   "chars_read": 1339,
+   "error": ""
+  },
+  {
+   "task": "checks",
+   "passed": true,
+   "seconds": 10.14,
+   "calls": 7,
+   "chars_read": 2436,
+   "error": ""
+  },
+  {
+   "task": "shadow",
+   "passed": true,
+   "seconds": 3.84,
+   "calls": 3,
+   "chars_read": 677,
+   "error": ""
+  },
+  {
+   "task": "iframe",
+   "passed": true,
+   "seconds": 9.23,
+   "calls": 5,
+   "chars_read": 1701,
+   "error": ""
+  },
+  {
+   "task": "xorigin",
+   "passed": true,
+   "seconds": 5.59,
+   "calls": 3,
+   "chars_read": 972,
+   "error": ""
+  },
+  {
+   "task": "overlay",
+   "passed": true,
+   "seconds": 7.08,
+   "calls": 5,
+   "chars_read": 1279,
+   "error": ""
+  },
+  {
+   "task": "below_fold",
+   "passed": true,
+   "seconds": 3.72,
+   "calls": 3,
+   "chars_read": 766,
+   "error": ""
+  },
+  {
+   "task": "lazy",
+   "passed": true,
+   "seconds": 17.03,
+   "calls": 13,
+   "chars_read": 2548,
+   "error": ""
+  },
+  {
+   "task": "delayed",
+   "passed": true,
+   "seconds": 8.82,
+   "calls": 6,
+   "chars_read": 1467,
+   "error": ""
+  },
+  {
+   "task": "enabled_later",
+   "passed": true,
+   "seconds": 7.32,
+   "calls": 5,
+   "chars_read": 1507,
+   "error": ""
+  },
+  {
+   "task": "confirm",
+   "passed": true,
+   "seconds": 15.81,
+   "calls": 4,
+   "chars_read": 920,
+   "error": ""
+  },
+  {
+   "task": "prompt",
+   "passed": true,
+   "seconds": 17.07,
+   "calls": 4,
+   "chars_read": 929,
+   "error": ""
+  },
+  {
+   "task": "editable",
+   "passed": true,
+   "seconds": 7.63,
+   "calls": 5,
+   "chars_read": 1363,
+   "error": ""
+  },
+  {
+   "task": "controlled",
+   "passed": true,
+   "seconds": 8.06,
+   "calls": 5,
+   "chars_read": 1382,
+   "error": ""
+  },
+  {
+   "task": "autocomplete",
+   "passed": true,
+   "seconds": 8.25,
+   "calls": 5,
+   "chars_read": 1321,
+   "error": ""
+  },
+  {
+   "task": "enter_key",
+   "passed": true,
+   "seconds": 6.72,
+   "calls": 4,
+   "chars_read": 1028,
+   "error": ""
+  },
+  {
+   "task": "trusted",
+   "passed": true,
+   "seconds": 4.01,
+   "calls": 3,
+   "chars_read": 729,
+   "error": ""
+  },
+  {
+   "task": "hover",
+   "passed": true,
+   "seconds": 5.72,
+   "calls": 5,
+   "chars_read": 1227,
+   "error": ""
+  },
+  {
+   "task": "drag",
+   "passed": true,
+   "seconds": 3.34,
+   "calls": 3,
+   "chars_read": 791,
+   "error": ""
+  },
+  {
+   "task": "upload",
+   "passed": true,
+   "seconds": 5.12,
+   "calls": 5,
+   "chars_read": 1498,
+   "error": ""
+  },
+  {
+   "task": "new_tab",
+   "passed": true,
+   "seconds": 8.83,
+   "calls": 7,
+   "chars_read": 16175,
+   "error": ""
+  }
+ ],
+ "playwright": [
+  {
+   "task": "click",
+   "passed": true,
+   "seconds": 7.44,
+   "calls": 3,
+   "chars_read": 1110,
+   "error": ""
+  },
+  {
+   "task": "form",
+   "passed": true,
+   "seconds": 6.3,
+   "calls": 7,
+   "chars_read": 2223,
+   "error": ""
+  },
+  {
+   "task": "select",
+   "passed": true,
+   "seconds": 6.22,
+   "calls": 5,
+   "chars_read": 1952,
+   "error": ""
+  },
+  {
+   "task": "custom_select",
+   "passed": true,
+   "seconds": 6.73,
+   "calls": 5,
+   "chars_read": 1333,
+   "error": ""
+  },
+  {
+   "task": "checks",
+   "passed": true,
+   "seconds": 7.62,
+   "calls": 7,
+   "chars_read": 3209,
+   "error": ""
+  },
+  {
+   "task": "shadow",
+   "passed": true,
+   "seconds": 6.2,
+   "calls": 3,
+   "chars_read": 810,
+   "error": ""
+  },
+  {
+   "task": "iframe",
+   "passed": true,
+   "seconds": 6.46,
+   "calls": 5,
+   "chars_read": 1514,
+   "error": ""
+  },
+  {
+   "task": "xorigin",
+   "passed": true,
+   "seconds": 6.28,
+   "calls": 3,
+   "chars_read": 854,
+   "error": ""
+  },
+  {
+   "task": "overlay",
+   "passed": true,
+   "seconds": 6.73,
+   "calls": 5,
+   "chars_read": 1310,
+   "error": ""
+  },
+  {
+   "task": "below_fold",
+   "passed": true,
+   "seconds": 6.15,
+   "calls": 3,
+   "chars_read": 731,
+   "error": ""
+  },
+  {
+   "task": "lazy",
+   "passed": true,
+   "seconds": 7.08,
+   "calls": 7,
+   "chars_read": 8951,
+   "error": ""
+  },
+  {
+   "task": "delayed",
+   "passed": true,
+   "seconds": 9.53,
+   "calls": 9,
+   "chars_read": 2141,
+   "error": ""
+  },
+  {
+   "task": "enabled_later",
+   "passed": true,
+   "seconds": 6.28,
+   "calls": 5,
+   "chars_read": 1329,
+   "error": ""
+  },
+  {
+   "task": "confirm",
+   "passed": true,
+   "seconds": 6.19,
+   "calls": 4,
+   "chars_read": 898,
+   "error": ""
+  },
+  {
+   "task": "prompt",
+   "passed": true,
+   "seconds": 6.2,
+   "calls": 4,
+   "chars_read": 870,
+   "error": ""
+  },
+  {
+   "task": "editable",
+   "passed": true,
+   "seconds": 6.23,
+   "calls": 5,
+   "chars_read": 1121,
+   "error": ""
+  },
+  {
+   "task": "controlled",
+   "passed": true,
+   "seconds": 6.32,
+   "calls": 5,
+   "chars_read": 1246,
+   "error": ""
+  },
+  {
+   "task": "autocomplete",
+   "passed": true,
+   "seconds": 6.77,
+   "calls": 6,
+   "chars_read": 1460,
+   "error": ""
+  },
+  {
+   "task": "enter_key",
+   "passed": true,
+   "seconds": 6.23,
+   "calls": 4,
+   "chars_read": 844,
+   "error": ""
+  },
+  {
+   "task": "trusted",
+   "passed": true,
+   "seconds": 6.19,
+   "calls": 3,
+   "chars_read": 755,
+   "error": ""
+  },
+  {
+   "task": "hover",
+   "passed": true,
+   "seconds": 6.19,
+   "calls": 5,
+   "chars_read": 1372,
+   "error": ""
+  },
+  {
+   "task": "drag",
+   "passed": true,
+   "seconds": 6.24,
+   "calls": 3,
+   "chars_read": 840,
+   "error": ""
+  },
+  {
+   "task": "upload",
+   "passed": true,
+   "seconds": 6.79,
+   "calls": 6,
+   "chars_read": 1765,
+   "error": ""
+  },
+  {
+   "task": "new_tab",
+   "passed": true,
+   "seconds": 7.87,
+   "calls": 6,
+   "chars_read": 1674,
+   "error": ""
+  }
+ ],
+ "devtools": [
+  {
+   "task": "click",
+   "passed": true,
+   "seconds": 1.75,
+   "calls": 3,
+   "chars_read": 453,
+   "error": ""
+  },
+  {
+   "task": "form",
+   "passed": true,
+   "seconds": 1.04,
+   "calls": 7,
+   "chars_read": 1140,
+   "error": ""
+  },
+  {
+   "task": "select",
+   "passed": true,
+   "seconds": 0.62,
+   "calls": 5,
+   "chars_read": 907,
+   "error": ""
+  },
+  {
+   "task": "custom_select",
+   "passed": true,
+   "seconds": 0.62,
+   "calls": 5,
+   "chars_read": 733,
+   "error": ""
+  },
+  {
+   "task": "checks",
+   "passed": true,
+   "seconds": 0.84,
+   "calls": 7,
+   "chars_read": 1198,
+   "error": ""
+  },
+  {
+   "task": "shadow",
+   "passed": true,
+   "seconds": 0.36,
+   "calls": 3,
+   "chars_read": 340,
+   "error": ""
+  },
+  {
+   "task": "iframe",
+   "passed": true,
+   "seconds": 0.65,
+   "calls": 5,
+   "chars_read": 899,
+   "error": ""
+  },
+  {
+   "task": "xorigin",
+   "passed": true,
+   "seconds": 0.4,
+   "calls": 3,
+   "chars_read": 463,
+   "error": ""
+  },
+  {
+   "task": "overlay",
+   "passed": true,
+   "seconds": 0.64,
+   "calls": 5,
+   "chars_read": 624,
+   "error": ""
+  },
+  {
+   "task": "below_fold",
+   "passed": true,
+   "seconds": 0.39,
+   "calls": 3,
+   "chars_read": 352,
+   "error": ""
+  },
+  {
+   "task": "lazy",
+   "passed": false,
+   "seconds": 26.04,
+   "calls": 46,
+   "chars_read": 16786,
+   "error": "LookupError: snapshot does not show 'Buy item 60'"
+  },
+  {
+   "task": "delayed",
+   "passed": true,
+   "seconds": 3.17,
+   "calls": 10,
+   "chars_read": 1549,
+   "error": ""
+  },
+  {
+   "task": "enabled_later",
+   "passed": true,
+   "seconds": 0.61,
+   "calls": 5,
+   "chars_read": 789,
+   "error": ""
+  },
+  {
+   "task": "confirm",
+   "passed": true,
+   "seconds": 0.16,
+   "calls": 4,
+   "chars_read": 582,
+   "error": ""
+  },
+  {
+   "task": "prompt",
+   "passed": true,
+   "seconds": 0.17,
+   "calls": 4,
+   "chars_read": 580,
+   "error": ""
+  },
+  {
+   "task": "editable",
+   "passed": true,
+   "seconds": 0.62,
+   "calls": 5,
+   "chars_read": 697,
+   "error": ""
+  },
+  {
+   "task": "controlled",
+   "passed": true,
+   "seconds": 0.61,
+   "calls": 5,
+   "chars_read": 713,
+   "error": ""
+  },
+  {
+   "task": "autocomplete",
+   "passed": true,
+   "seconds": 1.11,
+   "calls": 6,
+   "chars_read": 886,
+   "error": ""
+  },
+  {
+   "task": "enter_key",
+   "passed": true,
+   "seconds": 0.58,
+   "calls": 4,
+   "chars_read": 400,
+   "error": ""
+  },
+  {
+   "task": "trusted",
+   "passed": true,
+   "seconds": 0.39,
+   "calls": 3,
+   "chars_read": 371,
+   "error": ""
+  },
+  {
+   "task": "hover",
+   "passed": true,
+   "seconds": 0.64,
+   "calls": 5,
+   "chars_read": 617,
+   "error": ""
+  },
+  {
+   "task": "drag",
+   "passed": true,
+   "seconds": 0.48,
+   "calls": 3,
+   "chars_read": 371,
+   "error": ""
+  },
+  {
+   "task": "upload",
+   "passed": true,
+   "seconds": 0.39,
+   "calls": 5,
+   "chars_read": 676,
+   "error": ""
+  },
+  {
+   "task": "new_tab",
+   "passed": true,
+   "seconds": 1.63,
+   "calls": 7,
+   "chars_read": 880,
+   "error": ""
+  }
+ ]
+}

@@ -12,13 +12,7 @@ _UNCONDITIONAL = [
     "px-captcha",
     "_incapsula_resource",
     "ddos-guard.net",
-    # AWS WAF challenge tokens — only the cookie domain list appears on challenge pages
-    "awswafcookiedomainlist",
-    "gokuprops",
-    # Akamai bot manager
-    "_abck",
-    # Imperva
-    "rbzid",
+    "gokuprops",     # AWS WAF challenge page
 ]
 
 # M7: aws-waf-token and datadome.co can appear in real page scripts/analytics;
@@ -30,6 +24,10 @@ _CONDITIONAL = [
     "sec-if-cpt",
     "aws-waf-token",   # M7: moved from UNCONDITIONAL — appears in legit pages too
     "datadome.co",     # M7: moved from UNCONDITIONAL — appears in legit pages too
+    # names that real pages of protected sites carry in their scripts too (a bank's home page was refused for one)
+    "awswafcookiedomainlist",   # AWS WAF
+    "_abck",                    # Akamai cookie
+    "rbzid",                    # Imperva
 ]
 
 
@@ -57,8 +55,12 @@ def is_bot_challenge(html: str, status: Optional[int] = None) -> bool:
     cleaned = _strip_noscript(html).lower()[:40000]
     if any(s in cleaned for s in _UNCONDITIONAL):
         return True
-    visible_text = re.sub(r'<[^>]+>', '', cleaned).strip()
-    if len(visible_text) < 5000:
+    # Anubis proof-of-work check (a real browser passes it by itself). Its page is mostly inline style and JSON,
+    # so it is judged on the text a reader sees: an article about Anubis has plenty of that.
+    if ".within.website/x/cmd/anubis" in cleaned and len(visible_text(cleaned)) < 3000:
+        return True
+    shown = re.sub(r'<[^>]+>', '', cleaned).strip()
+    if len(shown) < 5000:
         if any(s in cleaned for s in _CONDITIONAL):
             return True
         if any(w in cleaned for w in _WEAK):
@@ -106,6 +108,15 @@ def is_low_quality(html: str) -> bool:
         if any(p in low for p in _STUB_PHRASES):
             return True
     return False
+
+
+def looks_unrendered(html: str) -> bool:
+    """True when a fetched page is probably a frame that JavaScript still has to fill: it loads a script file but has
+    little text, or shows raw template tags. Not proof, so the caller keeps this copy unless rendering finds more."""
+    if not re.search(r'<script\b[^>]*\bsrc=', html, re.I):
+        return False
+    text = visible_text(html)
+    return len(text.replace(" ", "")) < 1500 or bool(re.search(r'\{\{\s*\w[\w.]*\s*\}\}|\{template=', text))
 
 
 def classify_stealth(html: str, status: Optional[int] = None) -> str:
