@@ -9,23 +9,15 @@ try:
 except ImportError:
     _AVAILABLE = False
 
-import asyncio
-
 from acs.models import CrawlRequest, CrawlResult
 from acs.utils.detect import is_bot_challenge
 from acs.utils.netguard import redirect_reason
 from acs.utils import egress
 
-AUTO_CAP_S = 35
-
-
 async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
     if not _AVAILABLE:
         return None
     t0 = time.monotonic()
-    # An unsolvable Cloudflare check ignores scrapling's own timeout and held a browser slot for the whole request
-    # budget, so other pages failed as busy. ponytail: fixed cap; make it a setting if a site needs longer.
-    cap = req.timeout if req.force_layer else min(req.timeout, AUTO_CAP_S)
     try:
         fetch_kwargs = dict(
             headless=True,
@@ -38,7 +30,7 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
         via = await egress.for_request(req)
         if via:
             fetch_kwargs["proxy"] = via
-        resp = await asyncio.wait_for(StealthyFetcher.async_fetch(req.url, **fetch_kwargs), cap)
+        resp = await StealthyFetcher.async_fetch(req.url, **fetch_kwargs)
         redir = await redirect_reason(req, str(getattr(resp, "url", "") or ""))
         if redir:
             return CrawlResult(url=req.url, task=req.task, success=False, layer="scrapling",
@@ -54,10 +46,6 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
         if req.task == "endpoints":
             result.links = [el.attrib.get("href","") for el in resp.css("a[href]") if el.attrib.get("href","").startswith("http")]
         return result
-    except asyncio.TimeoutError:
-        return CrawlResult(url=req.url, task=req.task, success=False, layer="scrapling",
-            error=f"gave up after {cap}s: a bot check it could not solve, or a very slow page",
-            latency_ms=int((time.monotonic()-t0)*1000))
     except Exception as e:
         return CrawlResult(url=req.url, task=req.task, success=False, layer="scrapling",
             error=str(e), latency_ms=int((time.monotonic()-t0)*1000))
