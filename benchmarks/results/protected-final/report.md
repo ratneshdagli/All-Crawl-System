@@ -4,8 +4,8 @@
 
 | Engine | Passed | Success | p50 | p95 | Peak RAM |
 |---|---|---|---|---|---|
-| acs | 32/100 | 32.0% | 26.524 s | 32.326 s | 3352 MB |
+| acs | 39/100 | 39.0% | 21.051 s | 30.856 s | 3993 MB |
 
-**acs routing:** pages won by layer: curl_cffi 16, scrapling 14, playwright 9, agent_reach 2, crawl4ai 1. The first layer was not enough on 70 pages; a later layer recovered 22 of them.
+**acs routing:** pages won by layer: scrapling 24, curl_cffi 16, playwright 9, agent_reach 2, crawl4ai 1, patchright 1. The first layer was not enough on 81 pages; a later layer recovered 34 of them.
 
 Latency counts every request, failed ones too. Peak RAM is the engine's own process tree: services that run separately (Firecrawl in Docker, a Camoufox server) are not counted.

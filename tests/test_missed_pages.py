@@ -28,3 +28,18 @@ def test_backslash_is_refused_only_where_it_can_change_the_host():
     assert "backslash" in run("https://example.com\\@127.0.0.1/")
     assert "backslash" in run("https://example.com/a\\b")
     assert "backslash" not in (run("https://93.184.216.34/x?id=a\\b") or "")
+
+
+def test_an_article_in_paragraphs_does_not_come_back_as_the_whole_page():
+    page = "<html><body>" + "<div>comment or menu entry</div>" * 500
+    article = "\n".join(["A paragraph of the article that goes on for a while. " * 6] * 3)
+    assert not router._kept_too_little(article, page)
+    assert router._kept_too_little("\n".join(["Listing item"] * 40), page)
+
+
+def test_scrapling_goes_next_after_a_failed_plain_fetch():
+    chain = ["curl_cffi", "playwright", "patchright", "scrapling"]
+    router._scrapling_next(chain, "curl_cffi")
+    assert chain == ["curl_cffi", "scrapling", "playwright", "patchright"]
+    router._scrapling_next(chain, "playwright")     # after a browser the order stays
+    assert chain == ["curl_cffi", "scrapling", "playwright", "patchright"]

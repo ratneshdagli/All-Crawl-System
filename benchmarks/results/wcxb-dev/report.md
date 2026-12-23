@@ -4,14 +4,14 @@ Scored with the benchmark's own word-level functions. Produced here; nothing is 
 
 | Extractor | F1 | Precision | Recall | Wanted snippets kept | Unwanted snippets kept | ms/page |
 |---|---|---|---|---|---|---|
-| ACS text | 0.825 | 0.802 | 0.920 | 80.5% | 16.1% | 92 |
-| trafilatura 2.3.1 (defaults) | 0.819 | 0.851 | 0.846 | 74.0% | 7.2% | 122 |
-| ACS markdown | 0.808 | 0.778 | 0.927 | 80.0% | 17.0% | 120 |
+| ACS text | 0.833 | 0.836 | 0.890 | 77.6% | 10.5% | 95 |
+| ACS markdown | 0.825 | 0.819 | 0.903 | 78.1% | 12.1% | 111 |
+| trafilatura 2.4.0 (defaults) | 0.822 | 0.851 | 0.851 | 74.4% | 7.1% | 105 |
 
 **F1 by page type**
 
 | Extractor | article | forum | product | collection | listing | documentation | service |
 |---|---|---|---|---|---|---|---|
-| ACS text | 0.932 | 0.685 | 0.552 | 0.633 | 0.666 | 0.919 | 0.784 |
-| trafilatura 2.3.1 (defaults) | 0.930 | 0.703 | 0.630 | 0.574 | 0.578 | 0.917 | 0.765 |
-| ACS markdown | 0.928 | 0.658 | 0.516 | 0.556 | 0.630 | 0.910 | 0.769 |
+| ACS text | 0.936 | 0.702 | 0.615 | 0.644 | 0.629 | 0.924 | 0.791 |
+| ACS markdown | 0.935 | 0.697 | 0.597 | 0.582 | 0.637 | 0.913 | 0.788 |
+| trafilatura 2.4.0 (defaults) | 0.935 | 0.710 | 0.626 | 0.577 | 0.575 | 0.919 | 0.769 |

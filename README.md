@@ -93,51 +93,78 @@ curl -s -X POST http://127.0.0.1:8900/crawl -H "Content-Type: application/json" 
 
 ## Benchmarks
 
-**ACS is not the best scraper in these tests.** It does well on some and comes last on one. Every engine ran on one PC
-(16 threads, 16 GB), 100 pages per run, with other people's data and scoring code, on 2026-12-23. How to rerun it, and
-who made each dataset: [benchmarks/README.md](benchmarks/README.md).
+**ACS wins some of these and loses others.** Everything run here used one home PC (16 threads, 16 GB) on 2026-12-23,
+with other people's data and scoring code unless it says otherwise. How to rerun each one, and who made each dataset:
+[benchmarks/README.md](benchmarks/README.md).
 
-**Live pages, amount of wanted text retrieved** (Firecrawl's dataset, so read it knowing that). 100 pages that played no
-part in fixing ACS:
+**Task success on [LexBench-Web-Fetch](https://arxiv.org/abs/2612.28703)** (made by Lexmount, who sell a fetch tool),
+100 live tasks ACS was not tuned on:
 
-| | Got at least half | Median time | Peak RAM |
-|---|---|---|---|
-| ACS | 51 % | 1.6 s | 2.5 GB |
-| Scrapling | 51 % | 7.7 s | 5.1 GB |
+| ACS, whole page | Crawl4AI | ACS, default | Firecrawl | Scrapling | curl_cffi |
+|---|---|---|---|---|---|
+| **56 %** | 39 % | 37 % | 35 % | 32 % | 27 % |
 
-**Task success on [LexBench-Web-Fetch](https://arxiv.org/abs/2612.28703)** (made by Lexmount, who sell a fetch tool), 100
-tasks ACS was not tuned on:
-
-| Crawl4AI | Scrapling | Firecrawl | curl_cffi | **ACS** |
-|---|---|---|---|---|
-| 45 % | 39 % | 39 % | 28 % | **24 %** |
-
-ACS is **last** here, although 95 % of its requests succeed. It gets a response and then delivers less of it than the
-task needs; pages built by JavaScript are one clear weak point (0 of 14). On the earlier 100 tasks, where a lost-title
-bug was found and fixed, ACS went from 32 % to 36 %.
+ACS returns the main content by default, and tasks that need menus, lists or comments then fail. Pass
+`main_content=false` for the whole page, which is what Crawl4AI returns.
 
 **Bot-protected pages** ([web-data-frontier-benchmark](https://github.com/usestring/web-data-frontier-benchmark), 100 URLs):
 
-| Scrapling | **ACS** | curl_cffi | Crawl4AI | Firecrawl (self-hosted) | Playwright |
+| **ACS** | Scrapling | curl_cffi | Crawl4AI | Firecrawl (self-hosted) | Playwright |
 |---|---|---|---|---|---|
-| 38 | **32** | 29 | 26 | 23 | 18 |
+| **39** | 38 | 29 | 26 | 23 | 18 |
 
-ACS's number comes from a run after two router bugs found here were fixed; the others ran once. ACS is also slow here
-(median about 27 s), because it tries several methods inside a 30-second limit.
+One run each, so a one-point lead is a tie. ACS was fixed using this same set, and the other tools ran once, untuned.
+ACS is slow here (median about 21 s).
+
+**Live pages, wanted text retrieved** (100 pages of Firecrawl's dataset):
+
+| | Got at least half | F1 | Median time | Peak RAM |
+|---|---|---|---|---|
+| **ACS** | 57 % | 0.567 | 2.2 s | 2.6 GB |
+| Scrapling | 52 % | 0.528 | 9.0 s | 5.2 GB |
+
+Failures on these pages were later used to fix ACS, so this one is not a blind test.
+
+**The same dataset against published runs** (806 URLs, scored by WebCrawlerAPI's
+[open harness](https://github.com/WebCrawlerAPI/scraping-benchmark)). The other rows are paid cloud services on their
+own networks; ACS ran at home:
+
+| Tool | Success | F1 | Median |
+|---|---|---|---|
+| Context.dev | 92.1 % | 0.176 | 2.9 s |
+| Firecrawl cloud | 89.7 % | 0.539 | 3.6 s |
+| Crawl4AI Cloud | 88.0 % | 0.562 | 1.4 s |
+| WebCrawlerAPI | 88.0 % | 0.623 | 8.5 s |
+| Jina | 86.8 % | 0.184 | 5.5 s |
+| Spider | 84.0 % | 0.520 | 5.4 s |
+| **ACS** | **81.4 %** | 0.603 | 2.2 s |
+| Crawlbase | 70.0 % | 0.493 | 10.1 s |
+
+ACS loses on success: most of its misses are bot checks that a home connection does not get past.
 
 **Text from saved pages**, no network (higher F1 is better):
 
 | | [WCXB](https://arxiv.org/abs/2605.21097) held-out, 511 pages, 7 types | [Scrapinghub](https://github.com/scrapinghub/article-extraction-benchmark), 181 articles |
 |---|---|---|
-| trafilatura | 0.861 | 0.958 |
-| ACS text | 0.858 | 0.933 |
-| ACS markdown | 0.853 | 0.925 |
+| trafilatura | 0.864 | 0.958 |
+| ACS text | 0.866 | 0.934 |
+| ACS markdown | 0.859 | 0.921 |
 
-ACS adds nothing over plain trafilatura here. It keeps page titles and headings, which the article ground truth leaves
-out, so it scores lower on that set. Thresholds were chosen using WCXB's development pages and the Scrapinghub set.
+ACS is built on trafilatura and is level with it on mixed page types, behind it on plain articles (it keeps titles and
+headings, which that ground truth leaves out). Thresholds were chosen on WCXB's development pages and the Scrapinghub set.
 
-**What benchmarking fixed:** a short contact page thrown away as a "login wall"; a circuit breaker that switched the
-best method off for every site; a setting that made it wait forever on ad-heavy pages; lost titles and headings.
+**Browser control** ([our own 24 tasks](benchmarks/browser/), judged by the test site, no AI model):
+
+| | ACS `browser` | Playwright MCP | Chrome DevTools MCP |
+|---|---|---|---|
+| Tasks passed | 24 | 24 | 23 |
+| Median time per task | 7.6 s | 6.3 s | 0.6 s |
+
+ACS drives your real, logged-in Chrome in a minimized window; the other two ran headless. We wrote this test.
+
+**What benchmarking fixed:** pages with a log-in box thrown away entirely; real pages flagged as bot checks; a circuit
+breaker that switched the best method off for every site; articles returned with all their menus; 20-second clicks;
+lost titles and headings.
 
 ## Which tool should you use?
 
@@ -169,8 +196,8 @@ ACS runs several of these inside it, so their limits are partly its limits.
 - Browsers need a lot of RAM; on a small machine, slow sites can run out of the time budget before the strongest layer.
 - The DNS-rebinding guard does not cover your Chrome, Camoufox, Firecrawl, Jina or yt-dlp ([SECURITY.md](SECURITY.md)).
 - It does not solve CAPTCHAs itself. A page that demands one is returned as such, unless you configure a paid solver.
-- It often accepts the first response that does not look blocked, even when JavaScript has not filled the page in.
-- Its main-content cleanup drops things some tasks need. `task=html` returns everything.
+- A page that looks unfinished is rendered once; content that appears only after scrolling or clicking can still be missed.
+- Its main-content cleanup drops things some tasks need. Pass `main_content=false` or `task=html` for everything.
 - Not on PyPI or Docker Hub yet; install from GitHub.
 
 ## What it can do

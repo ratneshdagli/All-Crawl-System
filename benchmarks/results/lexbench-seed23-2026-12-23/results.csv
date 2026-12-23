@@ -1,0 +1,630 @@
+category,content_length,engine,error,final_layer,i,id,latency_ms,pass,passed,request_ok,status,url
+risk_control,29891,acs,,curl_cffi,0,access-restrictions--risk-diverse-057,1831,1,False,True,200,https://xeiaso.net/
+risk_control,23062,acs,,scrapling,2,access-restrictions--risk-diverse-059,12106,1,False,True,200,https://superlove.sayitditto.net/
+article,848672,acs,,playwright,3,articles--article-016,6863,1,True,True,200,https://www.sohu.com/a/770951465_121119379
+article,140072,acs,,playwright,1,articles--article-021,23269,1,True,True,200,https://developer.cloud.tencent.com/article/1927047
+article,213671,acs,,curl_cffi,5,articles--article-037,356,1,True,True,200,https://www.bbc.com/storyworks/travel/experience-serbia/the-perfect-belgrade-itinerary
+technical_documentation,119638,acs,,curl_cffi,6,webfetch--live-080-python-urllib-parse-documentatio,236,1,True,True,200,https://docs.python.org/3/library/urllib.parse.html
+global_homepage,2609287,acs,,playwright,4,popular-sites--global-homepage-082-shein-com,7078,1,False,True,200,https://us.shein.com/
+popular_site,293945,acs,,playwright,8,popular-sites--china-homepage-080-yandex-com,5576,1,False,True,200,https://yandex.com/
+Dynamic websites,1195,acs,,curl_cffi,9,dynamic-content--replacement-fix3-ar-antd-rtl,315,1,False,True,200,https://orwa-mahmoud.github.io/adapttable/demo/antd/rtl/
+technical_documentation,529778,acs,,curl_cffi,10,webfetch--live-009-run-a-stateless-application-usin,788,1,True,True,200,https://kubernetes.io/docs/tasks/run-application/run-stateless-application-deployment/
+risk_control,4805,acs,,scrapling,7,access-restrictions--risk-diverse-113,13588,1,False,True,200,https://mozillazine.org/
+dynamic_content,247384,acs,,curl_cffi,12,dynamic-content--dynamic-086-joyn-prosieben,572,1,False,True,200,https://www.joyn.de/mediatheken/prosieben
+risk_control,99818,acs,,curl_cffi,13,access-restrictions--risk-diverse-201,1137,1,True,True,200,https://wiki.archlinux.org/title/Installation_guide
+article,151585,acs,,curl_cffi,14,articles--article-081,508,1,True,True,200,https://ourworldindata.org/a-history-of-global-living-conditions
+risk_control,247469,acs,,scrapling,11,access-restrictions--risk-diverse-101,11291,1,True,True,200,https://azurlane.koumakan.jp/
+risk_control,766402,acs,,playwright,16,access-restrictions--risk-diverse-033,6853,1,False,True,200,https://forum.freecad.org/
+popular_site,0,acs,"All layers exhausted: the page was too slow (curl_cffi:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,15,popular-sites--china-homepage-019-taobao-com,30014,1,False,False,,https://taobao.com/
+document,82918,acs,,pdfplumber,18,webfetch--document-04,5026,1,False,True,200,https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf
+technical_documentation,155372,acs,,curl_cffi,19,webfetch--live-044-history-api,121,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/History_API
+risk_control,385460,acs,,playwright,20,access-restrictions--risk-diverse-139,7928,1,False,True,200,https://dsource.org/
+risk_control,998,acs,"All layers exhausted: the site showed a bot check (imperva) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:timeout). Next: crawl(url='https://www.gocompare.com/', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot ",,17,access-restrictions--risk-diverse-135,30090,1,False,False,403,https://www.gocompare.com/
+article,46330,acs,,curl_cffi,22,articles--article-084,2586,1,True,True,200,https://www.leiphone.com/category/industrynews/bn6JrENVQGf1G9tU.html
+developer_portal,19661,acs,,agent_reach,23,webfetch--live-063-navigation-menu,2271,1,True,True,200,https://github.com/astral-sh/ruff
+image,402,acs,,playwright,24,webfetch--image-10,4356,1,False,True,200,https://httpbin.org/image/png
+article,55428,acs,,curl_cffi,25,articles--article-047,7874,1,False,True,200,https://segmentfault.com/a/1190000009215716?sort=newest
+popular_site,2136024,acs,,curl_cffi,26,popular-sites--china-homepage-088-figma-com,1261,1,False,True,200,https://figma.com/
+risk_control,448,acs,,playwright,21,access-restrictions--risk-diverse-153,20314,1,False,True,200,https://www.lznoip.club/training/66358a5906b752f133d95f9f
+Dynamic websites,305,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.kabum.com.br/perifericos', force_layer='chrome', timeout=90) opens it in the user's real C",,27,dynamic-content--replacement-pt-kabum-peripherals,30107,1,False,False,403,https://www.kabum.com.br/perifericos
+risk_control,584492,acs,,curl_cffi,29,access-restrictions--risk-diverse-134,803,1,False,True,200,https://www.zillow.com/seattle-wa/
+article,0,acs,"All layers exhausted: the page was too slow (curl_cffi:error, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,28,articles--article-008,30126,1,False,False,,https://www.weibo.com/ttarticle/p/show?id=2309405133590391554059
+risk_control,8906,acs,,scrapling,31,access-restrictions--risk-diverse-228,9401,1,True,True,200,https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/about/
+technical_documentation,523005,acs,,curl_cffi,32,webfetch--live-052-objects-in-kubernetes,523,1,True,True,200,https://kubernetes.io/docs/concepts/overview/working-with-objects/
+dynamic_content,1324333,acs,,playwright,33,dynamic-content--dynamic-026-bilibili-rank,6582,1,False,True,200,https://www.bilibili.com/v/popular/rank/all
+lightmount_render_documentation,76883,acs,,curl_cffi,34,webfetch--lm-node-intro,315,1,True,True,200,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+graphql,38244,acs,,playwright,35,dynamic-content--dynamic-reviews-graphql,6101,1,False,True,200,https://web-scraping.dev/reviews
+popular_site,174904,acs,"All layers exhausted: the page was too slow (curl_cffi:shell, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,30,popular-sites--china-homepage-071-2345-com,30267,1,False,False,200,https://2345.com/
+video,248943,acs,,curl_cffi,37,webfetch--video-04,246,1,False,True,200,https://www.w3schools.com/html/html5_video.asp
+article,507128,acs,,curl_cffi,38,articles--article-090,1965,1,False,True,200,https://www.pewresearch.org/internet/fact-sheet/social-media/?level=0
+risk_control,29368,acs,,curl_cffi,39,access-restrictions--risk-diverse-208,788,1,False,True,200,https://pluralpedia.org/w/Project:About
+ecommerce_static,51274,acs,,curl_cffi,40,webfetch--ecommerce-list,1175,1,False,True,200,https://books.toscrape.com/
+article,15878,acs,,curl_cffi,41,articles--article-103,5077,1,True,True,200,https://www.xueqiu.com/7736566551/412842048
+image,601591,acs,,scrapling,42,webfetch--image-pexels-detail,11595,1,False,True,200,https://www.pexels.com/photo/a-green-trees-in-the-forest-12377231/
+technical_documentation,189621,acs,,curl_cffi,43,webfetch--live-042-document-object-model-dom,174,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model
+global_homepage,560998,acs,,curl_cffi,44,popular-sites--global-homepage-015-yahoo-com,1218,1,False,True,200,https://www.yahoo.com/?p=us
+Dynamic websites,306,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.kabum.com.br/espaco-gamer', force_layer='chrome', timeout=90) opens it in the user's real ",,36,dynamic-content--replacement-pt-kabum-gamer,30057,1,False,False,403,https://www.kabum.com.br/espaco-gamer
+async_api,28157,acs,,playwright,45,dynamic-content--dynamic-products-api,6009,1,True,True,200,https://www.scrapingcourse.com/javascript-rendering
+dynamic_content,188469,acs,,curl_cffi,47,dynamic-content--dynamic-015-015-testpages-iframe-list,913,1,False,True,200,https://testpages.eviltester.com/pages/embedded-pages/iframes/
+developer_portal,4967,acs,,agent_reach,48,webfetch--live-055-navigation-menu,1470,1,False,True,200,https://github.com/pytest-dev/pytest
+technical_documentation,117240,acs,,curl_cffi,49,webfetch--live-049-functools-higher-order-functions,246,1,True,True,200,https://docs.python.org/3/library/functools.html
+article,306188,acs,,curl_cffi,50,articles--article-036,337,1,False,True,200,https://www.theguardian.com/environment/2024/apr/04/the-finger-touch-sent-shivers-down-my-spine-my-encounter-with-a-common-octopus
+article,139949,acs,,curl_cffi,46,articles--article-085,14753,1,False,True,200,https://www.tmtpost.com/7893079.html
+global_homepage,387427,acs,,scrapling,51,popular-sites--global-homepage-060-espn-com,12752,1,False,True,200,https://espn.com/
+long_article,2280134,acs,,curl_cffi,53,webfetch--stable-wikipedia-ai-revision,3348,1,False,True,200,https://en.wikipedia.org/w/index.php?title=Artificial_intelligence&oldid=1373671334
+risk_control,26790,acs,HTTP 404,,54,access-restrictions--risk-diverse-231,4563,1,False,False,404,https://forum.freecad.org/app.php/help/faq
+video,303,acs,"All layers exhausted: the page was too slow (curl_cffi:blocked, playwright:blocked, patchright:blocked, scrapling:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,52,webfetch--video-05,30346,1,False,False,200,https://mdn.github.io/learning-area/html/multimedia-and-embedding/video-and-audio-content/rabbit320.webm
+risk_control,84667,acs,,scrapling,56,access-restrictions--risk-diverse-160,10087,1,False,True,200,https://observation.org/
+Dynamic websites,306,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.kabum.com.br/computadores', force_layer='chrome', timeout=90) opens it in the user's real ",,55,dynamic-content--replacement-pt-kabum-computers,30032,1,False,False,403,https://www.kabum.com.br/computadores
+technical_documentation,163423,acs,,curl_cffi,58,webfetch--live-045-cache,188,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Cache
+popular_site,208036,acs,,playwright,57,popular-sites--china-homepage-008-doubao-com,8782,1,False,True,200,https://doubao.com/
+Dynamic websites,47932,acs,,curl_cffi,60,dynamic-content--replacement-en-gridjs-search,639,1,False,True,200,https://gridjs.io/docs/examples/search
+server_rendered_primary_content,398069,acs,,playwright,61,dynamic-content--dynamic-070-nintendo-feature,3867,1,True,True,200,https://www.nintendo.com/jp/games/feature/index.html
+risk_control,152889,acs,,scrapling,59,access-restrictions--risk-diverse-031,10209,1,False,True,200,https://scioly.org/wiki/index.php/Main_Page
+listing,36992,acs,,curl_cffi,63,webfetch--live-034-travel,6185,1,False,True,200,https://books.toscrape.com/catalogue/category/books/travel_2/index.html
+article,438524,acs,,curl_cffi,64,articles--article-093,468,1,True,True,200,https://dev.to/lydiahallie/javascript-visualized-promises-async-await-5gke
+popular_site,1988,acs,,patchright,62,popular-sites--china-homepage-058-huaban-com,17898,1,False,True,200,https://huaban.com/
+risk_control,19120,acs,,scrapling,66,access-restrictions--risk-diverse-055,10779,1,True,True,200,https://tufind.hds.hebis.de/
+risk_control,49236,acs,,curl_cffi,67,access-restrictions--risk-diverse-038,840,1,True,True,200,https://wiki.archlinux.org/title/Main_page
+article,102258,acs,,curl_cffi,68,articles--article-013,2816,1,True,True,200,https://sspai.com/post/81705
+developer_portal,2236,acs,,agent_reach,69,webfetch--live-012-navigation-menu,1459,1,True,True,200,https://github.com/django/django
+technical_documentation,20060,acs,,curl_cffi,70,webfetch--live-007-html-hypertext-markup-language-s,65,1,True,True,200,https://docs.python.org/3/library/html.html
+popular_site,0,acs,"All layers exhausted: the page was too slow (curl_cffi:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,65,popular-sites--china-homepage-060-eastmoney-com,30187,1,False,False,,https://eastmoney.com/
+popular_site,416455,acs,,curl_cffi,72,popular-sites--china-homepage-048-douyu-com,2706,1,False,True,200,https://douyu.com/
+dynamic_content,495304,acs,,playwright,71,dynamic-content--dynamic-033-033-vuetify-usage-table,7143,1,False,True,200,https://vuetifyjs.com/en/components/data-tables/basics/#usage
+dynamic_content,556306,acs,,playwright,73,dynamic-content--dynamic-078-es-es-nintendo-switch2-search,5725,1,True,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?f=147394-87-126555
+dynamic_content,533964,acs,,curl_cffi,75,dynamic-content--dynamic-031-031-primeng-basic-table,1074,1,False,True,200,https://primeng.dev/table
+dynamic_content,46758,acs,,playwright,74,dynamic-content--dynamic-028-ej2-syncfusion-com-react,7226,1,False,True,200,https://ej2.syncfusion.com/react/demos/grid/paging/
+developer_portal,24289,acs,,agent_reach,76,webfetch--live-058-navigation-menu,1407,1,False,True,200,https://github.com/apache/superset
+risk_control,122308,acs,,curl_cffi,78,access-restrictions--risk-diverse-210,1751,1,True,True,200,https://wiki.freepascal.org/Installing_the_Free_Pascal_Compiler
+article,94165,acs,,curl_cffi,79,articles--article-058,594,1,True,True,200,https://engineering.atspotify.com/2025/4/celebrating-five-years-of-backstage
+risk_control,22329,acs,,curl_cffi,77,access-restrictions--risk-diverse-114,4867,1,False,True,200,https://pluralpedia.org/
+article,349956,acs,,curl_cffi,81,articles--article-045,4395,1,True,True,200,https://www.infoq.cn/article/bixpxztgivpmgwwkli77
+global_homepage,1131656,acs,,playwright,80,popular-sites--global-homepage-002-youtube-com,7256,1,False,True,200,https://www.youtube.com/?hl=en&gl=US&persist_hl=1
+article,61082,acs,,curl_cffi,82,articles--article-092,693,1,True,True,200,https://hacks.mozilla.org/2017/02/a-crash-course-in-just-in-time-jit-compilers/
+popular_site,246351,acs,,curl_cffi,83,popular-sites--china-homepage-065-lingxing-com,2974,1,False,True,200,https://lingxing.com/
+dynamic_content,25784,acs,,playwright,84,dynamic-content--dynamic-056-vant-ui-github-io-vant,3508,1,True,True,200,https://vant-ui.github.io/vant/
+risk_control,383607,acs,,curl_cffi,86,access-restrictions--risk-diverse-138,1598,1,False,True,200,https://wiki.dlang.org/
+risk_control,98824,acs,,scrapling,85,access-restrictions--risk-diverse-192,13040,1,False,True,200,https://ibiblio.org/
+risk_control,3041,acs,,scrapling,87,access-restrictions--risk-diverse-051,10989,1,False,True,200,https://repository.duke.edu/
+developer_portal,5972,acs,,agent_reach,89,webfetch--live-017-navigation-menu,1595,1,True,True,200,https://github.com/langchain-ai/langchain
+Dynamic websites,442450,acs,,playwright,90,dynamic-content--replacement-fix3-de-dashboard-deutschland,5221,1,True,True,200,https://www.dashboard-deutschland.de/
+dynamic_content,66255,acs,,playwright,88,dynamic-content--dynamic-108-swagger-petstore3,7278,1,False,True,200,https://petstore3.swagger.io/
+article,295734,acs,,curl_cffi,92,articles--article-067,786,1,True,True,200,https://shop.smashingmagazine.com/2022/08/error-messages-ux-design/
+server_rendered_primary_content,61986,acs,,curl_cffi,91,access-restrictions--risk-diverse-244--replacement-sciencemadness-library,1573,1,True,True,200,https://www.sciencemadness.org/library/
+global_homepage,19915,acs,,curl_cffi,94,popular-sites--global-homepage-075-telegram-org,513,1,False,True,200,https://telegram.org/
+popular_site,29694,acs,,curl_cffi,95,popular-sites--china-homepage-078-nga-cn,1419,1,False,True,200,https://nga.cn/
+embedded_state,38818,acs,,playwright,96,dynamic-content--dynamic-product-reviews,5054,1,False,True,200,https://web-scraping.dev/product/1
+article,333105,acs,,curl_cffi,97,articles--article-034,176,1,False,True,200,https://science.nasa.gov/missions/webb/nasas-webb-delivers-deepest-infrared-image-of-universe-yet/
+risk_control,99501,acs,,scrapling,98,access-restrictions--risk-diverse-042,11669,1,True,True,200,https://git.devuan.org/devuan/installer-iso
+article,69760,acs,,curl_cffi,99,articles--article-052,732,1,True,True,200,https://www.ifanr.com/1409353
+popular_site,0,acs,"All layers exhausted: the page was too slow (curl_cffi:error, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,93,popular-sites--china-homepage-055-huya-com,30324,1,False,False,,https://huya.com/
+article,63151,curl_cffi,,,1,articles--article-021,935,1,False,True,200,https://developer.cloud.tencent.com/article/1927047
+risk_control,29891,curl_cffi,,,0,access-restrictions--risk-diverse-057,1437,1,False,True,200,https://xeiaso.net/
+article,30386,curl_cffi,,,3,articles--article-016,428,1,False,True,200,https://www.sohu.com/a/770951465_121119379
+risk_control,8481,curl_cffi,,,2,access-restrictions--risk-diverse-059,960,1,False,True,200,https://superlove.sayitditto.net/
+article,213671,curl_cffi,,,5,articles--article-037,58,1,True,True,200,https://www.bbc.com/storyworks/travel/experience-serbia/the-perfect-belgrade-itinerary
+technical_documentation,119638,curl_cffi,,,6,webfetch--live-080-python-urllib-parse-documentatio,57,1,True,True,200,https://docs.python.org/3/library/urllib.parse.html
+risk_control,7548,curl_cffi,,,7,access-restrictions--risk-diverse-113,1066,1,False,True,200,https://mozillazine.org/
+popular_site,292232,curl_cffi,,,8,popular-sites--china-homepage-080-yandex-com,991,1,False,True,200,https://yandex.com/
+global_homepage,1226137,curl_cffi,,,4,popular-sites--global-homepage-082-shein-com,2539,1,False,True,200,https://us.shein.com/
+Dynamic websites,1195,curl_cffi,,,9,dynamic-content--replacement-fix3-ar-antd-rtl,391,1,False,True,200,https://orwa-mahmoud.github.io/adapttable/demo/antd/rtl/
+technical_documentation,529778,curl_cffi,,,10,webfetch--live-009-run-a-stateless-application-usin,437,1,True,True,200,https://kubernetes.io/docs/tasks/run-application/run-stateless-application-deployment/
+risk_control,7130,curl_cffi,,,11,access-restrictions--risk-diverse-101,484,1,False,False,403,https://azurlane.koumakan.jp/
+dynamic_content,247384,curl_cffi,,,12,dynamic-content--dynamic-086-joyn-prosieben,275,1,False,True,200,https://www.joyn.de/mediatheken/prosieben
+article,151581,curl_cffi,,,14,articles--article-081,205,1,False,True,200,https://ourworldindata.org/a-history-of-global-living-conditions
+risk_control,99818,curl_cffi,,,13,access-restrictions--risk-diverse-201,791,1,True,True,200,https://wiki.archlinux.org/title/Installation_guide
+risk_control,465985,curl_cffi,,,16,access-restrictions--risk-diverse-033,606,1,False,True,200,https://forum.freecad.org/
+risk_control,856,curl_cffi,,,17,access-restrictions--risk-diverse-135,178,1,False,False,403,https://www.gocompare.com/
+document,969926,curl_cffi,,,18,webfetch--document-04,354,1,False,False,200,https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf
+technical_documentation,155372,curl_cffi,,,19,webfetch--live-044-history-api,54,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/History_API
+risk_control,385067,curl_cffi,,,20,access-restrictions--risk-diverse-139,3284,1,False,True,200,https://dsource.org/
+risk_control,297,curl_cffi,,,21,access-restrictions--risk-diverse-153,900,1,False,False,403,https://www.lznoip.club/training/66358a5906b752f133d95f9f
+article,46324,curl_cffi,,,22,articles--article-084,2306,1,False,True,200,https://www.leiphone.com/category/industrynews/bn6JrENVQGf1G9tU.html
+developer_portal,426718,curl_cffi,,,23,webfetch--live-063-navigation-menu,761,1,True,True,200,https://github.com/astral-sh/ruff
+image,7726,curl_cffi,,,24,webfetch--image-10,772,1,False,True,200,https://httpbin.org/image/png
+popular_site,0,curl_cffi,"Timeout: Failed to perform, curl: (28) Failed to connect to www.taobao.com:443 after 21045 ms: Could not connect to server. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,15,popular-sites--china-homepage-019-taobao-com,28358,1,False,False,,https://taobao.com/
+popular_site,2136024,curl_cffi,,,26,popular-sites--china-homepage-088-figma-com,388,1,False,True,200,https://figma.com/
+Dynamic websites,385,curl_cffi,,,27,dynamic-content--replacement-pt-kabum-peripherals,216,1,False,False,403,https://www.kabum.com.br/perifericos
+article,55404,curl_cffi,,,25,articles--article-047,25394,1,False,True,200,https://segmentfault.com/a/1190000009215716?sort=newest
+risk_control,584496,curl_cffi,,,29,access-restrictions--risk-diverse-134,687,1,False,True,200,https://www.zillow.com/seattle-wa/
+popular_site,174904,curl_cffi,,,30,popular-sites--china-homepage-071-2345-com,6222,1,False,True,200,https://2345.com/
+risk_control,7418,curl_cffi,,,31,access-restrictions--risk-diverse-228,321,1,False,True,200,https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/about/
+technical_documentation,523005,curl_cffi,,,32,webfetch--live-052-objects-in-kubernetes,317,1,True,True,200,https://kubernetes.io/docs/concepts/overview/working-with-objects/
+dynamic_content,4459,curl_cffi,,,33,dynamic-content--dynamic-026-bilibili-rank,321,1,False,True,200,https://www.bilibili.com/v/popular/rank/all
+lightmount_render_documentation,76883,curl_cffi,,,34,webfetch--lm-node-intro,233,1,True,True,200,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+graphql,14727,curl_cffi,,,35,dynamic-content--dynamic-reviews-graphql,908,1,False,True,200,https://web-scraping.dev/reviews
+Dynamic websites,390,curl_cffi,,,36,dynamic-content--replacement-pt-kabum-gamer,100,1,False,False,403,https://www.kabum.com.br/espaco-gamer
+video,248943,curl_cffi,,,37,webfetch--video-04,41,1,False,True,200,https://www.w3schools.com/html/html5_video.asp
+article,507128,curl_cffi,,,38,articles--article-090,58,1,True,True,200,https://www.pewresearch.org/internet/fact-sheet/social-media/?level=0
+risk_control,29368,curl_cffi,,,39,access-restrictions--risk-diverse-208,618,1,True,True,200,https://pluralpedia.org/w/Project:About
+ecommerce_static,51274,curl_cffi,,,40,webfetch--ecommerce-list,994,1,True,True,200,https://books.toscrape.com/
+article,15878,curl_cffi,,,41,articles--article-103,457,1,False,True,200,https://www.xueqiu.com/7736566551/412842048
+article,0,curl_cffi,"Timeout: Failed to perform, curl: (28) Failed to connect to www.weibo.com:443 after 21042 ms: Could not connect to server. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,28,articles--article-008,21044,1,False,False,,https://www.weibo.com/ttarticle/p/show?id=2309405133590391554059
+technical_documentation,189621,curl_cffi,,,43,webfetch--live-042-document-object-model-dom,13,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model
+image,392134,curl_cffi,,,42,webfetch--image-pexels-detail,904,1,False,True,200,https://www.pexels.com/photo/a-green-trees-in-the-forest-12377231/
+global_homepage,564700,curl_cffi,,,44,popular-sites--global-homepage-015-yahoo-com,687,1,False,True,200,https://www.yahoo.com/?p=us
+async_api,30023,curl_cffi,,,45,dynamic-content--dynamic-products-api,1553,1,False,True,200,https://www.scrapingcourse.com/javascript-rendering
+dynamic_content,188469,curl_cffi,,,47,dynamic-content--dynamic-015-015-testpages-iframe-list,355,1,False,True,200,https://testpages.eviltester.com/pages/embedded-pages/iframes/
+developer_portal,315052,curl_cffi,,,48,webfetch--live-055-navigation-menu,543,1,False,True,200,https://github.com/pytest-dev/pytest
+technical_documentation,117240,curl_cffi,,,49,webfetch--live-049-functools-higher-order-functions,13,1,True,True,200,https://docs.python.org/3/library/functools.html
+article,306188,curl_cffi,,,50,articles--article-036,344,1,False,True,200,https://www.theguardian.com/environment/2024/apr/04/the-finger-touch-sent-shivers-down-my-spine-my-encounter-with-a-common-octopus
+global_homepage,251409,curl_cffi,,,51,popular-sites--global-homepage-060-espn-com,816,1,False,True,200,https://espn.com/
+video,313165,curl_cffi,,,52,webfetch--video-05,257,1,False,True,200,https://mdn.github.io/learning-area/html/multimedia-and-embedding/video-and-audio-content/rabbit320.webm
+long_article,2280134,curl_cffi,,,53,webfetch--stable-wikipedia-ai-revision,445,1,True,True,200,https://en.wikipedia.org/w/index.php?title=Artificial_intelligence&oldid=1373671334
+risk_control,26840,curl_cffi,,,54,access-restrictions--risk-diverse-231,362,1,False,False,404,https://forum.freecad.org/app.php/help/faq
+Dynamic websites,386,curl_cffi,,,55,dynamic-content--replacement-pt-kabum-computers,83,1,False,False,403,https://www.kabum.com.br/computadores
+risk_control,7315,curl_cffi,,,56,access-restrictions--risk-diverse-160,408,1,False,True,200,https://observation.org/
+popular_site,614297,curl_cffi,,,57,popular-sites--china-homepage-008-doubao-com,3222,1,False,True,200,https://doubao.com/
+technical_documentation,163423,curl_cffi,,,58,webfetch--live-045-cache,15,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Cache
+risk_control,7994,curl_cffi,,,59,access-restrictions--risk-diverse-031,979,1,False,True,200,https://scioly.org/wiki/index.php/Main_Page
+Dynamic websites,47932,curl_cffi,,,60,dynamic-content--replacement-en-gridjs-search,1970,1,False,True,200,https://gridjs.io/docs/examples/search
+server_rendered_primary_content,38438,curl_cffi,,,61,dynamic-content--dynamic-070-nintendo-feature,180,1,True,True,200,https://www.nintendo.com/jp/games/feature/index.html
+popular_site,191365,curl_cffi,,,62,popular-sites--china-homepage-058-huaban-com,1381,1,False,True,200,https://huaban.com/
+listing,36992,curl_cffi,,,63,webfetch--live-034-travel,763,1,True,True,200,https://books.toscrape.com/catalogue/category/books/travel_2/index.html
+article,438524,curl_cffi,,,64,articles--article-093,51,1,True,True,200,https://dev.to/lydiahallie/javascript-visualized-promises-async-await-5gke
+article,139954,curl_cffi,,,46,articles--article-085,26311,1,False,True,200,https://www.tmtpost.com/7893079.html
+risk_control,7136,curl_cffi,,,66,access-restrictions--risk-diverse-055,430,1,False,True,200,https://tufind.hds.hebis.de/
+risk_control,49236,curl_cffi,,,67,access-restrictions--risk-diverse-038,925,1,True,True,200,https://wiki.archlinux.org/title/Main_page
+article,102259,curl_cffi,,,68,articles--article-013,2377,1,False,True,200,https://sspai.com/post/81705
+developer_portal,284562,curl_cffi,,,69,webfetch--live-012-navigation-menu,600,1,True,True,200,https://github.com/django/django
+technical_documentation,20060,curl_cffi,,,70,webfetch--live-007-html-hypertext-markup-language-s,31,1,True,True,200,https://docs.python.org/3/library/html.html
+dynamic_content,3761,curl_cffi,,,71,dynamic-content--dynamic-033-033-vuetify-usage-table,255,1,False,True,200,https://vuetifyjs.com/en/components/data-tables/basics/#usage
+popular_site,414273,curl_cffi,,,72,popular-sites--china-homepage-048-douyu-com,1251,1,False,True,200,https://douyu.com/
+dynamic_content,363249,curl_cffi,,,73,dynamic-content--dynamic-078-es-es-nintendo-switch2-search,141,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?f=147394-87-126555
+dynamic_content,24212,curl_cffi,,,74,dynamic-content--dynamic-028-ej2-syncfusion-com-react,316,1,False,True,200,https://ej2.syncfusion.com/react/demos/grid/paging/
+dynamic_content,533964,curl_cffi,,,75,dynamic-content--dynamic-031-031-primeng-basic-table,668,1,False,True,200,https://primeng.dev/table
+developer_portal,469720,curl_cffi,,,76,webfetch--live-058-navigation-menu,628,1,True,True,200,https://github.com/apache/superset
+risk_control,22329,curl_cffi,,,77,access-restrictions--risk-diverse-114,649,1,True,True,200,https://pluralpedia.org/
+risk_control,122308,curl_cffi,,,78,access-restrictions--risk-diverse-210,558,1,True,True,200,https://wiki.freepascal.org/Installing_the_Free_Pascal_Compiler
+article,94165,curl_cffi,,,79,articles--article-058,1247,1,False,True,200,https://engineering.atspotify.com/2025/4/celebrating-five-years-of-backstage
+global_homepage,917751,curl_cffi,,,80,popular-sites--global-homepage-002-youtube-com,255,1,False,True,200,https://www.youtube.com/?hl=en&gl=US&persist_hl=1
+article,349956,curl_cffi,,,81,articles--article-045,3392,1,False,True,200,https://www.infoq.cn/article/bixpxztgivpmgwwkli77
+article,61082,curl_cffi,,,82,articles--article-092,337,1,True,True,200,https://hacks.mozilla.org/2017/02/a-crash-course-in-just-in-time-jit-compilers/
+popular_site,246351,curl_cffi,,,83,popular-sites--china-homepage-065-lingxing-com,1858,1,False,True,200,https://lingxing.com/
+dynamic_content,1560,curl_cffi,,,84,dynamic-content--dynamic-056-vant-ui-github-io-vant,271,1,False,True,200,https://vant-ui.github.io/vant/
+risk_control,7140,curl_cffi,,,85,access-restrictions--risk-diverse-192,781,1,False,True,200,https://ibiblio.org/
+risk_control,383596,curl_cffi,,,86,access-restrictions--risk-diverse-138,1481,1,False,True,200,https://wiki.dlang.org/
+popular_site,0,curl_cffi,"Timeout: Failed to perform, curl: (28) Connection timed out after 30000 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,65,popular-sites--china-homepage-060-eastmoney-com,30003,1,False,False,,https://eastmoney.com/
+risk_control,5093,curl_cffi,,,87,access-restrictions--risk-diverse-051,777,1,False,True,200,https://repository.duke.edu/
+dynamic_content,1258,curl_cffi,,,88,dynamic-content--dynamic-108-swagger-petstore3,753,1,False,True,200,https://petstore3.swagger.io/
+Dynamic websites,459,curl_cffi,,,90,dynamic-content--replacement-fix3-de-dashboard-deutschland,285,1,False,True,200,https://www.dashboard-deutschland.de/
+developer_portal,282442,curl_cffi,,,89,webfetch--live-017-navigation-menu,614,1,True,True,200,https://github.com/langchain-ai/langchain
+article,295734,curl_cffi,,,92,articles--article-067,785,1,False,True,200,https://shop.smashingmagazine.com/2022/08/error-messages-ux-design/
+server_rendered_primary_content,61986,curl_cffi,,,91,access-restrictions--risk-diverse-244--replacement-sciencemadness-library,2020,1,False,True,200,https://www.sciencemadness.org/library/
+global_homepage,19915,curl_cffi,,,94,popular-sites--global-homepage-075-telegram-org,2124,1,False,True,200,https://telegram.org/
+popular_site,29694,curl_cffi,,,95,popular-sites--china-homepage-078-nga-cn,1897,1,False,True,200,https://nga.cn/
+embedded_state,33843,curl_cffi,,,96,dynamic-content--dynamic-product-reviews,1060,1,False,True,200,https://web-scraping.dev/product/1
+article,333106,curl_cffi,,,97,articles--article-034,58,1,False,True,200,https://science.nasa.gov/missions/webb/nasas-webb-delivers-deepest-infrared-image-of-universe-yet/
+risk_control,8009,curl_cffi,,,98,access-restrictions--risk-diverse-042,733,1,False,True,200,https://git.devuan.org/devuan/installer-iso
+article,69760,curl_cffi,,,99,articles--article-052,716,1,True,True,200,https://www.ifanr.com/1409353
+popular_site,0,curl_cffi,"Timeout: Failed to perform, curl: (28) Failed to connect to www.huya.com:443 after 21033 ms: Could not connect to server. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,93,popular-sites--china-homepage-055-huya-com,22057,1,False,False,,https://huya.com/
+risk_control,29639,crawl4ai,,,0,access-restrictions--risk-diverse-057,1752,1,False,True,200,https://xeiaso.net/
+risk_control,8423,crawl4ai,,,2,access-restrictions--risk-diverse-059,2163,1,False,True,200,https://superlove.sayitditto.net/
+article,304172,crawl4ai,,,3,articles--article-016,4739,1,True,True,200,https://www.sohu.com/a/770951465_121119379
+global_homepage,2231845,crawl4ai,,,4,popular-sites--global-homepage-082-shein-com,3467,1,False,True,200,https://us.shein.com/
+article,189911,crawl4ai,,,5,articles--article-037,876,1,True,True,200,https://www.bbc.com/storyworks/travel/experience-serbia/the-perfect-belgrade-itinerary
+technical_documentation,125068,crawl4ai,,,6,webfetch--live-080-python-urllib-parse-documentatio,844,1,True,True,200,https://docs.python.org/3/library/urllib.parse.html
+risk_control,7500,crawl4ai,,,7,access-restrictions--risk-diverse-113,2331,1,False,True,200,https://mozillazine.org/
+popular_site,292272,crawl4ai,,,8,popular-sites--china-homepage-080-yandex-com,2225,1,False,True,200,https://yandex.com/
+Dynamic websites,48039,crawl4ai,,,9,dynamic-content--replacement-fix3-ar-antd-rtl,5833,1,False,True,200,https://orwa-mahmoud.github.io/adapttable/demo/antd/rtl/
+article,94625,crawl4ai,,,1,articles--article-021,24494,1,True,True,200,https://developer.cloud.tencent.com/article/1927047
+technical_documentation,561582,crawl4ai,,,10,webfetch--live-009-run-a-stateless-application-usin,1821,1,True,True,200,https://kubernetes.io/docs/tasks/run-application/run-stateless-application-deployment/
+risk_control,155132,crawl4ai,Blocked by anti-bot protection: HTTP 403 with HTML content (155132 bytes),,11,access-restrictions--risk-diverse-101,2687,1,False,False,403,https://azurlane.koumakan.jp/
+dynamic_content,263469,crawl4ai,,,12,dynamic-content--dynamic-086-joyn-prosieben,1688,1,False,True,200,https://www.joyn.de/mediatheken/prosieben
+risk_control,100319,crawl4ai,,,13,access-restrictions--risk-diverse-201,1590,1,True,True,200,https://wiki.archlinux.org/title/Installation_guide
+article,191380,crawl4ai,,,14,articles--article-081,1710,1,True,True,200,https://ourworldindata.org/a-history-of-global-living-conditions
+risk_control,766402,crawl4ai,,,16,access-restrictions--risk-diverse-033,6203,1,False,True,200,https://forum.freecad.org/
+risk_control,889,crawl4ai,Blocked by anti-bot protection: Imperva/Incapsula block,,17,access-restrictions--risk-diverse-135,402,1,False,False,403,https://www.gocompare.com/
+document,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>:
+Error: Failed on navigating ACS-GOTO:
+Page.goto: Download is starting
+Call log:
+  - navigating to ""https://mozilla.github.io/pdf.js/web/compressed.tracemonk",,18,webfetch--document-04,368,1,False,False,500,https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf
+technical_documentation,69509,crawl4ai,,,19,webfetch--live-044-history-api,804,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/History_API
+risk_control,385270,crawl4ai,,,20,access-restrictions--risk-diverse-139,13379,1,False,True,200,https://dsource.org/
+risk_control,448,crawl4ai,Blocked by anti-bot protection: HTTP 403 with HTML content (448 bytes),,21,access-restrictions--risk-diverse-153,874,1,False,False,403,https://www.lznoip.club/training/66358a5906b752f133d95f9f
+popular_site,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>:
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://taobao.com/
+Call log:
+  - navigating to ""https://taobao.com/"", wai",,15,popular-sites--china-homepage-019-taobao-com,25098,1,False,False,500,https://taobao.com/
+developer_portal,452264,crawl4ai,,,23,webfetch--live-063-navigation-menu,1618,1,True,True,200,https://github.com/astral-sh/ruff
+image,427,crawl4ai,"Blocked by anti-bot protection: Structural: minimal_text, no_content_elements (427 bytes, 0 chars visible)",,24,webfetch--image-10,982,1,False,False,200,https://httpbin.org/image/png
+article,74541,crawl4ai,,,22,articles--article-084,5394,1,True,True,200,https://www.leiphone.com/category/industrynews/bn6JrENVQGf1G9tU.html
+popular_site,2131698,crawl4ai,,,26,popular-sites--china-homepage-088-figma-com,3477,1,True,True,200,https://figma.com/
+Dynamic websites,305,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,27,dynamic-content--replacement-pt-kabum-peripherals,337,1,False,False,403,https://www.kabum.com.br/perifericos
+article,59622,crawl4ai,,,25,articles--article-047,10569,1,True,True,200,https://segmentfault.com/a/1190000009215716?sort=newest
+risk_control,9291,crawl4ai,Blocked by anti-bot protection: PerimeterX block,,29,access-restrictions--risk-diverse-134,602,1,False,False,403,https://www.zillow.com/seattle-wa/
+article,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>:
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.weibo.com/ttarticle/p/show?id=2309405133590391554059
+Call log:",,28,articles--article-008,21136,1,False,False,500,https://www.weibo.com/ttarticle/p/show?id=2309405133590391554059
+risk_control,7435,crawl4ai,,,31,access-restrictions--risk-diverse-228,900,1,False,True,200,https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/about/
+technical_documentation,555024,crawl4ai,,,32,webfetch--live-052-objects-in-kubernetes,1327,1,True,True,200,https://kubernetes.io/docs/concepts/overview/working-with-objects/
+popular_site,175794,crawl4ai,,,30,popular-sites--china-homepage-071-2345-com,21172,1,False,True,200,https://2345.com/
+dynamic_content,651025,crawl4ai,,,33,dynamic-content--dynamic-026-bilibili-rank,4937,1,True,True,200,https://www.bilibili.com/v/popular/rank/all
+lightmount_render_documentation,77339,crawl4ai,,,34,webfetch--lm-node-intro,898,1,True,True,200,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+Dynamic websites,306,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,36,dynamic-content--replacement-pt-kabum-gamer,328,1,False,False,403,https://www.kabum.com.br/espaco-gamer
+video,471741,crawl4ai,,,37,webfetch--video-04,1338,1,False,True,200,https://www.w3schools.com/html/html5_video.asp
+graphql,14667,crawl4ai,,,35,dynamic-content--dynamic-reviews-graphql,2235,1,False,True,200,https://web-scraping.dev/reviews
+risk_control,30058,crawl4ai,,,39,access-restrictions--risk-diverse-208,1589,1,True,True,200,https://pluralpedia.org/w/Project:About
+article,1630,crawl4ai,"Blocked by anti-bot protection: Cloudflare browser check (HTTP 403, 1630 bytes)",,38,articles--article-090,1910,1,False,False,403,https://www.pewresearch.org/internet/fact-sheet/social-media/?level=0
+ecommerce_static,51004,crawl4ai,,,40,webfetch--ecommerce-list,2209,1,True,True,200,https://books.toscrape.com/
+article,125527,crawl4ai,,,41,articles--article-103,3013,1,True,True,200,https://www.xueqiu.com/7736566551/412842048
+technical_documentation,95447,crawl4ai,,,43,webfetch--live-042-document-object-model-dom,965,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model
+image,464467,crawl4ai,,,42,webfetch--image-pexels-detail,2526,1,False,True,200,https://www.pexels.com/photo/a-green-trees-in-the-forest-12377231/
+global_homepage,574422,crawl4ai,,,44,popular-sites--global-homepage-015-yahoo-com,2004,1,False,True,200,https://www.yahoo.com/?p=us
+async_api,23406,crawl4ai,,,45,dynamic-content--dynamic-products-api,2137,1,False,True,200,https://www.scrapingcourse.com/javascript-rendering
+dynamic_content,188236,crawl4ai,,,47,dynamic-content--dynamic-015-015-testpages-iframe-list,1220,1,False,True,200,https://testpages.eviltester.com/pages/embedded-pages/iframes/
+developer_portal,356494,crawl4ai,,,48,webfetch--live-055-navigation-menu,1692,1,False,True,200,https://github.com/pytest-dev/pytest
+technical_documentation,124768,crawl4ai,,,49,webfetch--live-049-functools-higher-order-functions,726,1,True,True,200,https://docs.python.org/3/library/functools.html
+article,160803,crawl4ai,,,46,articles--article-085,4926,1,True,True,200,https://www.tmtpost.com/7893079.html
+article,318223,crawl4ai,,,50,articles--article-036,1034,1,True,True,200,https://www.theguardian.com/environment/2024/apr/04/the-finger-touch-sent-shivers-down-my-spine-my-encounter-with-a-common-octopus
+video,303,crawl4ai,"Blocked by anti-bot protection: Structural: minimal_text, no_content_elements (303 bytes, 0 chars visible)",,52,webfetch--video-05,324,1,False,False,200,https://mdn.github.io/learning-area/html/multimedia-and-embedding/video-and-audio-content/rabbit320.webm
+global_homepage,0,crawl4ai,"Unexpected error in _crawl_web at line 636 in wrap_api_call (<path>:
+Error: Page.content: Unable to retrieve content because the page is navigating and changing the content.
+
+Code context:
+ 631           )
+ 632           self",,51,popular-sites--global-homepage-060-espn-com,1050,1,False,False,500,https://espn.com/
+risk_control,26790,crawl4ai,,,54,access-restrictions--risk-diverse-231,532,1,False,False,404,https://forum.freecad.org/app.php/help/faq
+Dynamic websites,306,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,55,dynamic-content--replacement-pt-kabum-computers,319,1,False,False,403,https://www.kabum.com.br/computadores
+long_article,2787048,crawl4ai,,,53,webfetch--stable-wikipedia-ai-revision,5541,1,True,True,200,https://en.wikipedia.org/w/index.php?title=Artificial_intelligence&oldid=1373671334
+risk_control,86812,crawl4ai,,,56,access-restrictions--risk-diverse-160,4966,1,False,True,200,https://observation.org/
+technical_documentation,75288,crawl4ai,,,58,webfetch--live-045-cache,757,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Cache
+popular_site,648917,crawl4ai,,,57,popular-sites--china-homepage-008-doubao-com,4363,1,False,True,200,https://doubao.com/
+risk_control,8005,crawl4ai,,,59,access-restrictions--risk-diverse-031,4860,1,False,True,200,https://scioly.org/wiki/index.php/Main_Page
+server_rendered_primary_content,381005,crawl4ai,,,61,dynamic-content--dynamic-070-nintendo-feature,1504,1,True,True,200,https://www.nintendo.com/jp/games/feature/index.html
+popular_site,543471,crawl4ai,,,62,popular-sites--china-homepage-058-huaban-com,8475,1,False,True,200,https://huaban.com/
+listing,36756,crawl4ai,,,63,webfetch--live-034-travel,813,1,True,True,200,https://books.toscrape.com/catalogue/category/books/travel_2/index.html
+Dynamic websites,46386,crawl4ai,,,60,dynamic-content--replacement-en-gridjs-search,12470,1,True,True,200,https://gridjs.io/docs/examples/search
+article,509544,crawl4ai,,,64,articles--article-093,1934,1,True,True,200,https://dev.to/lydiahallie/javascript-visualized-promises-async-await-5gke
+risk_control,7156,crawl4ai,,,66,access-restrictions--risk-diverse-055,1283,1,False,True,200,https://tufind.hds.hebis.de/
+risk_control,49552,crawl4ai,,,67,access-restrictions--risk-diverse-038,1404,1,True,True,200,https://wiki.archlinux.org/title/Main_page
+popular_site,435590,crawl4ai,,,65,popular-sites--china-homepage-060-eastmoney-com,6042,1,False,True,200,https://eastmoney.com/
+developer_portal,290078,crawl4ai,,,69,webfetch--live-012-navigation-menu,1470,1,True,True,200,https://github.com/django/django
+technical_documentation,24706,crawl4ai,,,70,webfetch--live-007-html-hypertext-markup-language-s,461,1,True,True,200,https://docs.python.org/3/library/html.html
+dynamic_content,23366,crawl4ai,"Blocked by anti-bot protection: Structural: minimal_text, no_content_elements, script_heavy_shell (23366 bytes, 0 chars visible)",,71,dynamic-content--dynamic-033-033-vuetify-usage-table,1227,1,False,False,200,https://vuetifyjs.com/en/components/data-tables/basics/#usage
+popular_site,414087,crawl4ai,,,72,popular-sites--china-homepage-048-douyu-com,3331,1,False,True,200,https://douyu.com/
+dynamic_content,396741,crawl4ai,,,73,dynamic-content--dynamic-078-es-es-nintendo-switch2-search,1383,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?f=147394-87-126555
+article,105615,crawl4ai,,,68,articles--article-013,25021,1,True,True,200,https://sspai.com/post/81705
+dynamic_content,48143,crawl4ai,,,74,dynamic-content--dynamic-028-ej2-syncfusion-com-react,16785,1,False,True,200,https://ej2.syncfusion.com/react/demos/grid/paging/
+dynamic_content,259502,crawl4ai,,,75,dynamic-content--dynamic-031-031-primeng-basic-table,2830,1,False,True,200,https://primeng.dev/table
+developer_portal,478935,crawl4ai,,,76,webfetch--live-058-navigation-menu,2823,1,True,True,200,https://github.com/apache/superset
+risk_control,22704,crawl4ai,,,77,access-restrictions--risk-diverse-114,1373,1,True,True,200,https://pluralpedia.org/
+risk_control,125091,crawl4ai,,,78,access-restrictions--risk-diverse-210,1814,1,True,True,200,https://wiki.freepascal.org/Installing_the_Free_Pascal_Compiler
+article,94805,crawl4ai,,,79,articles--article-058,2069,1,True,True,200,https://engineering.atspotify.com/2025/4/celebrating-five-years-of-backstage
+global_homepage,1009125,crawl4ai,,,80,popular-sites--global-homepage-002-youtube-com,1895,1,False,True,200,https://www.youtube.com/?hl=en&gl=US&persist_hl=1
+article,61169,crawl4ai,,,82,articles--article-092,1058,1,True,True,200,https://hacks.mozilla.org/2017/02/a-crash-course-in-just-in-time-jit-compilers/
+popular_site,335919,crawl4ai,,,83,popular-sites--china-homepage-065-lingxing-com,6023,1,False,True,200,https://lingxing.com/
+dynamic_content,1727,crawl4ai,"Blocked by anti-bot protection: Structural: minimal_text, no_content_elements, script_heavy_shell (1727 bytes, 0 chars visible)",,84,dynamic-content--dynamic-056-vant-ui-github-io-vant,513,1,False,False,200,https://vant-ui.github.io/vant/
+risk_control,7119,crawl4ai,,,85,access-restrictions--risk-diverse-192,2319,1,False,True,200,https://ibiblio.org/
+risk_control,383550,crawl4ai,,,86,access-restrictions--risk-diverse-138,1542,1,False,True,200,https://wiki.dlang.org/
+risk_control,5108,crawl4ai,,,87,access-restrictions--risk-diverse-051,1816,1,False,True,200,https://repository.duke.edu/
+dynamic_content,18273,crawl4ai,,,88,dynamic-content--dynamic-108-swagger-petstore3,2912,1,False,True,200,https://petstore3.swagger.io/
+developer_portal,326917,crawl4ai,,,89,webfetch--live-017-navigation-menu,2032,1,True,True,200,https://github.com/langchain-ai/langchain
+Dynamic websites,373213,crawl4ai,,,90,dynamic-content--replacement-fix3-de-dashboard-deutschland,698,1,False,True,200,https://www.dashboard-deutschland.de/
+server_rendered_primary_content,62271,crawl4ai,,,91,access-restrictions--risk-diverse-244--replacement-sciencemadness-library,1008,1,True,True,200,https://www.sciencemadness.org/library/
+article,297720,crawl4ai,,,92,articles--article-067,892,1,True,True,200,https://shop.smashingmagazine.com/2022/08/error-messages-ux-design/
+article,354686,crawl4ai,,,81,articles--article-045,26201,1,True,True,200,https://www.infoq.cn/article/bixpxztgivpmgwwkli77
+global_homepage,20117,crawl4ai,,,94,popular-sites--global-homepage-075-telegram-org,1659,1,False,True,200,https://telegram.org/
+popular_site,58973,crawl4ai,,,95,popular-sites--china-homepage-078-nga-cn,11209,1,False,True,200,https://nga.cn/
+embedded_state,33602,crawl4ai,,,96,dynamic-content--dynamic-product-reviews,1828,1,False,True,200,https://web-scraping.dev/product/1
+article,334749,crawl4ai,,,97,articles--article-034,2294,1,False,True,200,https://science.nasa.gov/missions/webb/nasas-webb-delivers-deepest-infrared-image-of-universe-yet/
+risk_control,8029,crawl4ai,,,98,access-restrictions--risk-diverse-042,1364,1,False,True,200,https://git.devuan.org/devuan/installer-iso
+article,68745,crawl4ai,,,99,articles--article-052,3202,1,True,True,200,https://www.ifanr.com/1409353
+popular_site,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>:
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://huya.com/
+Call log:
+  - navigating to ""https://huya.com/"", waiting",,93,popular-sites--china-homepage-055-huya-com,25659,1,False,False,500,https://huya.com/
+risk_control,29081,scrapling,,,0,access-restrictions--risk-diverse-057,6719,1,False,True,200,https://xeiaso.net/
+risk_control,23042,scrapling,,,2,access-restrictions--risk-diverse-059,6205,1,False,True,200,https://superlove.sayitditto.net/
+article,492762,scrapling,,,1,articles--article-021,32849,1,False,True,200,https://developer.cloud.tencent.com/article/1927047
+global_homepage,2806337,scrapling,,,4,popular-sites--global-homepage-082-shein-com,15483,1,False,True,200,https://us.shein.com/
+article,199802,scrapling,,,5,articles--article-037,6941,1,False,True,200,https://www.bbc.com/storyworks/travel/experience-serbia/the-perfect-belgrade-itinerary
+technical_documentation,124277,scrapling,,,6,webfetch--live-080-python-urllib-parse-documentatio,5635,1,True,True,200,https://docs.python.org/3/library/urllib.parse.html
+risk_control,4805,scrapling,,,7,access-restrictions--risk-diverse-113,6964,1,True,True,200,https://mozillazine.org/
+article,1834242,scrapling,,,3,articles--article-016,58109,1,False,True,200,https://www.sohu.com/a/770951465_121119379
+popular_site,296398,scrapling,,,8,popular-sites--china-homepage-080-yandex-com,6692,1,False,True,200,https://yandex.com/
+Dynamic websites,384156,scrapling,,,9,dynamic-content--replacement-fix3-ar-antd-rtl,6154,1,False,True,200,https://orwa-mahmoud.github.io/adapttable/demo/antd/rtl/
+technical_documentation,564320,scrapling,,,10,webfetch--live-009-run-a-stateless-application-usin,5144,1,True,True,200,https://kubernetes.io/docs/tasks/run-application/run-stateless-application-deployment/
+risk_control,247469,scrapling,,,11,access-restrictions--risk-diverse-101,5486,1,True,True,200,https://azurlane.koumakan.jp/
+dynamic_content,489938,scrapling,,,12,dynamic-content--dynamic-086-joyn-prosieben,6187,1,False,True,200,https://www.joyn.de/mediatheken/prosieben
+risk_control,126819,scrapling,,,13,access-restrictions--risk-diverse-201,5644,1,True,True,200,https://wiki.archlinux.org/title/Installation_guide
+article,190038,scrapling,,,14,articles--article-081,7202,1,False,True,200,https://ourworldindata.org/a-history-of-global-living-conditions
+risk_control,759399,scrapling,,,16,access-restrictions--risk-diverse-033,5281,1,False,True,200,https://forum.freecad.org/
+risk_control,889,scrapling,,,17,access-restrictions--risk-diverse-135,4032,1,False,False,403,https://www.gocompare.com/
+document,468,scrapling,,,18,webfetch--document-04,4301,1,False,True,200,https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf
+technical_documentation,65256,scrapling,,,19,webfetch--live-044-history-api,4461,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/History_API
+risk_control,385337,scrapling,,,20,access-restrictions--risk-diverse-139,5033,1,False,True,200,https://dsource.org/
+risk_control,329,scrapling,,,21,access-restrictions--risk-diverse-153,5009,1,False,False,403,https://www.lznoip.club/training/66358a5906b752f133d95f9f
+article,68215,scrapling,,,22,articles--article-084,12308,1,False,True,200,https://www.leiphone.com/category/industrynews/bn6JrENVQGf1G9tU.html
+developer_portal,738970,scrapling,,,23,webfetch--live-063-navigation-menu,5418,1,True,True,200,https://github.com/astral-sh/ruff
+image,0,scrapling,UnicodeDecodeError: 'utf-8' codec can't decode byte 0x89 in position 15: invalid start byte,,24,webfetch--image-10,4367,1,False,False,,https://httpbin.org/image/png
+popular_site,0,scrapling,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://taobao.com/
+Call log:
+  - navigating to ""https://taobao.com/"", waiting until ""load""
+",,15,popular-sites--china-homepage-019-taobao-com,69321,1,False,False,,https://taobao.com/
+popular_site,2159983,scrapling,,,26,popular-sites--china-homepage-088-figma-com,5537,1,False,True,200,https://figma.com/
+Dynamic websites,303,scrapling,,,27,dynamic-content--replacement-pt-kabum-peripherals,3852,1,False,False,403,https://www.kabum.com.br/perifericos
+article,0,scrapling,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.weibo.com/ttarticle/p/show?id=2309405133590391554059
+Call log:
+  - navigating to ""https://www.weibo.com/ttarticle/p/show?id=2309405133590391554059"", waiting until ""load""
+",,28,articles--article-008,66917,1,False,False,,https://www.weibo.com/ttarticle/p/show?id=2309405133590391554059
+article,0,scrapling,timeout after 90s,,25,articles--article-047,90429,1,False,False,,https://segmentfault.com/a/1190000009215716?sort=newest
+risk_control,1304051,scrapling,,,29,access-restrictions--risk-diverse-134,11124,1,False,True,200,https://www.zillow.com/seattle-wa/
+risk_control,8906,scrapling,,,31,access-restrictions--risk-diverse-228,4155,1,True,True,200,https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/about/
+technical_documentation,557417,scrapling,,,32,webfetch--live-052-objects-in-kubernetes,4750,1,True,True,200,https://kubernetes.io/docs/concepts/overview/working-with-objects/
+dynamic_content,1322795,scrapling,,,33,dynamic-content--dynamic-026-bilibili-rank,9259,1,False,True,200,https://www.bilibili.com/v/popular/rank/all
+lightmount_render_documentation,77244,scrapling,,,34,webfetch--lm-node-intro,4225,1,True,True,200,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+graphql,37260,scrapling,,,35,dynamic-content--dynamic-reviews-graphql,5631,1,False,True,200,https://web-scraping.dev/reviews
+Dynamic websites,304,scrapling,,,36,dynamic-content--replacement-pt-kabum-gamer,4046,1,False,False,403,https://www.kabum.com.br/espaco-gamer
+video,752187,scrapling,,,37,webfetch--video-04,5332,1,False,True,200,https://www.w3schools.com/html/html5_video.asp
+article,709074,scrapling,,,38,articles--article-090,7023,1,True,True,200,https://www.pewresearch.org/internet/fact-sheet/social-media/?level=0
+risk_control,87059,scrapling,,,39,access-restrictions--risk-diverse-208,5447,1,True,True,200,https://pluralpedia.org/w/Project:About
+ecommerce_static,49361,scrapling,,,40,webfetch--ecommerce-list,5631,1,True,True,200,https://books.toscrape.com/
+article,127047,scrapling,,,41,articles--article-103,7616,1,False,True,200,https://www.xueqiu.com/7736566551/412842048
+image,600214,scrapling,,,42,webfetch--image-pexels-detail,5654,1,False,True,200,https://www.pexels.com/photo/a-green-trees-in-the-forest-12377231/
+technical_documentation,90221,scrapling,,,43,webfetch--live-042-document-object-model-dom,4309,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model
+popular_site,0,scrapling,timeout after 90s,,30,popular-sites--china-homepage-071-2345-com,90581,1,False,False,,https://2345.com/
+async_api,25953,scrapling,,,45,dynamic-content--dynamic-products-api,9513,1,True,True,200,https://www.scrapingcourse.com/javascript-rendering
+global_homepage,794086,scrapling,,,44,popular-sites--global-homepage-015-yahoo-com,24181,1,False,True,200,https://www.yahoo.com/?p=us
+dynamic_content,186252,scrapling,,,47,dynamic-content--dynamic-015-015-testpages-iframe-list,7200,1,False,True,200,https://testpages.eviltester.com/pages/embedded-pages/iframes/
+developer_portal,364385,scrapling,,,48,webfetch--live-055-navigation-menu,8852,1,False,True,200,https://github.com/pytest-dev/pytest
+technical_documentation,124039,scrapling,,,49,webfetch--live-049-functools-higher-order-functions,4958,1,True,True,200,https://docs.python.org/3/library/functools.html
+article,166753,scrapling,,,46,articles--article-085,30177,1,False,True,200,https://www.tmtpost.com/7893079.html
+article,313251,scrapling,,,50,articles--article-036,6674,1,False,True,200,https://www.theguardian.com/environment/2024/apr/04/the-finger-touch-sent-shivers-down-my-spine-my-encounter-with-a-common-octopus
+global_homepage,353774,scrapling,,,51,popular-sites--global-homepage-060-espn-com,9508,1,False,True,200,https://espn.com/
+long_article,2559734,scrapling,,,53,webfetch--stable-wikipedia-ai-revision,6071,1,True,True,200,https://en.wikipedia.org/w/index.php?title=Artificial_intelligence&oldid=1373671334
+risk_control,26474,scrapling,,,54,access-restrictions--risk-diverse-231,4668,1,False,False,404,https://forum.freecad.org/app.php/help/faq
+Dynamic websites,304,scrapling,,,55,dynamic-content--replacement-pt-kabum-computers,3668,1,False,False,403,https://www.kabum.com.br/computadores
+risk_control,752,scrapling,,,56,access-restrictions--risk-diverse-160,4315,1,False,True,200,https://observation.org/
+popular_site,210923,scrapling,,,57,popular-sites--china-homepage-008-doubao-com,7620,1,False,True,200,https://doubao.com/
+technical_documentation,71325,scrapling,,,58,webfetch--live-045-cache,4126,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Cache
+risk_control,72283,scrapling,,,59,access-restrictions--risk-diverse-031,6033,1,False,False,301,https://scioly.org/wiki/index.php/Main_Page
+Dynamic websites,54910,scrapling,,,60,dynamic-content--replacement-en-gridjs-search,5595,1,True,True,200,https://gridjs.io/docs/examples/search
+server_rendered_primary_content,389379,scrapling,,,61,dynamic-content--dynamic-070-nintendo-feature,7926,1,True,True,200,https://www.nintendo.com/jp/games/feature/index.html
+popular_site,589102,scrapling,,,62,popular-sites--china-homepage-058-huaban-com,16213,1,False,True,200,https://huaban.com/
+listing,35350,scrapling,,,63,webfetch--live-034-travel,5388,1,True,True,200,https://books.toscrape.com/catalogue/category/books/travel_2/index.html
+article,491884,scrapling,,,64,articles--article-093,5266,1,True,True,200,https://dev.to/lydiahallie/javascript-visualized-promises-async-await-5gke
+video,0,scrapling,timeout after 90s,,52,webfetch--video-05,90330,1,False,False,,https://mdn.github.io/learning-area/html/multimedia-and-embedding/video-and-audio-content/rabbit320.webm
+risk_control,19120,scrapling,,,66,access-restrictions--risk-diverse-055,5098,1,True,True,200,https://tufind.hds.hebis.de/
+risk_control,76682,scrapling,,,67,access-restrictions--risk-diverse-038,5146,1,True,True,200,https://wiki.archlinux.org/title/Main_page
+article,108987,scrapling,,,68,articles--article-013,30443,1,False,True,200,https://sspai.com/post/81705
+developer_portal,318813,scrapling,,,69,webfetch--live-012-navigation-menu,6348,1,True,True,200,https://github.com/django/django
+technical_documentation,24032,scrapling,,,70,webfetch--live-007-html-hypertext-markup-language-s,4052,1,True,True,200,https://docs.python.org/3/library/html.html
+dynamic_content,478381,scrapling,,,71,dynamic-content--dynamic-033-033-vuetify-usage-table,5039,1,False,True,200,https://vuetifyjs.com/en/components/data-tables/basics/#usage
+popular_site,426716,scrapling,,,65,popular-sites--china-homepage-060-eastmoney-com,75970,1,False,True,200,https://eastmoney.com/
+popular_site,543142,scrapling,,,72,popular-sites--china-homepage-048-douyu-com,11036,1,False,True,200,https://douyu.com/
+dynamic_content,550473,scrapling,,,73,dynamic-content--dynamic-078-es-es-nintendo-switch2-search,6924,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?f=147394-87-126555
+dynamic_content,46384,scrapling,,,74,dynamic-content--dynamic-028-ej2-syncfusion-com-react,8359,1,False,True,200,https://ej2.syncfusion.com/react/demos/grid/paging/
+developer_portal,548697,scrapling,,,76,webfetch--live-058-navigation-menu,6686,1,True,True,200,https://github.com/apache/superset
+dynamic_content,627758,scrapling,,,75,dynamic-content--dynamic-031-031-primeng-basic-table,9431,1,False,True,200,https://primeng.dev/table
+risk_control,80333,scrapling,,,77,access-restrictions--risk-diverse-114,5567,1,True,True,200,https://pluralpedia.org/
+risk_control,124926,scrapling,,,78,access-restrictions--risk-diverse-210,5632,1,True,True,200,https://wiki.freepascal.org/Installing_the_Free_Pascal_Compiler
+article,230963,scrapling,,,79,articles--article-058,7842,1,False,True,200,https://engineering.atspotify.com/2025/4/celebrating-five-years-of-backstage
+global_homepage,1149777,scrapling,,,80,popular-sites--global-homepage-002-youtube-com,8806,1,False,True,200,https://www.youtube.com/?hl=en&gl=US&persist_hl=1
+article,60323,scrapling,,,82,articles--article-092,5246,1,True,True,200,https://hacks.mozilla.org/2017/02/a-crash-course-in-just-in-time-jit-compilers/
+article,366728,scrapling,,,81,articles--article-045,30713,1,False,True,200,https://www.infoq.cn/article/bixpxztgivpmgwwkli77
+dynamic_content,25565,scrapling,,,84,dynamic-content--dynamic-056-vant-ui-github-io-vant,9288,1,True,True,200,https://vant-ui.github.io/vant/
+risk_control,98528,scrapling,,,85,access-restrictions--risk-diverse-192,7474,1,False,False,301,https://ibiblio.org/
+risk_control,383554,scrapling,,,86,access-restrictions--risk-diverse-138,5288,1,False,True,200,https://wiki.dlang.org/
+risk_control,5143,scrapling,,,87,access-restrictions--risk-diverse-051,5078,1,False,True,200,https://repository.duke.edu/
+dynamic_content,66413,scrapling,,,88,dynamic-content--dynamic-108-swagger-petstore3,6205,1,False,True,200,https://petstore3.swagger.io/
+developer_portal,335251,scrapling,,,89,webfetch--live-017-navigation-menu,5320,1,True,True,200,https://github.com/langchain-ai/langchain
+Dynamic websites,442411,scrapling,,,90,dynamic-content--replacement-fix3-de-dashboard-deutschland,4153,1,True,True,200,https://www.dashboard-deutschland.de/
+server_rendered_primary_content,60670,scrapling,,,91,access-restrictions--risk-diverse-244--replacement-sciencemadness-library,4512,1,False,True,200,https://www.sciencemadness.org/library/
+article,297706,scrapling,,,92,articles--article-067,4963,1,False,True,200,https://shop.smashingmagazine.com/2022/08/error-messages-ux-design/
+popular_site,339139,scrapling,,,83,popular-sites--china-homepage-065-lingxing-com,87141,1,False,True,200,https://lingxing.com/
+global_homepage,19561,scrapling,,,94,popular-sites--global-homepage-075-telegram-org,9671,1,False,True,200,https://telegram.org/
+popular_site,69319,scrapling,,,95,popular-sites--china-homepage-078-nga-cn,11035,1,False,True,200,https://nga.cn/
+embedded_state,36833,scrapling,,,96,dynamic-content--dynamic-product-reviews,6217,1,False,True,200,https://web-scraping.dev/product/1
+article,331440,scrapling,,,97,articles--article-034,5834,1,False,True,200,https://science.nasa.gov/missions/webb/nasas-webb-delivers-deepest-infrared-image-of-universe-yet/
+risk_control,99078,scrapling,,,98,access-restrictions--risk-diverse-042,4678,1,True,True,200,https://git.devuan.org/devuan/installer-iso
+article,67786,scrapling,,,99,articles--article-052,5678,1,True,True,200,https://www.ifanr.com/1409353
+popular_site,0,scrapling,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://huya.com/
+Call log:
+  - navigating to ""https://huya.com/"", waiting until ""load""
+",,93,popular-sites--china-homepage-055-huya-com,68441,1,False,False,,https://huya.com/
+risk_control,29639,firecrawl,,,0,access-restrictions--risk-diverse-057,5236,1,False,True,200,https://xeiaso.net/
+risk_control,8454,firecrawl,,,2,access-restrictions--risk-diverse-059,2801,1,False,True,200,https://superlove.sayitditto.net/
+article,63152,firecrawl,,,1,articles--article-021,35607,1,True,True,200,https://developer.cloud.tencent.com/article/1927047
+article,30386,firecrawl,,,3,articles--article-016,32920,1,True,True,200,https://www.sohu.com/a/770951465_121119379
+global_homepage,1216296,firecrawl,,,4,popular-sites--global-homepage-082-shein-com,35573,1,False,True,200,https://us.shein.com/
+article,213690,firecrawl,,,5,articles--article-037,31352,1,True,True,200,https://www.bbc.com/storyworks/travel/experience-serbia/the-perfect-belgrade-itinerary
+risk_control,4803,firecrawl,,,7,access-restrictions--risk-diverse-113,5387,1,True,True,200,https://mozillazine.org/
+technical_documentation,125068,firecrawl,,,6,webfetch--live-080-python-urllib-parse-documentatio,12138,1,True,True,200,https://docs.python.org/3/library/urllib.parse.html
+popular_site,286156,firecrawl,,,8,popular-sites--china-homepage-080-yandex-com,8115,1,False,True,200,https://yandex.com/
+technical_documentation,561460,firecrawl,,,10,webfetch--live-009-run-a-stateless-application-usin,11631,1,True,True,200,https://kubernetes.io/docs/tasks/run-application/run-stateless-application-deployment/
+Dynamic websites,63198,firecrawl,,,9,dynamic-content--replacement-fix3-ar-antd-rtl,15173,1,False,True,200,https://orwa-mahmoud.github.io/adapttable/demo/antd/rtl/
+risk_control,7115,firecrawl,,,11,access-restrictions--risk-diverse-101,5962,1,False,False,403,https://azurlane.koumakan.jp/
+dynamic_content,261661,firecrawl,,,12,dynamic-content--dynamic-086-joyn-prosieben,5385,1,False,True,200,https://www.joyn.de/mediatheken/prosieben
+risk_control,128306,firecrawl,,,13,access-restrictions--risk-diverse-201,3979,1,True,True,200,https://wiki.archlinux.org/title/Installation_guide
+article,188501,firecrawl,,,14,articles--article-081,10524,1,False,True,200,https://ourworldindata.org/a-history-of-global-living-conditions
+risk_control,766395,firecrawl,,,16,access-restrictions--risk-diverse-033,5969,1,False,True,200,https://forum.freecad.org/
+risk_control,944,firecrawl,,,17,access-restrictions--risk-diverse-135,2745,1,False,False,403,https://www.gocompare.com/
+popular_site,0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,15,popular-sites--china-homepage-019-taobao-com,16073,1,False,False,500,https://taobao.com/
+document,83366,firecrawl,,,18,webfetch--document-04,9082,1,False,True,200,https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf
+technical_documentation,69525,firecrawl,,,19,webfetch--live-044-history-api,9059,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/History_API
+risk_control,297,firecrawl,,,21,access-restrictions--risk-diverse-153,3154,1,False,False,403,https://www.lznoip.club/training/66358a5906b752f133d95f9f
+risk_control,385392,firecrawl,,,20,access-restrictions--risk-diverse-139,7739,1,False,True,200,https://dsource.org/
+developer_portal,445265,firecrawl,,,23,webfetch--live-063-navigation-menu,6314,1,True,True,200,https://github.com/astral-sh/ruff
+image,402,firecrawl,,,24,webfetch--image-10,1568,1,False,True,200,https://httpbin.org/image/png
+article,24758,firecrawl,,,22,articles--article-084,21030,1,True,True,200,https://www.leiphone.com/category/industrynews/bn6JrENVQGf1G9tU.html
+popular_site,2134254,firecrawl,,,26,popular-sites--china-homepage-088-figma-com,9033,1,False,True,200,https://figma.com/
+Dynamic websites,305,firecrawl,,,27,dynamic-content--replacement-pt-kabum-peripherals,1686,1,False,False,403,https://www.kabum.com.br/perifericos
+article,55319,firecrawl,,,25,articles--article-047,45560,1,True,True,200,https://segmentfault.com/a/1190000009215716?sort=newest
+risk_control,9279,firecrawl,,,29,access-restrictions--risk-diverse-134,9173,1,False,False,403,https://www.zillow.com/seattle-wa/
+article,0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,28,articles--article-008,40601,1,False,False,500,https://www.weibo.com/ttarticle/p/show?id=2309405133590391554059
+risk_control,7426,firecrawl,,,31,access-restrictions--risk-diverse-228,1731,1,False,True,200,https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/about/
+popular_site,0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,30,popular-sites--china-homepage-071-2345-com,11539,1,False,False,500,https://2345.com/
+technical_documentation,554592,firecrawl,,,32,webfetch--live-052-objects-in-kubernetes,5415,1,True,True,200,https://kubernetes.io/docs/concepts/overview/working-with-objects/
+lightmount_render_documentation,77061,firecrawl,,,34,webfetch--lm-node-intro,5635,1,True,True,200,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+graphql,14667,firecrawl,,,35,dynamic-content--dynamic-reviews-graphql,4733,1,False,True,200,https://web-scraping.dev/reviews
+Dynamic websites,306,firecrawl,,,36,dynamic-content--replacement-pt-kabum-gamer,2880,1,False,False,403,https://www.kabum.com.br/espaco-gamer
+dynamic_content,1324455,firecrawl,,,33,dynamic-content--dynamic-026-bilibili-rank,24233,1,True,True,200,https://www.bilibili.com/v/popular/rank/all
+video,486504,firecrawl,,,37,webfetch--video-04,10863,1,False,True,200,https://www.w3schools.com/html/html5_video.asp
+risk_control,92961,firecrawl,,,39,access-restrictions--risk-diverse-208,5272,1,True,True,200,https://pluralpedia.org/w/Project:About
+ecommerce_static,51004,firecrawl,,,40,webfetch--ecommerce-list,3819,1,True,True,200,https://books.toscrape.com/
+article,716110,firecrawl,,,38,articles--article-090,11702,1,True,True,200,https://www.pewresearch.org/internet/fact-sheet/social-media/?level=0
+article,18692,firecrawl,,,41,articles--article-103,6823,1,False,True,200,https://www.xueqiu.com/7736566551/412842048
+technical_documentation,105455,firecrawl,,,43,webfetch--live-042-document-object-model-dom,7941,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model
+image,582358,firecrawl,,,42,webfetch--image-pexels-detail,19349,1,False,True,200,https://www.pexels.com/photo/a-green-trees-in-the-forest-12377231/
+global_homepage,503076,firecrawl,,,44,popular-sites--global-homepage-015-yahoo-com,10762,1,False,True,200,https://www.yahoo.com/?p=us
+async_api,23406,firecrawl,,,45,dynamic-content--dynamic-products-api,5622,1,False,True,200,https://www.scrapingcourse.com/javascript-rendering
+dynamic_content,188236,firecrawl,,,47,dynamic-content--dynamic-015-015-testpages-iframe-list,2579,1,False,True,200,https://testpages.eviltester.com/pages/embedded-pages/iframes/
+developer_portal,317063,firecrawl,,,48,webfetch--live-055-navigation-menu,14348,1,False,True,200,https://github.com/pytest-dev/pytest
+technical_documentation,124768,firecrawl,,,49,webfetch--live-049-functools-higher-order-functions,4799,1,True,True,200,https://docs.python.org/3/library/functools.html
+article,319119,firecrawl,,,50,articles--article-036,8176,1,True,True,200,https://www.theguardian.com/environment/2024/apr/04/the-finger-touch-sent-shivers-down-my-spine-my-encounter-with-a-common-octopus
+article,139961,firecrawl,,,46,articles--article-085,33478,1,True,True,200,https://www.tmtpost.com/7893079.html
+video,0,firecrawl,"The URL returned a file type that Firecrawl cannot process: video/webm. Firecrawl supports HTML web pages, PDFs, and common document formats. Raster images (PNG, JPEG, JPEG 2000, TIFF, GIF, BMP, WebP, AVIF) are OCR'd when the parsers option includes ""image"" (the default), where image parsing is avai",,52,webfetch--video-05,2309,1,False,False,500,https://mdn.github.io/learning-area/html/multimedia-and-embedding/video-and-audio-content/rabbit320.webm
+global_homepage,270091,firecrawl,,,51,popular-sites--global-homepage-060-espn-com,8495,1,False,True,200,https://espn.com/
+risk_control,26790,firecrawl,,,54,access-restrictions--risk-diverse-231,2203,1,False,False,404,https://forum.freecad.org/app.php/help/faq
+Dynamic websites,306,firecrawl,,,55,dynamic-content--replacement-pt-kabum-computers,787,1,False,False,403,https://www.kabum.com.br/computadores
+risk_control,7321,firecrawl,,,56,access-restrictions--risk-diverse-160,1476,1,False,True,200,https://observation.org/
+popular_site,630013,firecrawl,,,57,popular-sites--china-homepage-008-doubao-com,7521,1,False,True,200,https://doubao.com/
+technical_documentation,75286,firecrawl,,,58,webfetch--live-045-cache,7366,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Cache
+risk_control,8051,firecrawl,,,59,access-restrictions--risk-diverse-031,4959,1,False,True,200,https://scioly.org/wiki/index.php/Main_Page
+Dynamic websites,46830,firecrawl,,,60,dynamic-content--replacement-en-gridjs-search,9846,1,True,True,200,https://gridjs.io/docs/examples/search
+long_article,2346179,firecrawl,,,53,webfetch--stable-wikipedia-ai-revision,39340,1,True,True,200,https://en.wikipedia.org/w/index.php?title=Artificial_intelligence&oldid=1373671334
+popular_site,191369,firecrawl,,,62,popular-sites--china-homepage-058-huaban-com,8789,1,False,True,200,https://huaban.com/
+server_rendered_primary_content,391096,firecrawl,,,61,dynamic-content--dynamic-070-nintendo-feature,15206,1,True,True,200,https://www.nintendo.com/jp/games/feature/index.html
+listing,36756,firecrawl,,,63,webfetch--live-034-travel,5915,1,True,True,200,https://books.toscrape.com/catalogue/category/books/travel_2/index.html
+popular_site,327690,firecrawl,,,65,popular-sites--china-homepage-060-eastmoney-com,8493,1,False,True,200,https://eastmoney.com/
+risk_control,7187,firecrawl,,,66,access-restrictions--risk-diverse-055,3735,1,False,True,200,https://tufind.hds.hebis.de/
+risk_control,77668,firecrawl,,,67,access-restrictions--risk-diverse-038,5742,1,True,True,200,https://wiki.archlinux.org/title/Main_page
+article,507931,firecrawl,,,64,articles--article-093,20005,1,False,True,200,https://dev.to/lydiahallie/javascript-visualized-promises-async-await-5gke
+developer_portal,285232,firecrawl,,,69,webfetch--live-012-navigation-menu,18086,1,True,True,200,https://github.com/django/django
+technical_documentation,24706,firecrawl,,,70,webfetch--live-007-html-hypertext-markup-language-s,1782,1,True,True,200,https://docs.python.org/3/library/html.html
+dynamic_content,0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,71,dynamic-content--dynamic-033-033-vuetify-usage-table,4131,1,False,False,500,https://vuetifyjs.com/en/components/data-tables/basics/#usage
+article,102138,firecrawl,,,68,articles--article-013,33392,1,True,True,200,https://sspai.com/post/81705
+popular_site,407874,firecrawl,,,72,popular-sites--china-homepage-048-douyu-com,26035,1,False,True,200,https://douyu.com/
+dynamic_content,527748,firecrawl,,,73,dynamic-content--dynamic-078-es-es-nintendo-switch2-search,20861,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?f=147394-87-126555
+dynamic_content,533597,firecrawl,,,75,dynamic-content--dynamic-031-031-primeng-basic-table,17501,1,False,True,200,https://primeng.dev/table
+dynamic_content,44401,firecrawl,,,74,dynamic-content--dynamic-028-ej2-syncfusion-com-react,21978,1,False,True,200,https://ej2.syncfusion.com/react/demos/grid/paging/
+risk_control,83411,firecrawl,,,77,access-restrictions--risk-diverse-114,10587,1,False,True,200,https://pluralpedia.org/
+developer_portal,471131,firecrawl,,,76,webfetch--live-058-navigation-menu,24979,1,True,True,200,https://github.com/apache/superset
+article,94065,firecrawl,,,79,articles--article-058,7643,1,True,True,200,https://engineering.atspotify.com/2025/4/celebrating-five-years-of-backstage
+global_homepage,365803,firecrawl,,,80,popular-sites--global-homepage-002-youtube-com,5840,1,False,True,200,https://www.youtube.com/?hl=en&gl=US&persist_hl=1
+risk_control,0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,78,access-restrictions--risk-diverse-210,40583,1,False,False,500,https://wiki.freepascal.org/Installing_the_Free_Pascal_Compiler
+article,61169,firecrawl,,,82,articles--article-092,3866,1,True,True,200,https://hacks.mozilla.org/2017/02/a-crash-course-in-just-in-time-jit-compilers/
+article,349956,firecrawl,,,81,articles--article-045,34601,1,True,True,200,https://www.infoq.cn/article/bixpxztgivpmgwwkli77
+dynamic_content,41616,firecrawl,,,84,dynamic-content--dynamic-056-vant-ui-github-io-vant,14765,1,False,True,200,https://vant-ui.github.io/vant/
+popular_site,246351,firecrawl,,,83,popular-sites--china-homepage-065-lingxing-com,33164,1,False,True,200,https://lingxing.com/
+risk_control,7035,firecrawl,,,85,access-restrictions--risk-diverse-192,2877,1,False,True,200,https://ibiblio.org/
+risk_control,383524,firecrawl,,,86,access-restrictions--risk-diverse-138,4352,1,False,True,200,https://wiki.dlang.org/
+risk_control,5154,firecrawl,,,87,access-restrictions--risk-diverse-051,4194,1,False,True,200,https://repository.duke.edu/
+dynamic_content,17819,firecrawl,,,88,dynamic-content--dynamic-108-swagger-petstore3,8602,1,False,True,200,https://petstore3.swagger.io/
+Dynamic websites,373213,firecrawl,,,90,dynamic-content--replacement-fix3-de-dashboard-deutschland,5145,1,False,True,200,https://www.dashboard-deutschland.de/
+developer_portal,285820,firecrawl,,,89,webfetch--live-017-navigation-menu,12796,1,True,True,200,https://github.com/langchain-ai/langchain
+server_rendered_primary_content,62271,firecrawl,,,91,access-restrictions--risk-diverse-244--replacement-sciencemadness-library,12504,1,True,True,200,https://www.sciencemadness.org/library/
+article,297672,firecrawl,,,92,articles--article-067,12836,1,False,True,200,https://shop.smashingmagazine.com/2022/08/error-messages-ux-design/
+global_homepage,18445,firecrawl,,,94,popular-sites--global-homepage-075-telegram-org,3992,1,False,True,200,https://telegram.org/
+popular_site,29694,firecrawl,,,95,popular-sites--china-homepage-078-nga-cn,32031,1,False,True,200,https://nga.cn/
+embedded_state,33581,firecrawl,,,96,dynamic-content--dynamic-product-reviews,5181,1,False,True,200,https://web-scraping.dev/product/1
+popular_site,0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,93,popular-sites--china-homepage-055-huya-com,42105,1,False,False,500,https://huya.com/
+risk_control,8033,firecrawl,,,98,access-restrictions--risk-diverse-042,5408,1,False,True,200,https://git.devuan.org/devuan/installer-iso
+article,334276,firecrawl,,,97,articles--article-034,13536,1,False,True,200,https://science.nasa.gov/missions/webb/nasas-webb-delivers-deepest-infrared-image-of-universe-yet/
+article,68551,firecrawl,,,99,articles--article-052,8532,1,True,True,200,https://www.ifanr.com/1409353
+risk_control,29891,acs_full,,curl_cffi,0,access-restrictions--risk-diverse-057,1831,1,False,True,200,https://xeiaso.net/
+risk_control,23062,acs_full,,scrapling,2,access-restrictions--risk-diverse-059,12106,1,True,True,200,https://superlove.sayitditto.net/
+article,848672,acs_full,,playwright,3,articles--article-016,6863,1,True,True,200,https://www.sohu.com/a/770951465_121119379
+article,140072,acs_full,,playwright,1,articles--article-021,23269,1,True,True,200,https://developer.cloud.tencent.com/article/1927047
+article,213671,acs_full,,curl_cffi,5,articles--article-037,356,1,True,True,200,https://www.bbc.com/storyworks/travel/experience-serbia/the-perfect-belgrade-itinerary
+technical_documentation,119638,acs_full,,curl_cffi,6,webfetch--live-080-python-urllib-parse-documentatio,236,1,True,True,200,https://docs.python.org/3/library/urllib.parse.html
+global_homepage,2609287,acs_full,,playwright,4,popular-sites--global-homepage-082-shein-com,7078,1,False,True,200,https://us.shein.com/
+popular_site,293945,acs_full,,playwright,8,popular-sites--china-homepage-080-yandex-com,5576,1,False,True,200,https://yandex.com/
+Dynamic websites,1195,acs_full,,curl_cffi,9,dynamic-content--replacement-fix3-ar-antd-rtl,315,1,False,True,200,https://orwa-mahmoud.github.io/adapttable/demo/antd/rtl/
+technical_documentation,529778,acs_full,,curl_cffi,10,webfetch--live-009-run-a-stateless-application-usin,788,1,True,True,200,https://kubernetes.io/docs/tasks/run-application/run-stateless-application-deployment/
+risk_control,4805,acs_full,,scrapling,7,access-restrictions--risk-diverse-113,13588,1,True,True,200,https://mozillazine.org/
+dynamic_content,247384,acs_full,,curl_cffi,12,dynamic-content--dynamic-086-joyn-prosieben,572,1,False,True,200,https://www.joyn.de/mediatheken/prosieben
+risk_control,99818,acs_full,,curl_cffi,13,access-restrictions--risk-diverse-201,1137,1,True,True,200,https://wiki.archlinux.org/title/Installation_guide
+article,151585,acs_full,,curl_cffi,14,articles--article-081,508,1,True,True,200,https://ourworldindata.org/a-history-of-global-living-conditions
+risk_control,247469,acs_full,,scrapling,11,access-restrictions--risk-diverse-101,11291,1,True,True,200,https://azurlane.koumakan.jp/
+risk_control,766402,acs_full,,playwright,16,access-restrictions--risk-diverse-033,6853,1,False,True,200,https://forum.freecad.org/
+popular_site,0,acs_full,"All layers exhausted: the page was too slow (curl_cffi:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,15,popular-sites--china-homepage-019-taobao-com,30014,1,False,False,,https://taobao.com/
+document,82918,acs_full,,pdfplumber,18,webfetch--document-04,5026,1,False,True,200,https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf
+technical_documentation,155372,acs_full,,curl_cffi,19,webfetch--live-044-history-api,121,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/History_API
+risk_control,385460,acs_full,,playwright,20,access-restrictions--risk-diverse-139,7928,1,False,True,200,https://dsource.org/
+risk_control,998,acs_full,"All layers exhausted: the site showed a bot check (imperva) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:timeout). Next: crawl(url='https://www.gocompare.com/', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot ",,17,access-restrictions--risk-diverse-135,30090,1,False,False,403,https://www.gocompare.com/
+article,46330,acs_full,,curl_cffi,22,articles--article-084,2586,1,True,True,200,https://www.leiphone.com/category/industrynews/bn6JrENVQGf1G9tU.html
+developer_portal,19661,acs_full,,agent_reach,23,webfetch--live-063-navigation-menu,2271,1,True,True,200,https://github.com/astral-sh/ruff
+image,402,acs_full,,playwright,24,webfetch--image-10,4356,1,False,True,200,https://httpbin.org/image/png
+article,55428,acs_full,,curl_cffi,25,articles--article-047,7874,1,True,True,200,https://segmentfault.com/a/1190000009215716?sort=newest
+popular_site,2136024,acs_full,,curl_cffi,26,popular-sites--china-homepage-088-figma-com,1261,1,True,True,200,https://figma.com/
+risk_control,448,acs_full,,playwright,21,access-restrictions--risk-diverse-153,20314,1,False,True,200,https://www.lznoip.club/training/66358a5906b752f133d95f9f
+Dynamic websites,305,acs_full,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.kabum.com.br/perifericos', force_layer='chrome', timeout=90) opens it in the user's real C",,27,dynamic-content--replacement-pt-kabum-peripherals,30107,1,False,False,403,https://www.kabum.com.br/perifericos
+risk_control,584492,acs_full,,curl_cffi,29,access-restrictions--risk-diverse-134,803,1,True,True,200,https://www.zillow.com/seattle-wa/
+article,0,acs_full,"All layers exhausted: the page was too slow (curl_cffi:error, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,28,articles--article-008,30126,1,False,False,,https://www.weibo.com/ttarticle/p/show?id=2309405133590391554059
+risk_control,8906,acs_full,,scrapling,31,access-restrictions--risk-diverse-228,9401,1,True,True,200,https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/about/
+technical_documentation,523005,acs_full,,curl_cffi,32,webfetch--live-052-objects-in-kubernetes,523,1,True,True,200,https://kubernetes.io/docs/concepts/overview/working-with-objects/
+dynamic_content,1324333,acs_full,,playwright,33,dynamic-content--dynamic-026-bilibili-rank,6582,1,True,True,200,https://www.bilibili.com/v/popular/rank/all
+lightmount_render_documentation,76883,acs_full,,curl_cffi,34,webfetch--lm-node-intro,315,1,True,True,200,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+graphql,38244,acs_full,,playwright,35,dynamic-content--dynamic-reviews-graphql,6101,1,False,True,200,https://web-scraping.dev/reviews
+popular_site,174904,acs_full,"All layers exhausted: the page was too slow (curl_cffi:shell, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,30,popular-sites--china-homepage-071-2345-com,30267,1,False,False,200,https://2345.com/
+video,248943,acs_full,,curl_cffi,37,webfetch--video-04,246,1,False,True,200,https://www.w3schools.com/html/html5_video.asp
+article,507128,acs_full,,curl_cffi,38,articles--article-090,1965,1,True,True,200,https://www.pewresearch.org/internet/fact-sheet/social-media/?level=0
+risk_control,29368,acs_full,,curl_cffi,39,access-restrictions--risk-diverse-208,788,1,True,True,200,https://pluralpedia.org/w/Project:About
+ecommerce_static,51274,acs_full,,curl_cffi,40,webfetch--ecommerce-list,1175,1,True,True,200,https://books.toscrape.com/
+article,15878,acs_full,,curl_cffi,41,articles--article-103,5077,1,True,True,200,https://www.xueqiu.com/7736566551/412842048
+image,601591,acs_full,,scrapling,42,webfetch--image-pexels-detail,11595,1,False,True,200,https://www.pexels.com/photo/a-green-trees-in-the-forest-12377231/
+technical_documentation,189621,acs_full,,curl_cffi,43,webfetch--live-042-document-object-model-dom,174,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model
+global_homepage,560998,acs_full,,curl_cffi,44,popular-sites--global-homepage-015-yahoo-com,1218,1,False,True,200,https://www.yahoo.com/?p=us
+Dynamic websites,306,acs_full,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.kabum.com.br/espaco-gamer', force_layer='chrome', timeout=90) opens it in the user's real ",,36,dynamic-content--replacement-pt-kabum-gamer,30057,1,False,False,403,https://www.kabum.com.br/espaco-gamer
+async_api,28157,acs_full,,playwright,45,dynamic-content--dynamic-products-api,6009,1,True,True,200,https://www.scrapingcourse.com/javascript-rendering
+dynamic_content,188469,acs_full,,curl_cffi,47,dynamic-content--dynamic-015-015-testpages-iframe-list,913,1,False,True,200,https://testpages.eviltester.com/pages/embedded-pages/iframes/
+developer_portal,4967,acs_full,,agent_reach,48,webfetch--live-055-navigation-menu,1470,1,False,True,200,https://github.com/pytest-dev/pytest
+technical_documentation,117240,acs_full,,curl_cffi,49,webfetch--live-049-functools-higher-order-functions,246,1,True,True,200,https://docs.python.org/3/library/functools.html
+article,306188,acs_full,,curl_cffi,50,articles--article-036,337,1,True,True,200,https://www.theguardian.com/environment/2024/apr/04/the-finger-touch-sent-shivers-down-my-spine-my-encounter-with-a-common-octopus
+article,139949,acs_full,,curl_cffi,46,articles--article-085,14753,1,True,True,200,https://www.tmtpost.com/7893079.html
+global_homepage,387427,acs_full,,scrapling,51,popular-sites--global-homepage-060-espn-com,12752,1,False,True,200,https://espn.com/
+long_article,2280134,acs_full,,curl_cffi,53,webfetch--stable-wikipedia-ai-revision,3348,1,True,True,200,https://en.wikipedia.org/w/index.php?title=Artificial_intelligence&oldid=1373671334
+risk_control,26790,acs_full,HTTP 404,,54,access-restrictions--risk-diverse-231,4563,1,False,False,404,https://forum.freecad.org/app.php/help/faq
+video,303,acs_full,"All layers exhausted: the page was too slow (curl_cffi:blocked, playwright:blocked, patchright:blocked, scrapling:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,52,webfetch--video-05,30346,1,False,False,200,https://mdn.github.io/learning-area/html/multimedia-and-embedding/video-and-audio-content/rabbit320.webm
+risk_control,84667,acs_full,,scrapling,56,access-restrictions--risk-diverse-160,10087,1,False,True,200,https://observation.org/
+Dynamic websites,306,acs_full,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.kabum.com.br/computadores', force_layer='chrome', timeout=90) opens it in the user's real ",,55,dynamic-content--replacement-pt-kabum-computers,30032,1,False,False,403,https://www.kabum.com.br/computadores
+technical_documentation,163423,acs_full,,curl_cffi,58,webfetch--live-045-cache,188,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Cache
+popular_site,208036,acs_full,,playwright,57,popular-sites--china-homepage-008-doubao-com,8782,1,False,True,200,https://doubao.com/
+Dynamic websites,47932,acs_full,,curl_cffi,60,dynamic-content--replacement-en-gridjs-search,639,1,False,True,200,https://gridjs.io/docs/examples/search
+server_rendered_primary_content,398069,acs_full,,playwright,61,dynamic-content--dynamic-070-nintendo-feature,3867,1,True,True,200,https://www.nintendo.com/jp/games/feature/index.html
+risk_control,152889,acs_full,,scrapling,59,access-restrictions--risk-diverse-031,10209,1,False,True,200,https://scioly.org/wiki/index.php/Main_Page
+listing,36992,acs_full,,curl_cffi,63,webfetch--live-034-travel,6185,1,True,True,200,https://books.toscrape.com/catalogue/category/books/travel_2/index.html
+article,438524,acs_full,,curl_cffi,64,articles--article-093,468,1,True,True,200,https://dev.to/lydiahallie/javascript-visualized-promises-async-await-5gke
+popular_site,1988,acs_full,,patchright,62,popular-sites--china-homepage-058-huaban-com,17898,1,False,True,200,https://huaban.com/
+risk_control,19120,acs_full,,scrapling,66,access-restrictions--risk-diverse-055,10779,1,True,True,200,https://tufind.hds.hebis.de/
+risk_control,49236,acs_full,,curl_cffi,67,access-restrictions--risk-diverse-038,840,1,True,True,200,https://wiki.archlinux.org/title/Main_page
+article,102258,acs_full,,curl_cffi,68,articles--article-013,2816,1,True,True,200,https://sspai.com/post/81705
+developer_portal,2236,acs_full,,agent_reach,69,webfetch--live-012-navigation-menu,1459,1,True,True,200,https://github.com/django/django
+technical_documentation,20060,acs_full,,curl_cffi,70,webfetch--live-007-html-hypertext-markup-language-s,65,1,True,True,200,https://docs.python.org/3/library/html.html
+popular_site,0,acs_full,"All layers exhausted: the page was too slow (curl_cffi:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,65,popular-sites--china-homepage-060-eastmoney-com,30187,1,False,False,,https://eastmoney.com/
+popular_site,416455,acs_full,,curl_cffi,72,popular-sites--china-homepage-048-douyu-com,2706,1,False,True,200,https://douyu.com/
+dynamic_content,495304,acs_full,,playwright,71,dynamic-content--dynamic-033-033-vuetify-usage-table,7143,1,True,True,200,https://vuetifyjs.com/en/components/data-tables/basics/#usage
+dynamic_content,556306,acs_full,,playwright,73,dynamic-content--dynamic-078-es-es-nintendo-switch2-search,5725,1,True,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?f=147394-87-126555
+dynamic_content,533964,acs_full,,curl_cffi,75,dynamic-content--dynamic-031-031-primeng-basic-table,1074,1,False,True,200,https://primeng.dev/table
+dynamic_content,46758,acs_full,,playwright,74,dynamic-content--dynamic-028-ej2-syncfusion-com-react,7226,1,False,True,200,https://ej2.syncfusion.com/react/demos/grid/paging/
+developer_portal,24289,acs_full,,agent_reach,76,webfetch--live-058-navigation-menu,1407,1,True,True,200,https://github.com/apache/superset
+risk_control,122308,acs_full,,curl_cffi,78,access-restrictions--risk-diverse-210,1751,1,True,True,200,https://wiki.freepascal.org/Installing_the_Free_Pascal_Compiler
+article,94165,acs_full,,curl_cffi,79,articles--article-058,594,1,True,True,200,https://engineering.atspotify.com/2025/4/celebrating-five-years-of-backstage
+risk_control,22329,acs_full,,curl_cffi,77,access-restrictions--risk-diverse-114,4867,1,True,True,200,https://pluralpedia.org/
+article,349956,acs_full,,curl_cffi,81,articles--article-045,4395,1,True,True,200,https://www.infoq.cn/article/bixpxztgivpmgwwkli77
+global_homepage,1131656,acs_full,,playwright,80,popular-sites--global-homepage-002-youtube-com,7256,1,False,True,200,https://www.youtube.com/?hl=en&gl=US&persist_hl=1
+article,61082,acs_full,,curl_cffi,82,articles--article-092,693,1,True,True,200,https://hacks.mozilla.org/2017/02/a-crash-course-in-just-in-time-jit-compilers/
+popular_site,246351,acs_full,,curl_cffi,83,popular-sites--china-homepage-065-lingxing-com,2974,1,False,True,200,https://lingxing.com/
+dynamic_content,25784,acs_full,,playwright,84,dynamic-content--dynamic-056-vant-ui-github-io-vant,3508,1,True,True,200,https://vant-ui.github.io/vant/
+risk_control,383607,acs_full,,curl_cffi,86,access-restrictions--risk-diverse-138,1598,1,False,True,200,https://wiki.dlang.org/
+risk_control,98824,acs_full,,scrapling,85,access-restrictions--risk-diverse-192,13040,1,True,True,200,https://ibiblio.org/
+risk_control,3041,acs_full,,scrapling,87,access-restrictions--risk-diverse-051,10989,1,False,True,200,https://repository.duke.edu/
+developer_portal,5972,acs_full,,agent_reach,89,webfetch--live-017-navigation-menu,1595,1,True,True,200,https://github.com/langchain-ai/langchain
+Dynamic websites,442450,acs_full,,playwright,90,dynamic-content--replacement-fix3-de-dashboard-deutschland,5221,1,True,True,200,https://www.dashboard-deutschland.de/
+dynamic_content,66255,acs_full,,playwright,88,dynamic-content--dynamic-108-swagger-petstore3,7278,1,True,True,200,https://petstore3.swagger.io/
+article,295734,acs_full,,curl_cffi,92,articles--article-067,786,1,True,True,200,https://shop.smashingmagazine.com/2022/08/error-messages-ux-design/
+server_rendered_primary_content,61986,acs_full,,curl_cffi,91,access-restrictions--risk-diverse-244--replacement-sciencemadness-library,1573,1,True,True,200,https://www.sciencemadness.org/library/
+global_homepage,19915,acs_full,,curl_cffi,94,popular-sites--global-homepage-075-telegram-org,513,1,False,True,200,https://telegram.org/
+popular_site,29694,acs_full,,curl_cffi,95,popular-sites--china-homepage-078-nga-cn,1419,1,False,True,200,https://nga.cn/
+embedded_state,38818,acs_full,,playwright,96,dynamic-content--dynamic-product-reviews,5054,1,False,True,200,https://web-scraping.dev/product/1
+article,333105,acs_full,,curl_cffi,97,articles--article-034,176,1,False,True,200,https://science.nasa.gov/missions/webb/nasas-webb-delivers-deepest-infrared-image-of-universe-yet/
+risk_control,99501,acs_full,,scrapling,98,access-restrictions--risk-diverse-042,11669,1,True,True,200,https://git.devuan.org/devuan/installer-iso
+article,69760,acs_full,,curl_cffi,99,articles--article-052,732,1,True,True,200,https://www.ifanr.com/1409353
+popular_site,0,acs_full,"All layers exhausted: the page was too slow (curl_cffi:error, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,93,popular-sites--china-homepage-055-huya-com,30324,1,False,False,,https://huya.com/

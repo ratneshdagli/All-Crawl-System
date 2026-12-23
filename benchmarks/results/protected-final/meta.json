@@ -11,8 +11,8 @@
   "ram_gb": 15.7,
   "engines": {
     "acs": {
-      "peak_mb": 3352,
-      "wall_s": 1035,
+      "peak_mb": 3993,
+      "wall_s": 1012,
       "exit": 0
     }
   }

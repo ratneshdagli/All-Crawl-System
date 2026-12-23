@@ -365,7 +365,13 @@ async def _route(req: CrawlRequest) -> CrawlResult:
 def _kept_too_little(extracted: str, html: str) -> bool:
     """Main-content extraction dropped most of a big page (SPA profiles, feeds): say so honestly."""
     total = len(visible_text(html))
-    return total > 1500 and len(extracted) < 0.35 * total
+    words = re.sub(r"\]\((?:<[^>]*>|[^()\s]*(?:\([^()]*\))?[^()\s]*)\)", "]", extracted)     # link URLs are not text
+    if total <= 1500 or len(words) >= 0.35 * total:
+        return False
+    # Paragraphs mean the article was found and the rest of the page is menus and comments. A thread, listing or feed
+    # that lost most of itself leaves short lines. Without this check 36 of 181 articles came back as the whole page.
+    prose = sum(len(line) for line in words.splitlines() if len(line) >= 200)
+    return prose < 0.3 * len(words)
 
 
 _HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", re.S | re.I)
@@ -464,6 +470,15 @@ def _postprocess_markdown(result: CrawlResult) -> CrawlResult:
     except Exception:     # markdownify missing or failed: plain visible text beats failing a good fetch
         pass
     return result.model_copy(update={"html": visible_lines(result.html), "layer": result.layer + "+visible_text"})
+
+
+def _scrapling_next(chain: list, layer: str) -> None:
+    """A plain fetch failed: Scrapling passes most walls, so it goes next, before the lighter browsers use up the time.
+    Moving a later item to just after the current one is safe while the caller iterates the list."""
+    pos = chain.index(layer)
+    if layer not in BROWSER_LAYERS and "scrapling" in chain[pos + 2:]:
+        chain.remove("scrapling")
+        chain.insert(pos + 1, "scrapling")
 
 
 async def _layer_chain(req: CrawlRequest) -> CrawlResult:
@@ -674,6 +689,8 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
             continue
 
         # Blocked but not a hard challenge — escalate with reason
+        if verdict in ("blocked", "error") and not (result and is_bot_challenge(result.html or "", result.status_code)):
+            _scrapling_next(chain, layer_name)      # a bot wall was already reordered above
         if verdict == "blocked":
             reason = f"HTTP {result.status_code}" if result and result.status_code else "blocked"
             escalation_log.append(f"{layer_name}: {reason} — escalating")

@@ -1,0 +1,596 @@
+{
+  "meta": {
+    "suite": "lexbench",
+    "n": 100,
+    "seed": 23,
+    "concurrency": 2,
+    "cap_s": 90,
+    "date": "2026-12-23",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.1",
+    "cpus": 16,
+    "ram_gb": 15.7,
+    "engines": {
+      "acs": {
+        "peak_mb": 3019,
+        "wall_s": 371,
+        "exit": 0
+      },
+      "curl_cffi": {
+        "peak_mb": 238,
+        "wall_s": 127,
+        "exit": 0
+      },
+      "crawl4ai": {
+        "peak_mb": 1886,
+        "wall_s": 215,
+        "exit": 0
+      },
+      "scrapling": {
+        "peak_mb": 4347,
+        "wall_s": 710,
+        "exit": 0
+      },
+      "firecrawl": {
+        "peak_mb": 450,
+        "wall_s": 633,
+        "exit": 0
+      },
+      "acs_full": {
+        "peak_mb": 3019,
+        "wall_s": 371,
+        "exit": 0
+      }
+    }
+  },
+  "engines": {
+    "acs": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 3.867,
+      "p95_s": 30.107,
+      "mean_s": 7.23,
+      "peak_mb": 3019,
+      "pass": 37,
+      "request_ok": 89,
+      "by_category": {
+        "risk_control": [
+          7,
+          23
+        ],
+        "article": [
+          13,
+          19
+        ],
+        "technical_documentation": [
+          7,
+          8
+        ],
+        "global_homepage": [
+          0,
+          5
+        ],
+        "popular_site": [
+          0,
+          11
+        ],
+        "Dynamic websites": [
+          1,
+          6
+        ],
+        "dynamic_content": [
+          2,
+          9
+        ],
+        "document": [
+          0,
+          1
+        ],
+        "developer_portal": [
+          3,
+          5
+        ],
+        "image": [
+          0,
+          2
+        ],
+        "lightmount_render_documentation": [
+          1,
+          1
+        ],
+        "graphql": [
+          0,
+          1
+        ],
+        "video": [
+          0,
+          2
+        ],
+        "ecommerce_static": [
+          0,
+          1
+        ],
+        "async_api": [
+          1,
+          1
+        ],
+        "long_article": [
+          0,
+          1
+        ],
+        "server_rendered_primary_content": [
+          2,
+          2
+        ],
+        "listing": [
+          0,
+          1
+        ],
+        "embedded_state": [
+          0,
+          1
+        ]
+      },
+      "layers": {
+        "curl_cffi": 49,
+        "playwright": 21,
+        "scrapling": 12,
+        "agent_reach": 5,
+        "pdfplumber": 1,
+        "patchright": 1
+      },
+      "first_layer_failed": 43,
+      "recovered": 35
+    },
+    "curl_cffi": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 0.628,
+      "p95_s": 21.044,
+      "mean_s": 2.31,
+      "peak_mb": 238,
+      "pass": 27,
+      "request_ok": 88,
+      "by_category": {
+        "article": [
+          5,
+          19
+        ],
+        "risk_control": [
+          5,
+          23
+        ],
+        "technical_documentation": [
+          8,
+          8
+        ],
+        "popular_site": [
+          0,
+          11
+        ],
+        "global_homepage": [
+          0,
+          5
+        ],
+        "Dynamic websites": [
+          0,
+          6
+        ],
+        "dynamic_content": [
+          0,
+          9
+        ],
+        "document": [
+          0,
+          1
+        ],
+        "developer_portal": [
+          4,
+          5
+        ],
+        "image": [
+          0,
+          2
+        ],
+        "lightmount_render_documentation": [
+          1,
+          1
+        ],
+        "graphql": [
+          0,
+          1
+        ],
+        "video": [
+          0,
+          2
+        ],
+        "ecommerce_static": [
+          1,
+          1
+        ],
+        "async_api": [
+          0,
+          1
+        ],
+        "long_article": [
+          1,
+          1
+        ],
+        "server_rendered_primary_content": [
+          1,
+          2
+        ],
+        "listing": [
+          1,
+          1
+        ],
+        "embedded_state": [
+          0,
+          1
+        ]
+      }
+    },
+    "crawl4ai": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 1.821,
+      "p95_s": 21.172,
+      "mean_s": 4.22,
+      "peak_mb": 1886,
+      "pass": 39,
+      "request_ok": 82,
+      "by_category": {
+        "risk_control": [
+          5,
+          23
+        ],
+        "article": [
+          16,
+          19
+        ],
+        "global_homepage": [
+          0,
+          5
+        ],
+        "technical_documentation": [
+          5,
+          8
+        ],
+        "popular_site": [
+          1,
+          11
+        ],
+        "Dynamic websites": [
+          1,
+          6
+        ],
+        "dynamic_content": [
+          1,
+          9
+        ],
+        "document": [
+          0,
+          1
+        ],
+        "developer_portal": [
+          4,
+          5
+        ],
+        "image": [
+          0,
+          2
+        ],
+        "lightmount_render_documentation": [
+          1,
+          1
+        ],
+        "video": [
+          0,
+          2
+        ],
+        "graphql": [
+          0,
+          1
+        ],
+        "ecommerce_static": [
+          1,
+          1
+        ],
+        "async_api": [
+          0,
+          1
+        ],
+        "long_article": [
+          1,
+          1
+        ],
+        "server_rendered_primary_content": [
+          2,
+          2
+        ],
+        "listing": [
+          1,
+          1
+        ],
+        "embedded_state": [
+          0,
+          1
+        ]
+      }
+    },
+    "scrapling": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 6.071,
+      "p95_s": 69.321,
+      "mean_s": 14.0,
+      "peak_mb": 4347,
+      "pass": 32,
+      "request_ok": 85,
+      "by_category": {
+        "risk_control": [
+          10,
+          23
+        ],
+        "article": [
+          4,
+          19
+        ],
+        "global_homepage": [
+          0,
+          5
+        ],
+        "technical_documentation": [
+          5,
+          8
+        ],
+        "popular_site": [
+          0,
+          11
+        ],
+        "Dynamic websites": [
+          2,
+          6
+        ],
+        "dynamic_content": [
+          1,
+          9
+        ],
+        "document": [
+          0,
+          1
+        ],
+        "developer_portal": [
+          4,
+          5
+        ],
+        "image": [
+          0,
+          2
+        ],
+        "lightmount_render_documentation": [
+          1,
+          1
+        ],
+        "graphql": [
+          0,
+          1
+        ],
+        "video": [
+          0,
+          2
+        ],
+        "ecommerce_static": [
+          1,
+          1
+        ],
+        "async_api": [
+          1,
+          1
+        ],
+        "long_article": [
+          1,
+          1
+        ],
+        "server_rendered_primary_content": [
+          1,
+          2
+        ],
+        "listing": [
+          1,
+          1
+        ],
+        "embedded_state": [
+          0,
+          1
+        ]
+      }
+    },
+    "firecrawl": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 8.493,
+      "p95_s": 35.607,
+      "mean_s": 12.58,
+      "peak_mb": 450,
+      "pass": 35,
+      "request_ok": 85,
+      "by_category": {
+        "risk_control": [
+          4,
+          23
+        ],
+        "article": [
+          13,
+          19
+        ],
+        "global_homepage": [
+          0,
+          5
+        ],
+        "technical_documentation": [
+          6,
+          8
+        ],
+        "popular_site": [
+          0,
+          11
+        ],
+        "Dynamic websites": [
+          1,
+          6
+        ],
+        "dynamic_content": [
+          1,
+          9
+        ],
+        "document": [
+          0,
+          1
+        ],
+        "developer_portal": [
+          4,
+          5
+        ],
+        "image": [
+          0,
+          2
+        ],
+        "lightmount_render_documentation": [
+          1,
+          1
+        ],
+        "graphql": [
+          0,
+          1
+        ],
+        "video": [
+          0,
+          2
+        ],
+        "ecommerce_static": [
+          1,
+          1
+        ],
+        "async_api": [
+          0,
+          1
+        ],
+        "long_article": [
+          1,
+          1
+        ],
+        "server_rendered_primary_content": [
+          2,
+          2
+        ],
+        "listing": [
+          1,
+          1
+        ],
+        "embedded_state": [
+          0,
+          1
+        ]
+      }
+    },
+    "acs_full": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 3.867,
+      "p95_s": 30.107,
+      "mean_s": 7.23,
+      "peak_mb": 3019,
+      "pass": 56,
+      "request_ok": 89,
+      "by_category": {
+        "risk_control": [
+          13,
+          23
+        ],
+        "article": [
+          17,
+          19
+        ],
+        "technical_documentation": [
+          8,
+          8
+        ],
+        "global_homepage": [
+          0,
+          5
+        ],
+        "popular_site": [
+          1,
+          11
+        ],
+        "Dynamic websites": [
+          1,
+          6
+        ],
+        "dynamic_content": [
+          5,
+          9
+        ],
+        "document": [
+          0,
+          1
+        ],
+        "developer_portal": [
+          4,
+          5
+        ],
+        "image": [
+          0,
+          2
+        ],
+        "lightmount_render_documentation": [
+          1,
+          1
+        ],
+        "graphql": [
+          0,
+          1
+        ],
+        "video": [
+          0,
+          2
+        ],
+        "ecommerce_static": [
+          1,
+          1
+        ],
+        "async_api": [
+          1,
+          1
+        ],
+        "long_article": [
+          1,
+          1
+        ],
+        "server_rendered_primary_content": [
+          2,
+          2
+        ],
+        "listing": [
+          1,
+          1
+        ],
+        "embedded_state": [
+          0,
+          1
+        ]
+      },
+      "layers": {
+        "curl_cffi": 49,
+        "playwright": 21,
+        "scrapling": 12,
+        "agent_reach": 5,
+        "pdfplumber": 1,
+        "patchright": 1
+      },
+      "first_layer_failed": 43,
+      "recovered": 35
+    }
+  }
+}

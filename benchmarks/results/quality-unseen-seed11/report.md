@@ -4,15 +4,19 @@
 
 | Engine | Coverage (≥10 %) | Coverage (≥50 %) | Recall | F1 | p50 | p95 | Peak RAM |
 |---|---|---|---|---|---|---|---|
-| acs | 71.0% | 51.0% | 0.523 | 0.517 | 1.61 s | 30.479 s | 2547 MB |
-| scrapling | 72.0% | 51.0% | 0.525 | 0.522 | 7.696 s | 35.616 s | 5119 MB |
+| acs | 77.0% | 57.0% | 0.572 | 0.567 | 2.156 s | 30.246 s | 2558 MB |
+| acs_full | 77.0% | 57.0% | 0.572 | 0.567 | 2.156 s | 30.246 s | 2558 MB |
+| scrapling | 73.0% | 52.0% | 0.534 | 0.528 | 9.027 s | 29.379 s | 5214 MB |
 
 **The clean markdown each tool hands an agent** (only tools that produce it):
 
 | Engine | Recall | F1 | Pages where the nav/footer snippet leaked in | Median words |
 |---|---|---|---|---|
-| acs | 0.443 | 0.448 | 4.0% | 426 |
+| acs | 0.499 | 0.503 | 5.0% | 686 |
+| acs_full | 0.559 | 0.555 | 33.0% | 1931 |
 
-**acs routing:** pages won by layer: curl_cffi 65, playwright 6, scrapling 6, pdfplumber 1, patchright 1, crawl4ai 1. The first layer was not enough on 25 pages; a later layer recovered 14 of them.
+**acs routing:** pages won by layer: curl_cffi 67, playwright 8, scrapling 6, patchright 2, pdfplumber 1, crawl4ai 1. The first layer was not enough on 32 pages; a later layer recovered 23 of them.
+
+**acs_full routing:** pages won by layer: curl_cffi 67, playwright 8, scrapling 6, patchright 2, pdfplumber 1, crawl4ai 1. The first layer was not enough on 32 pages; a later layer recovered 23 of them.
 
 Latency counts every request, failed ones too. Peak RAM is the engine's own process tree: services that run separately (Firecrawl in Docker, a Camoufox server) are not counted.

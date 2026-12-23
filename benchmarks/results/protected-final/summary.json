@@ -12,8 +12,8 @@
     "ram_gb": 15.7,
     "engines": {
       "acs": {
-        "peak_mb": 3352,
-        "wall_s": 1035,
+        "peak_mb": 3993,
+        "wall_s": 1012,
         "exit": 0
       }
     }
@@ -22,20 +22,21 @@
     "acs": {
       "n": 100,
       "expected_n": 100,
-      "p50_s": 26.524,
-      "p95_s": 32.326,
-      "mean_s": 20.53,
-      "peak_mb": 3352,
-      "pass": 32,
+      "p50_s": 21.051,
+      "p95_s": 30.856,
+      "mean_s": 19.99,
+      "peak_mb": 3993,
+      "pass": 39,
       "layers": {
+        "scrapling": 24,
         "curl_cffi": 16,
-        "scrapling": 14,
         "playwright": 9,
         "agent_reach": 2,
-        "crawl4ai": 1
+        "crawl4ai": 1,
+        "patchright": 1
       },
-      "first_layer_failed": 70,
-      "recovered": 22
+      "first_layer_failed": 81,
+      "recovered": 34
     }
   }
 }

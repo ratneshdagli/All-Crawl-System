@@ -91,6 +91,7 @@ def fetch_wcxb() -> Path:
 
 
 def wcxb(split: str) -> None:
+    import acs  # noqa: F401  first: it decides which trafilatura is loaded, the one ACS really runs with
     import trafilatura
     import wcxb_evaluate as ev
 

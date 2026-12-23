@@ -41,7 +41,8 @@ node benchmarks/public_score.mjs ../scraping-benchmark benchmarks/results/public
 ```
 
 The other tools ran as cloud APIs on other dates, with their own timeouts (60-120 s) and concurrency. ACS runs on one
-home PC with a 30 s budget per page. Compare success and content; do not compare latency closely.
+home PC with a 60 s budget per page (the other suites use 30 s; set `BENCH_TIMEOUT_S`). Compare success and content;
+do not compare latency closely.
 
 ## Browser tools (our own test)
 

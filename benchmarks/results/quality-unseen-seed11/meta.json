@@ -11,13 +11,18 @@
   "ram_gb": 15.7,
   "engines": {
     "acs": {
-      "peak_mb": 2547,
-      "wall_s": 318,
+      "peak_mb": 2558,
+      "wall_s": 362,
       "exit": 0
     },
     "scrapling": {
-      "peak_mb": 5119,
-      "wall_s": 609,
+      "peak_mb": 5214,
+      "wall_s": 623,
+      "exit": 0
+    },
+    "acs_full": {
+      "peak_mb": 2558,
+      "wall_s": 362,
       "exit": 0
     }
   }
