@@ -2,7 +2,7 @@
 // your own mouse is never touched), with in-page fallbacks reported as input:"synthetic". Loaded by browser.js.
 
 const BR_NAV_KINDS = new Set(["click", "dblclick", "submit", "key", "select", "type"]);
-const BR_QUIET_KINDS = new Set(["fill", "clear", "focus", "scroll_to", "upload"]);   // no need to show the window
+const BR_QUIET_KINDS = new Set(["fill", "clear", "focus", "scroll_to", "upload"]);   // no need to switch to the tab
 const BR_SUBMIT_REFUSAL = 'refused (this control submits a form: use act kind="submit" to press it on purpose)';
 
 async function brAct(a, tabId) {
@@ -33,7 +33,7 @@ async function brAct(a, tabId) {
   if (openedTab != null && a.new_tab_ok !== false) {   // a link with target=_blank: carry on in the new tab
     const nt = await chrome.tabs.get(openedTab).catch(() => null);
     if (nt) {
-      const mine = brTabs.has(tabId) && !brTabs.get(tabId).adopted && nt.windowId === brWin;
+      const mine = brTabs.has(tabId) && !brTabs.get(tabId).adopted && (nt.windowId === brWin || acsSpawned.has(openedTab));
       brTabs.set(openedTab, { adopted: !mine, last: Date.now() });
       brCurrent = openedTab;
       await brSave();
@@ -353,7 +353,7 @@ async function brDialogAct(a, tabId, st) {
 
 async function brResizeAct(a, tabId, st) {
   if (a.reset) {
-    if (st.attached) await brSend(tabId, "Emulation.clearDeviceMetricsOverride").catch(() => {});
+    if (st.attached) { await brSend(tabId, "Emulation.clearDeviceMetricsOverride").catch(() => {}); await brDesktopSize(tabId); }
     return { did: "viewport size back to the window's own", input: "real" };
   }
   const w = Math.round(brClamp(a.width, 0, 0, 4000)), h = Math.round(brClamp(a.height, 0, 0, 4000));
@@ -362,7 +362,6 @@ async function brResizeAct(a, tabId, st) {
   if (!st.attached) throw new Error("resize needs the debugger, which could not attach (DevTools open on this tab?): close DevTools and retry");
   await brSend(tabId, "Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: dsf, mobile });
   const t = await chrome.tabs.get(tabId);
-  if (brTabs.has(tabId) && !brTabs.get(tabId).adopted && t.windowId === brWin) { brSize = { w: w + 16, h: h + 140 }; await brSave(); }
   return { did: `viewport set to ${w}x${h}${mobile ? " (mobile)" : ""}${dsf !== 1 ? " at scale " + dsf : ""}`, input: "real" };
 }
 

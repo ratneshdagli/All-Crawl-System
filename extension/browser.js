@@ -16,10 +16,10 @@ const brBusy = new Map();   // tabId -> the work still running there, even after
 const brSnap = new Map();   // tabId -> text of the last snapshot (for diff)
 const brRec = new Map();    // tabId -> recorded jpeg frames
 let brOpening = 0;
-let brCurrent = null, brWin = null, brSize = null, brLoaded = null, brShown = 0, brHideTimer = null;
+let brCurrent = null, brWin = null, brLoaded = null;
 
 // ---------------------------------------------------------------- state that survives a worker restart
-const brState = () => ({ tabs: [...brTabs], current: brCurrent, win: brWin, size: brSize });
+const brState = () => ({ tabs: [...brTabs], current: brCurrent, win: brWin });
 function brSave() { return chrome.storage.session.set({ acsBrowser: brState() }).catch(() => {}); }
 // Before a reload, so the tabs stay ours afterwards and can still be closed.
 async function brHandOver() { await brLoad(); await chrome.storage.local.set({ acsReload: brState() }).catch(() => {}); }
@@ -34,7 +34,6 @@ function brLoad() {
     for (const [id, v] of s.tabs || []) if (await chrome.tabs.get(id).catch(() => null)) brTabs.set(id, v);
     brCurrent = brTabs.has(s.current) ? s.current : null;
     brWin = s.win ?? null;
-    brSize = s.size || null;
   })());
 }
 function brTouch(tabId) { const t = brTabs.get(tabId); if (t) { t.last = Date.now(); brSave(); } }
@@ -55,10 +54,19 @@ function brSend(tabId, method, params = {}, ms = 4000, sessionId) {
     .finally(() => clearTimeout(timer));
 }
 
+// ACS's own window is never shown, so its default viewport is narrow (about 1040 px): give its tabs a desktop one.
+async function brDesktopSize(tabId) {
+  const t = await chrome.tabs.get(tabId).catch(() => null);
+  if (t && t.windowId === brWin) await brSend(tabId, "Emulation.setDeviceMetricsOverride", { width: 1264, height: 800, deviceScaleFactor: 0, mobile: false }).catch(() => {});
+}
+
 async function brEnable(tabId, sid) {
   for (const m of ["Runtime.enable", "Log.enable", "Network.enable", "Page.enable"]) await brSend(tabId, m, {}, 4000, sid).catch(() => {});
   await brSend(tabId, "Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: false, flatten: true }, 4000, sid).catch(() => {});
-  if (!sid) await brSend(tabId, "Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => {});   // page believes it has focus
+  if (!sid) {
+    await brSend(tabId, "Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => {});   // page believes it has focus
+    await brDesktopSize(tabId);
+  }
 }
 
 // Attach lazily, keep attached while the tab is in the session. Returns the state; st.attached false = no debugger.
@@ -361,33 +369,19 @@ async function brSettle(tabId, ms, sawLoading = false) {
   return { loaded: false, navigated };
 }
 
-// ACS tabs live in their own window, minimized except while something visual (input, screenshot) runs.
+// ACS tabs live in their own window, which stays minimized: restoring it popped Chrome over the user's other apps.
+// Focus emulation (brEnable) is what lets input and screenshots work there.
 async function brOpenTab(url, active) {
-  if (brWin !== null) {
-    try { return await chrome.tabs.create({ windowId: brWin, url, active }); } catch (e) { brWin = null; }
-  }
-  const w = await chrome.windows.create({ url, focused: false, state: "minimized" });
-  brWin = w.id;
-  return w.tabs[0];
+  brWin = await acsWindow();   // the same parked, minimized window the other ACS jobs use
+  return chrome.tabs.create({ windowId: brWin, url, active });
 }
 
 async function brWithWindow(tabId, fn) {
   const t = await chrome.tabs.get(tabId);
   const mine = brTabs.has(tabId) && !brTabs.get(tabId).adopted && t.windowId === brWin;
-  if (!mine) return fn();   // the user's own window is never moved, resized or refocused
-  brShown++;
-  clearTimeout(brHideTimer);
-  try {
-    const w = await chrome.windows.get(brWin).catch(() => null);
-    if (w && w.state === "minimized") {
-      await chrome.windows.update(brWin, { state: "normal", focused: false, width: (brSize && brSize.w) || 1280, height: (brSize && brSize.h) || 900 }).catch(() => {});
-      await nap(250);
-    }
-    if (!t.active) { await chrome.tabs.update(tabId, { active: true }).catch(() => {}); await nap(150); }
-    return await fn();
-  } finally {
-    if (--brShown === 0) brHideTimer = setTimeout(() => { if (brShown === 0 && brWin !== null) chrome.windows.update(brWin, { state: "minimized" }).catch(() => {}); }, 1500);
-  }
+  // the user's own window is never touched; in ACS's window only the active tab is switched, never the window
+  if (mine && !t.active) { await chrome.tabs.update(tabId, { active: true }).catch(() => {}); await nap(150); }
+  return fn();
 }
 
 async function brEnvelope(tabId, res) {
@@ -661,7 +655,7 @@ async function brCmdScreenshot(a, tabId) {
     }
     const p = { format: "jpeg", quality, captureBeyondViewport: !!a.full };
     if (clip) p.clip = { ...clip, scale };
-    const r = await brSend(tabId, "Page.captureScreenshot", p, 15000);
+    const r = await shoot((m, q, ms) => brSend(tabId, m, q, ms), p);
     return { b64: r.data, ...brJpegSize(r.data) };
   });
 }
@@ -734,8 +728,8 @@ async function brRecordFrame(tabId) {
   const lm = await brSend(tabId, "Page.getLayoutMetrics");
   const vv = lm.cssVisualViewport || lm.visualViewport, dpr = (lm.visualViewport && lm.cssVisualViewport) ? lm.visualViewport.clientWidth / lm.cssVisualViewport.clientWidth || 1 : 1;
   const scale = Math.min(1, 800 / (vv.clientWidth * dpr));
-  const r = await brSend(tabId, "Page.captureScreenshot", { format: "jpeg", quality: 50,
-    clip: { x: vv.pageX, y: vv.pageY, width: vv.clientWidth, height: vv.clientHeight, scale } }, 15000);
+  const r = await shoot((m, q, ms) => brSend(tabId, m, q, ms), { format: "jpeg", quality: 50,
+    clip: { x: vv.pageX, y: vv.pageY, width: vv.clientWidth, height: vv.clientHeight, scale } });
   fr.push(r.data);
 }
 

@@ -59,17 +59,48 @@ chrome.webRequest.onCompleted.addListener(
   (d) => { if (d.type === "main_frame") statusByTab.set(d.tabId, d.statusCode); },
   { urls: ["<all_urls>"] });
 
-// ACS tabs live in one minimized window that holds only ACS tabs (no blank tab), so Chrome closes the
-// window by itself when the last ACS tab is removed: nothing stays open after the job is done.
-async function openTab(url) {
-  if (acsWindowId !== null) {
-    try { return await chrome.tabs.create({ windowId: acsWindowId, url, active: false }); }
-    catch (e) { acsWindowId = null; }   // window already closed
-  }
-  const w = await chrome.windows.create({ url, focused: false, state: "minimized" });
-  acsWindowId = w.id;
-  return w.tabs[0];
+// Chrome on Windows ignores state:"minimized" at creation (the window stayed on screen for the whole job), so the
+// window is created unfocused and minimized straight after: on screen for a frame or so.
+async function quietWindow(url) {
+  const w = await chrome.windows.create({ url, focused: false });
+  // not awaited: a fast page could finish loading before the caller starts listening for it
+  chrome.windows.update(w.id, { state: "minimized" }).catch(() => {});
+  return w;
 }
+
+// ONE window for everything ACS opens, kept (minimized, holding a blank tab) between jobs: creating a window is the
+// only thing that still put ACS on screen. The blank tab is how it is found again after the worker restarts.
+const PARK = "about:blank#acs";
+let acsWindowFinding = null;
+function acsWindow() {
+  return acsWindowFinding ||= (async () => {
+    const parked = (await chrome.tabs.query({})).find((t) => (t.url || t.pendingUrl) === PARK);
+    return parked ? parked.windowId : (await quietWindow(PARK)).id;
+  })().finally(() => { acsWindowFinding = null; });
+}
+
+async function openTab(url) {
+  acsWindowId = await acsWindow();
+  return chrome.tabs.create({ windowId: acsWindowId, url, active: false });
+}
+
+// A page ACS is working on can open popups or new tabs: Chrome shows those in a new window that takes focus and stays.
+// They are minimized at once and remembered, so the job that caused them closes them.
+const acsSpawned = new Map();   // tab id -> the tab that opened it
+chrome.tabs.onCreated.addListener(async (t) => {
+  if (t.openerTabId == null) return;
+  const o = await chrome.tabs.get(t.openerTabId).catch(() => null);
+  if (!o || !(o.windowId === acsWindowId || o.windowId === brWin || acsSpawned.has(o.id))) return;   // yours: leave it
+  acsSpawned.set(t.id, o.id);
+  if (t.windowId !== o.windowId) {
+    const tabs = await chrome.tabs.query({ windowId: t.windowId }).catch(() => []);
+    if (!tabs.length || !tabs.every((x) => acsSpawned.has(x.id))) return;   // never a window that also holds a tab of yours
+  }
+  // a new tab also restores ACS's own window, a little after this event: minimize now and again shortly after
+  for (const ms of [0, 60, 200, 600])
+    setTimeout(() => chrome.windows.update(t.windowId, { state: "minimized" }).catch(() => {}), ms);
+});
+chrome.tabs.onRemoved.addListener((id) => acsSpawned.delete(id));
 
 function waitForLoad(tabId, ms) {
   return new Promise((resolve) => {
@@ -190,10 +221,10 @@ async function realClick(send, tabId, selector, forText = false) {
 }
 
 // Runs scroll/click steps with real input when the debugger can attach; returns null when it cannot.
-async function realStep(tabId, kind, arg) {
+async function realStep(tabId, kind, arg, held = false) {   // held: the caller already attached the debugger
   if (kind !== "scroll" && kind !== "click" && kind !== "submit") return null;
   const target = { tabId };
-  try { await chrome.debugger.attach(target, "1.3"); } catch (e) { return null; }
+  if (!held) try { await chrome.debugger.attach(target, "1.3"); } catch (e) { return null; }
   try {
     // A command Chrome never acknowledges (window nobody is looking at) must not hang the whole fetch.
     const send = (m, p) => Promise.race([chrome.debugger.sendCommand(target, m, p),
@@ -201,23 +232,44 @@ async function realStep(tabId, kind, arg) {
     await send("Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => {});   // page believes it has focus
     return kind === "scroll" ? await realScroll(send, tabId, arg) : await realClick(send, tabId, arg, kind === "submit");
   } catch (e) { return null; }
-  finally { chrome.debugger.detach(target).catch(() => {}); }
+  finally { if (!held) chrome.debugger.detach(target).catch(() => {}); }
+}
+
+// The ACS window stays minimized (restoring it popped Chrome over your other apps). A minimized window draws nothing,
+// so while attached the page is told it has focus (frames, lazy loading, input all work) and is given a viewport size.
+async function wake(target, width, height) {
+  const send = (m, p) => chrome.debugger.sendCommand(target, m, p).catch(() => {});
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 0, mobile: false });
+}
+
+// A minimized window draws a frame only when something changes, so a screenshot can wait for ever. Toggling the
+// page's default background (invisible, nothing on the page is touched) makes Chrome draw until the capture is done.
+async function shoot(send, params) {
+  let done = false;
+  const shot = send("Page.captureScreenshot", params, 15000).finally(() => { done = true; });
+  shot.catch(() => {});
+  for (let i = 0; !done && i < 40; i++) {
+    await nap(200);
+    if (!done) await send("Emulation.setDefaultBackgroundColorOverride", i % 2 ? {} : { color: { r: 255, g: 255, b: 254, a: 1 } }).catch(() => {});
+  }
+  await send("Emulation.setDefaultBackgroundColorOverride", {}).catch(() => {});
+  return shot;
 }
 
 // Full-page screenshot of a tab through the debugger (the Chrome is already running, so this costs almost no memory).
 async function shotTab(tab, mobile) {
   const target = { tabId: tab.id };
-  await chrome.windows.update(tab.windowId, { state: "normal", focused: false, width: mobile ? 420 : 1280, height: 900 }).catch(() => {});
   await chrome.debugger.attach(target, "1.3");
   try {
     const send = (m, p) => Promise.race([chrome.debugger.sendCommand(target, m, p),
       new Promise((_, rej) => setTimeout(() => rej(new Error("debugger command timed out: " + m)), 15000))]);
-    await send("Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => {});
+    await wake(target, mobile ? 420 : 1264, 800);
     await new Promise((r) => setTimeout(r, 600));
     const lm = await send("Page.getLayoutMetrics");
     const cs = lm.cssContentSize || lm.contentSize;
     const h = Math.min(Math.ceil(cs.height), 8000), w = Math.ceil(cs.width);
-    const r = await send("Page.captureScreenshot", { format: "jpeg", quality: 70, captureBeyondViewport: true,
+    const r = await shoot(send, { format: "jpeg", quality: 70, captureBeyondViewport: true,
       clip: { x: 0, y: 0, width: w, height: h, scale: 1 } });
     return r.data;
   } finally { chrome.debugger.detach(target).catch(() => {}); }
@@ -236,6 +288,7 @@ async function fetchPage({ url, wait_ms = 2000, timeout = 30, scroll = false, ac
   // Nothing is clicked or solved; a real puzzle just stays until the deadline and ACS reports the challenge.
   const checking = (p) => /just a moment|checking your browser|please wait/i.test(p.title || "") ||
     /captcha-delivery\.com\/interstitial|challenges\.cloudflare\.com|cf-chl-/i.test(p.html || "");
+  let held = false;   // debugger kept attached for the steps
   try {
     await waitForLoad(tab.id, timeout * 1000);
     await sleep(Math.min(wait_ms, 15000));
@@ -246,12 +299,15 @@ async function fetchPage({ url, wait_ms = 2000, timeout = 30, scroll = false, ac
     }
     const steps = (scroll ? [{ scroll: "bottom" }] : []).concat(actions || []);
     const action_log = [];
-    // Pages only load lazy sections while their window is drawn: show it (unfocused) just for the steps.
-    if (steps.length) await chrome.windows.update(tab.windowId, { state: "normal", focused: false, width: 1100, height: 800 }).catch(() => {});
+    // Pages only load lazy sections while they are drawn: stay attached and keep the page "focused" through the steps.
+    if (steps.length) {
+      held = await chrome.debugger.attach({ tabId: tab.id }, "1.3").then(() => true, () => false);
+      if (held) await wake({ tabId: tab.id }, 1084, 700);
+    }
     for (const step of steps) {
       const [kind, arg] = Object.entries(step)[0];
       try {
-        let r = await realStep(tab.id, kind, arg);   // real mouse events first
+        let r = await realStep(tab.id, kind, arg, held);   // real mouse events first
         if (r === null) r = (await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: pageStep,
                                                                    args: [kind, arg] }))[0].result;
         action_log.push(`${kind} ${kind === "fill" ? arg.selector : arg}: ${r}`);   // never log what was typed
@@ -259,15 +315,17 @@ async function fetchPage({ url, wait_ms = 2000, timeout = 30, scroll = false, ac
       } catch (e) { action_log.push(`${kind} ${kind === "fill" ? arg.selector : arg}: failed (${String(e && e.message || e).slice(0, 120)})`); }
     }
     if (steps.length) {
-      chrome.windows.update(tab.windowId, { state: "minimized" }).catch(() => {});
       if ((await chrome.tabs.get(tab.id)).status === "loading") await waitForLoad(tab.id, 10000);  // a click navigated
       page = await read().catch(() => page);
     }
+    if (held) { await chrome.debugger.detach({ tabId: tab.id }).catch(() => {}); held = false; }
     let shot_b64 = null;
     if (shot) { try { shot_b64 = await shotTab(tab, shot === "mobile"); } catch (e) { action_log.push("screenshot failed: " + String(e && e.message || e).slice(0, 120)); } }
     return { ok: true, status: statusByTab.get(tab.id) ?? null, action_log, shot_b64, ...page };
   } finally {
+    if (held) chrome.debugger.detach({ tabId: tab.id }).catch(() => {});
     statusByTab.delete(tab.id);
+    for (const [id, opener] of acsSpawned) if (opener === tab.id) chrome.tabs.remove(id).catch(() => {});
     chrome.tabs.remove(tab.id).catch(() => {});
   }
 }
@@ -304,11 +362,10 @@ async function askGoogle({ query, timeout = 90 }) {
   try {
     await waitForLoad(tab.id, 20000);
     await nap(1500);
-    await chrome.windows.update(tab.windowId, { state: "normal", focused: false, width: 1100, height: 800 }).catch(() => {});
     await chrome.debugger.attach(target, "1.3"); attached = true;
     const send = (m, p) => Promise.race([chrome.debugger.sendCommand(target, m, p),
       new Promise((_, rej) => setTimeout(() => rej(new Error("debugger command timed out: " + m)), 5000))]);
-    await send("Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => {});
+    await wake(target, 1084, 700);
     const box = 'textarea, input[name="q"], [role="textbox"], [contenteditable="true"]';
     const c = await realClick(send, tab.id, box, true);
     if (!String(c).startsWith("ok")) return { ok: false, error: "AI Mode input box not found: " + c };

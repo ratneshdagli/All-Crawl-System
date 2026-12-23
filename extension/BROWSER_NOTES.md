@@ -16,9 +16,9 @@ On `ok:false` the reply carries `error` in plain words, ending with what to do n
   check, JPEG size). Tested by `test/browser_helpers.test.js`: run `node extension/test/browser_helpers.test.js`.
 
 ## Behaviour worth knowing
-- **Tabs and window.** Tabs ACS opens live in their own window, separate from the window the fetch/ask_google code
-  uses. That window stays minimized, and is shown (unfocused) only while a click, scroll, type, key or screenshot
-  runs; it is minimized again 1.5 s later. Adopted tabs (`use`) are never moved, resized or focused, and `close` on
+- **Tabs and window.** All tabs ACS opens live in one ACS window, shared with the fetch/ask_google code
+  It holds a blank `about:blank#acs` tab so it is created once, not per job. That window is minimized as soon as it is created and is never restored (restoring it popped Chrome
+  over the user's other apps); focus emulation keeps input and screenshots working there. Adopted tabs (`use`) are never moved, resized or focused, and `close` on
   them only detaches. There are at most 8 ACS tabs. Tabs stay open until they are closed (`close`, with `force` for any one tab by id). The debugger leaves tabs
   idle for 5 min.
 - **Worker restarts.** The tab list, current tab, window id and window size are kept in `chrome.storage.session`,

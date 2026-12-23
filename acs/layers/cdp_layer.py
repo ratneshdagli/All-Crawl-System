@@ -35,8 +35,21 @@ def _find_chrome() -> str:
     return ""
 
 
-async def ensure_running() -> bool:
-    """Start Chrome with CDP if not already running. Returns True when ready."""
+def _quiet_flags(chrome: str) -> list[str]:
+    """A crawl must never put a window on the owner's screen (it took focus for the whole fetch)."""
+    flags = ["--headless=new"]
+    try:   # headless says "HeadlessChrome" in its user agent: present the installed version's normal one
+        major = max(int(d.split(".")[0]) for d in os.listdir(os.path.dirname(chrome)) if d[:1].isdigit() and "." in d)
+        flags.append("--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                     f"(KHTML, like Gecko) Chrome/{major}.0.0.0 Safari/537.36")
+    except (OSError, ValueError):
+        pass
+    return flags
+
+
+async def ensure_running(visible: bool = True) -> bool:
+    """Start Chrome with CDP if not already running. Returns True when ready.
+    visible=False (crawls) starts it headless; /cdp/start keeps the window, to sign in by hand."""
     if await is_connected():
         return True
     chrome = _find_chrome()
@@ -48,7 +61,7 @@ async def ensure_running() -> bool:
         [chrome, f"--remote-debugging-port={port}",
          f"--user-data-dir={_CDP_PROFILE}",
          "--no-first-run", "--no-default-browser-check",
-         "--disable-background-timer-throttling", "about:blank"],
+         "--disable-background-timer-throttling", *([] if visible else _quiet_flags(chrome)), "about:blank"],
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     for _ in range(10):          # wait up to 10s
@@ -62,7 +75,7 @@ async def fetch(req: CrawlRequest) -> CrawlResult:
     t0 = time.monotonic()
     started_here = not await is_connected()
     if started_here:
-        await ensure_running()
+        await ensure_running(visible=False)
     try:
         return await _fetch(req, t0)
     finally:
