@@ -47,3 +47,9 @@ def test_main_content_false_returns_the_whole_page():
     assert "Pricing menu" in router._whole_page(page, False).html
     assert router._cache_key(CrawlRequest(url="https://e.example/", main_content=False)) != \
         router._cache_key(CrawlRequest(url="https://e.example/"))
+
+
+def test_an_inline_script_that_fetches_counts_as_unrendered():
+    page = "<html><body><h1>Service</h1><section></section><script>fetch('/c').then(show)</script></body></html>"
+    assert detect.looks_unrendered(page)
+    assert not detect.looks_unrendered(page.replace("fetch('/c').then(show)", "var a = 1"))

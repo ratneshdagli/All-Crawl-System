@@ -25,7 +25,7 @@ async def run_spider(
 ) -> AsyncIterator[dict]:
     from acs import router
 
-    seed = url.rstrip("/")
+    seed = url                # keep a trailing slash: relative links are resolved against it
     domain = urllib.parse.urlparse(seed).netloc
     seen: set = set()
     # Queue entries: (url, depth_level, is_pagination)
@@ -67,18 +67,14 @@ async def run_spider(
             # Pagination links: always follow at same depth (don't consume depth budget)
             if follow_pagination:
                 pag_links = _extract_pagination_links(result.html, current_url, domain)
-                for link in pag_links:
+                for link in _scoped(pag_links, include, exclude):      # "Next" must not leave the scope either
                     if link.rstrip("/") not in seen:
                         queue.insert(0, (link, current_depth, True))  # priority
 
             # Regular child links: only if not at max depth
             if current_depth < depth:
                 new_links = _extract_links(result.html, current_url, domain)
-                if include:
-                    new_links = [l for l in new_links if any(re.search(p, l) for p in include)]
-                if exclude:
-                    new_links = [l for l in new_links if not any(re.search(p, l) for p in exclude)]
-                for link in new_links:
+                for link in _scoped(new_links, include, exclude):
                     if link.rstrip("/") not in seen:
                         queue.append((link, current_depth + 1, False))
 
@@ -88,24 +84,32 @@ async def run_spider(
     }
 
 
+_ASSET = re.compile(r"\.(css|js|png|jpe?g|gif|svg|ico|webp|woff2?|ttf|zip|gz|mp4|mp3|xml|json)$", re.I)
+
+
+# minified docs sites drop the quotes: href=../page/
+_A_HREF = re.compile(r"""<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))""", re.I)
+
+
+def _scoped(links: list, include, exclude) -> list:
+    return [l for l in links if (not include or any(re.search(p, l) for p in include))
+            and not (exclude and any(re.search(p, l) for p in exclude))]
+
+
 def _extract_links(html: str, base_url: str, domain: str) -> List[str]:
     seen: set = set()
     links: List[str] = []
-    for m in re.finditer(r'href=["\']([^"\'#?]{4,})["\']', html, re.IGNORECASE):
-        href = m.group(1)
-        if href.startswith(("javascript:", "mailto:", "tel:", "data:", "#")):
+    for m in _A_HREF.finditer(html):   # <a> only: no CSS or icons
+        href = (m.group(1) or m.group(2) or m.group(3) or "").split("#")[0].split("?")[0]
+        if not href or href.startswith(("javascript:", "mailto:", "tel:", "data:")) or _ASSET.search(href):
             continue
-        full = urllib.parse.urljoin(base_url, href).split("#")[0].split("?")[0].rstrip("/")
-        if not full.startswith("http"):
+        full = urllib.parse.urljoin(base_url, href)
+        key = full.rstrip("/")
+        if not full.startswith("http") or urllib.parse.urlparse(full).netloc != domain or key in seen:
             continue
-        parsed = urllib.parse.urlparse(full)
-        if parsed.netloc != domain:
-            continue
-        if full in seen:
-            continue
-        seen.add(full)
+        seen.add(key)
         links.append(full)
-        if len(links) >= 80:  # ponytail: cap per-page link budget
+        if len(links) >= 2000:  # ponytail: memory guard only; max_pages limits the crawl, and scope filters run after this
             break
     return links
 
@@ -145,7 +149,7 @@ def _extract_pagination_links(html: str, base_url: str, domain: str) -> List[str
 def _add_link(href: str, base_url: str, domain: str, seen: set, links: list) -> None:
     if not href or href.startswith(("javascript:", "mailto:", "#")):
         return
-    full = urllib.parse.urljoin(base_url, href).split("#")[0].rstrip("/")
+    full = urllib.parse.urljoin(base_url, href).split("#")[0]
     if not full.startswith("http"):
         return
     if urllib.parse.urlparse(full).netloc != domain:

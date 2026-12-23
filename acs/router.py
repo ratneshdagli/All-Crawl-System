@@ -48,6 +48,8 @@ LAYER_MODULES = {
 }
 
 # Full escalation chain: fastest → stealthiest
+RENDER_WAIT_MS = 2500      # only for the one re-render of a thin page
+
 STEALTH_CHAINS = {
     "none":   ["curl_cffi", "httpx"],
     "low":    ["curl_cffi", "playwright", "patchright"],
@@ -566,6 +568,8 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
         # Fresh proxy per attempt: a blocked proxy is rotated out before the next layer runs.
         proxy_url = req.proxy or proxy.pick(domain)
         layer_req = req.model_copy(update={"proxy": proxy_url}) if proxy_url else req
+        if thin is not None and layer_name in BROWSER_LAYERS and not req.wait_ms:
+            layer_req = layer_req.model_copy(update={"wait_ms": RENDER_WAIT_MS})   # the page fills itself in late
         result = None
         on_worker = False
         try:
@@ -634,7 +638,10 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
 
         if thin is not None and layer_name in BROWSER_LAYERS:
             # one rendered try: whatever it says, the chain ends here with the copy that has more text
-            if not (verdict == "ok" and len(visible_text(result.html or "")) > 1.2 * len(visible_text(thin.html or ""))):
+            plain = len(visible_text(thin.html or ""))
+            drawn = len(visible_text(result.html or "")) if verdict == "ok" else 0
+            # a short page that gained anything was filled in by its script; a long one must gain a fifth
+            if not (drawn > plain and (plain < 1500 or drawn > 1.2 * plain)):
                 escalation_log.append(f"{layer_name}: rendering found nothing more, keeping {thin.layer}")
                 result, verdict = thin, "ok"
             thin = None

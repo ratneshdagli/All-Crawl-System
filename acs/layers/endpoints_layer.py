@@ -132,6 +132,13 @@ def _site(netloc: str) -> str:
     return h[4:] if h.startswith("www.") else h
 
 
+def _old_copies(urls: set, live: set) -> set:
+    """"/page.html" or "/page/index.html" that only the archive remembers, where the site now lists "/page"."""
+    listed = {u.rstrip("/") for u in live}
+    return {u for u in urls - live
+            if (base := re.sub(r"(/index)?\.html?$", "", u)) != u and base in listed}
+
+
 async def discover(req: CrawlRequest) -> Optional[CrawlResult]:
     """Discover all endpoints for a URL using multiple sources in parallel."""
     t0 = time.monotonic()
@@ -195,6 +202,8 @@ async def discover(req: CrawlRequest) -> Optional[CrawlResult]:
                     crawl_link_count = len(same_origin)
         except Exception:
             pass
+
+    same_origin -= _old_copies(same_origin, sitemap_urls | page_links | katana_urls)
 
     source_counts = {
         "sitemap": len({u for u in sitemap_urls if _site(urllib.parse.urlparse(u).netloc) == base_site}),

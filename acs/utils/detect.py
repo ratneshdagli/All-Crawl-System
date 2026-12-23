@@ -111,9 +111,11 @@ def is_low_quality(html: str) -> bool:
 
 
 def looks_unrendered(html: str) -> bool:
-    """True when a fetched page is probably a frame that JavaScript still has to fill: it loads a script file but has
-    little text, or shows raw template tags. Not proof, so the caller keeps this copy unless rendering finds more."""
-    if not re.search(r'<script\b[^>]*\bsrc=', html, re.I):
+    """True when a fetched page is probably a frame that JavaScript still has to fill: it loads a script file (or an
+    inline script fetches something) but has little text, or shows raw template tags. Not proof, so the caller keeps
+    this copy unless rendering finds more."""
+    if not (re.search(r'<script\b[^>]*\bsrc=', html, re.I)
+            or any(re.search(r'\bfetch\(|XMLHttpRequest', body) for body in _SCRIPT.findall(html))):
         return False
     text = visible_text(html)
     return len(text.replace(" ", "")) < 1500 or bool(re.search(r'\{\{\s*\w[\w.]*\s*\}\}|\{template=', text))
