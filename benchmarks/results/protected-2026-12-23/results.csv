@@ -1,0 +1,640 @@
+content_length,engine,error,final_layer,i,id,latency_ms,pass,passed,status,url
+14046,curl_cffi,,,0,mouser,236,1,False,403,https://www.mouser.com/ProductDetail/DFRobot/FIT1030?qs=6avfeC6zeS76UUpWZZX%252B0w%3D%3D
+670,curl_cffi,,,2,buybuybaby,310,1,False,403,https://buybuybaby.bedbathandbeyond.com/Baby/Cloud-Muslin-Sage-WHite-5pc-Bedding-Set-Levtex-Baby/43435980/product.html
+8372,curl_cffi,,,1,ysl,571,1,False,403,https://www.ysl.com/en-us/shop-women/handbags
+6040,curl_cffi,,,3,Zoopla,153,1,False,403,https://www.zoopla.co.uk/for-sale/property/london/
+2106,curl_cffi,,,5,binance,65,1,False,202,https://www.binance.com/en/markets/overview
+771,curl_cffi,,,4,StubHub,297,1,False,403,https://www.stubhub.com/taylor-swift-tickets
+2410,curl_cffi,,,6,homedepot,135,1,False,403,https://www.homedepot.com/p/Milwaukee-M18-FUEL-18-Volt-Lithium-Ion-Brushless-Cordless-Gen-II-18-Gauge-Brad-Nailer-Tool-Only-2746-20/309752194
+50192,curl_cffi,,,8,seek,319,1,False,403,https://www.seek.com.au/software-engineer-jobs
+73760,curl_cffi,,,7,roblox,638,1,True,200,https://www.roblox.com/discover
+6610,curl_cffi,,,10,sallybeauty,1112,1,False,200,https://www.sallybeauty.com/hair-color/
+778,curl_cffi,,,11,allegro,591,1,False,403,https://allegro.pl/oferta/bukiet-roz-roze-sztuczne-kwiaty-jak-zywe-prezent-walentynki-piekne-mydlane-16842279548
+2644606,curl_cffi,,,9,Amazon,2316,1,True,200,https://www.amazon.com/Combination-Lock-Shackle-Security-Mounting-Bicycle-Secure/dp/B08KCWFMRS
+1605589,curl_cffi,,,13,Pinterest,1502,1,True,200,https://www.pinterest.com/nasa/
+8849,curl_cffi,,,14,booking.com,95,1,False,202,https://www.booking.com/hotel/us/the-plaza.html
+9083,curl_cffi,,,15,crunchbase,165,1,False,403,https://www.crunchbase.com/organization/string-ai-5443
+6504,curl_cffi,,,16,zoominfo,199,1,False,403,https://www.zoominfo.com/c/microsoft/24904409
+721,curl_cffi,,,17,chewy,796,1,False,429,https://www.chewy.com/b/dry-food-294
+5926,curl_cffi,,,18,Idealista,70,1,False,403,https://www.idealista.com/venta-viviendas/madrid-madrid/
+456135,curl_cffi,,,19,Skyscanner,1009,1,True,200,https://www.skyscanner.net/transport/flights/nyca/lond/
+23383,curl_cffi,,,20,cargurus,95,1,False,406,https://www.cargurus.com/details/440130010
+2963,curl_cffi,,,21,nvidia,397,1,False,200,https://www.nvidia.com/en-us/shop/
+5996,curl_cffi,,,22,pokemoncenter,588,1,False,200,https://www.pokemoncenter.com/category/plush
+770,curl_cffi,,,23,wsj,139,1,False,401,https://www.wsj.com/livecoverage/iran-war-2026-trump-deadline-latest-news
+121900,curl_cffi,,,24,hilton,615,1,False,403,https://www.hilton.com/en/hotels/nycnhhh-new-york-hilton-midtown/
+6079,curl_cffi,,,25,cars.com,141,1,False,403,https://www.cars.com/vehicledetail/31cd78d0-912d-4453-8a36-11d2714eb76e/
+1883,curl_cffi,,,26,g2,113,1,False,403,https://www.g2.com/categories/emerging-ai-software?order=g2_score&page=92&_pjax=%23ajax-container#product-list
+774,curl_cffi,,,27,monster,145,1,False,403,https://www.monster.com/jobs/search?q=Software+Engineer&where=New+York%2C+NY&page=1&so=m.h.s
+0,curl_cffi,"Timeout: Failed to perform, curl: (28) Failed to connect to www.tiktok.com:443 after 21086 ms: Could not connect to server. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,12,TikTok,21088,1,False,,https://www.tiktok.com/@nba
+1596,curl_cffi,,,29,dicks,681,1,False,403,https://www.dickssportinggoods.com/f/mens-running-shoes
+2303229,curl_cffi,,,30,Foot Locker,309,1,True,200,https://www.footlocker.com/category/mens/shoes.html
+896282,curl_cffi,,,31,Yahoo Finance,605,1,True,200,https://finance.yahoo.com/quote/AAPL/
+2172,curl_cffi,,,32,rvtrader,397,1,False,405,https://www.rvtrader.com/
+13293679,curl_cffi,,,28,enel,16690,1,True,200,https://jobs.enel.com/
+94825,curl_cffi,,,33,Google Search,1433,1,True,200,https://www.google.com/search?q=openai
+552,curl_cffi,,,34,opentable,310,1,False,403,https://www.opentable.com/metro/chicago-restaurants
+780,curl_cffi,,,36,SeatGeek,75,1,False,403,https://seatgeek.com/taylor-swift-tickets
+486167,curl_cffi,,,37,kroger,878,1,True,200,https://www.kroger.com/p/kroger-vitamin-d-whole-milk/0001111041700
+1600802,curl_cffi,,,38,Capterra,2313,1,True,200,https://www.capterra.com/project-management-software/
+1101450,curl_cffi,,,39,indeed,970,1,True,200,https://www.indeed.com/jobs?q=software+engineer&l=New+York
+850,curl_cffi,,,40,autozone,606,1,False,403,https://www.autozone.com/p/valvoline-motor-oil-vv179/539362
+1688565,curl_cffi,,,41,Kayak,1346,1,True,200,https://www.kayak.com/flights/NYC-CHI
+1234439,curl_cffi,,,42,nytimes,471,1,True,200,https://www.nytimes.com/live/2026/04/07/world/iran-war-trump-news
+1523821,curl_cffi,,,43,YouTube,459,1,True,200,https://www.youtube.com/watch?v=dQw4w9WgXcQ
+774,curl_cffi,,,44,barrons,348,1,False,401,https://www.barrons.com/articles/micron-stock-price-memory-chips-trump-5c6f7870
+647,curl_cffi,,,45,lululemon,145,1,False,403,https://shop.lululemon.com/p/mens-jackets-and-hoodies-hoodies/Ease-The-Day-Hoodie/_/prod20009295
+0,curl_cffi,"HTTPError: Failed to perform, curl: (92) HTTP/2 stream 1 reset by server (error 0x2 INTERNAL_ERROR). See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,46,Best Buy,100,1,False,,https://www.bestbuy.com/site/apple-airpods-pro-2nd-generation-with-magsafe-case-usb-c-white/6447382.p?skuId=6447382
+9886,curl_cffi,,,47,adidas,347,1,False,403,https://www.adidas.com/us/men-shoes
+580564,curl_cffi,,,48,Ticketmaster,3512,1,True,200,https://www.ticketmaster.com/taylor-swift-tickets/artist/1094215
+5911,curl_cffi,,,49,Yellow Pages,74,1,False,403,https://www.yellowpages.com/chicago-il/restaurants
+613295,curl_cffi,,,50,steam,376,1,True,200,https://steamcommunity.com/market/
+865,curl_cffi,,,51,Airbnb,363,1,False,200,https://www.airbnb.com/s/Paris--France/homes
+8411,curl_cffi,,,52,Reddit,65,1,True,200,https://www.reddit.com/r/webscraping/
+3762,curl_cffi,,,53,autotrader,74,1,False,200,https://www.autotrader.com/cars-for-sale/vehicle/763249459
+152674,curl_cffi,,,54,axs,368,1,False,403,https://www.axs.com/events
+774,curl_cffi,,,55,reuters,70,1,False,401,https://www.reuters.com/
+19647,curl_cffi,,,56,realtor,937,1,False,429,https://www.realtor.com/realestateandhomes-search/Chicago_IL
+1481234,curl_cffi,,,57,Facebook,1151,1,True,200,https://www.facebook.com/NASA
+2395,curl_cffi,,,58,compass,380,1,False,202,https://www.compass.com/homes-for-sale/chicago-il/
+6092,curl_cffi,,,59,Congress.gov,142,1,False,403,https://www.congress.gov/bill/117th-congress/house-bill/3684
+1894,curl_cffi,,,60,ebay,208,1,False,403,https://www.ebay.com/p/2328090248
+1903,curl_cffi,,,61,walgreens,97,1,False,200,https://www.walgreens.com/search/results.jsp?term=ibuprofen
+5645,curl_cffi,,,62,ralphlauren,107,1,False,307,https://www.ralphlauren.com/men-clothing-button-down-shirts/garment-dyed-oxford-shirt/460022.html
+275565,curl_cffi,,,63,epicgames,1363,1,True,200,https://store.epicgames.com/en-US/
+1997,curl_cffi,,,64,imdb,682,1,False,202,https://www.imdb.com/chart/top/
+2322,curl_cffi,,,65,zara,105,1,False,200,https://www.zara.com/us/en/100-linen-zip-up-overshirt-p04410115.html
+324304,curl_cffi,,,66,github,928,1,True,200,https://github.com/facebook/react
+778,curl_cffi,,,67,tripadvisor,281,1,False,403,https://www.tripadvisor.com/Hotels-g35805-Chicago_Illinois-Hotels.html
+842,curl_cffi,,,68,yelp,158,1,False,403,https://www.yelp.com/search?find_desc=mexican+restuarant&find_loc=Chicago%2C+IL
+0,curl_cffi,"Timeout: Failed to perform, curl: (28) Failed to connect to www.baidu.com:443 after 21109 ms: Could not connect to server. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,35,baidu,21112,1,False,,https://www.baidu.com/s?wd=openai
+619,curl_cffi,,,70,marriott,136,1,False,403,https://www.marriott.com/en-us/hotels/nycmm-new-york-marriott-marquis/overview/
+10193,curl_cffi,,,69,heb,220,1,False,200,https://www.heb.com/category/shop/dairy-eggs/2863/490016
+124015,curl_cffi,,,71,bing,278,1,True,200,https://www.bing.com/search?q=openai
+872,curl_cffi,,,72,fang.com,2013,1,False,521,https://sh.esf.fang.com/
+2034640,curl_cffi,,,73,Leboncoin,2041,1,True,200,https://www.leboncoin.fr/c/voitures
+259758,curl_cffi,,,75,nordstrom,423,1,False,200,https://www.nordstrom.com/browse/women/clothing/dresses
+1259346,curl_cffi,,,76,Instacart,3396,1,True,200,https://www.instacart.com/store/costco/storefront
+313356,curl_cffi,,,77,temu,347,1,False,200,https://www.temu.com/60w-fast-charging-usb-to-type-c-cable-high-speed-data-sync-for-iphone-15-16-for--pro-for-ipad-for-samsung-for-xiaomi-other-devices-g-605554969821574.html
+1132,curl_cffi,,,78,hoka,342,1,False,403,https://www.hoka.com/en/us/mens-road/
+6101,curl_cffi,,,79,DigiKey,96,1,False,403,https://www.digikey.com/en/products/detail/texas-instruments/NE555P/277057
+991,curl_cffi,,,80,Trustpilot,61,1,False,403,https://www.trustpilot.com/review/amazon.com
+778,curl_cffi,,,81,marketwatch,78,1,False,401,https://www.marketwatch.com/investing/stock/aapl
+782,curl_cffi,,,82,saksfifthavenue,469,1,False,403,https://www.saksfifthavenue.com/product/polo-ralph-lauren-classic-cotton-poplin-sport-shirt-0400027276913.html
+489517,curl_cffi,,,83,LinkedIn,1437,1,True,200,https://www.linkedin.com/company/microsoft/
+841540,curl_cffi,,,84,Instagram,984,1,True,200,https://www.instagram.com/nasa/
+531,curl_cffi,,,85,aa,463,1,False,403,https://www.aa.com/homePage.do
+592,curl_cffi,,,86,lowes,812,1,False,403,https://www.lowes.com/pd/James-Martin-Vanities-Bristol-72-in-Whitewashed-Walnut-Undermount-Double-Sink-Bathroom-Vanity-with-Eternal-Jasmine-Pearl-Quartz-Top/5013813827
+479175,curl_cffi,,,87,emag,991,1,True,200,https://www.emag.ro/telefon-mobil-apple-iphone-17-256gb-5g-black-mg6j4zd-a/pd/DGX9FV3BM/
+2154,curl_cffi,,,88,Redfin,327,1,False,405,https://www.redfin.com/city/30749/NY/New-York
+5913,curl_cffi,,,89,wayfair,606,1,False,429,https://www.wayfair.com/furniture/sb0/sofas-c413892.html
+6017,curl_cffi,,,90,ZipRecruiter,99,1,False,403,https://www.ziprecruiter.com/Jobs/Software-Engineer
+6102,curl_cffi,,,91,stockx,132,1,False,403,https://stockx.com/air-jordan-5-retro-black-university-blue-2026
+433176,curl_cffi,,,92,asda,1004,1,True,200,https://www.asda.com/groceries/product/frozen-waffles-shapes-wedges/mccain-potato-smiles-454g/478142
+584,curl_cffi,,,93,farfetch,130,1,False,403,https://www.farfetch.com/shopping/women/dresses-1/items.aspx
+779,curl_cffi,,,94,neimanmarcus,411,1,False,403,https://www.neimanmarcus.com/p/gorski-reversible-toscana-lamb-shearling-jacket-prod282500173
+518493,curl_cffi,,,95,walmart,1100,1,True,200,https://www.walmart.com/ip/Nike-Men-s-Short-Sleeve-Just-Do-It-Swoosh-Graphic-Active-T-Shirt-Navy-L/2501897203
+551,curl_cffi,,,96,Apartments.com,1034,1,False,403,https://www.apartments.com/new-york-ny/
+538,curl_cffi,,,97,tesla,303,1,False,403,https://www.tesla.com/modely
+12720,curl_cffi,,,98,louisvuitton,188,1,False,403,https://us.louisvuitton.com/eng-us/products/lv-tilted-sneaker-nvprod7310009v/1AJS39
+2883828,curl_cffi,,,99,costco,108,1,True,200,https://www.costco.com/laptops.html
+773,curl_cffi,,,74,traveloka,22739,1,False,403,https://www.traveloka.com/en-id/hotel/indonesia/region/bali-102746
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.mouser.com/ProductDetail/DFRobot/FIT1030?qs=6avfeC6zeS76UUpWZZX%252B0w%3D%3D
+Call log:
+  - navigating to ""https://www.mouser.com/ProductDetail/DFRobot/FIT1030?qs=6avfeC6zeS76UUpWZZX%252B0w%3D%3D"", waiting until ""domcontentloaded""
+",,0,mouser,391,1,False,,https://www.mouser.com/ProductDetail/DFRobot/FIT1030?qs=6avfeC6zeS76UUpWZZX%252B0w%3D%3D
+314,playwright,,,1,ysl,2529,1,False,403,https://www.ysl.com/en-us/shop-women/handbags
+115209,playwright,,,2,buybuybaby,2654,1,False,200,https://buybuybaby.bedbathandbeyond.com/Baby/Cloud-Muslin-Sage-WHite-5pc-Bedding-Set-Levtex-Baby/43435980/product.html
+45363,playwright,,,3,Zoopla,2585,1,False,403,https://www.zoopla.co.uk/for-sale/property/london/
+1527,playwright,,,4,StubHub,2663,1,False,403,https://www.stubhub.com/taylor-swift-tickets
+1039743,playwright,,,5,binance,3101,1,True,202,https://www.binance.com/en/markets/overview
+2224,playwright,,,6,homedepot,2826,1,False,403,https://www.homedepot.com/p/Milwaukee-M18-FUEL-18-Volt-Lithium-Ion-Brushless-Cordless-Gen-II-18-Gauge-Brad-Nailer-Tool-Only-2746-20/309752194
+4292,playwright,,,8,seek,2571,1,False,403,https://www.seek.com.au/software-engineer-jobs
+3494,playwright,,,9,Amazon,2477,1,False,200,https://www.amazon.com/Combination-Lock-Shackle-Security-Mounting-Bicycle-Secure/dp/B08KCWFMRS
+7617,playwright,,,10,sallybeauty,2963,1,False,200,https://www.sallybeauty.com/hair-color/
+901692,playwright,,,7,roblox,8611,1,True,200,https://www.roblox.com/discover
+1565,playwright,,,11,allegro,3023,1,False,403,https://allegro.pl/oferta/bukiet-roz-roze-sztuczne-kwiaty-jak-zywe-prezent-walentynki-piekne-mydlane-16842279548
+1608828,playwright,,,13,Pinterest,4268,1,True,200,https://www.pinterest.com/nasa/
+475720,playwright,,,14,booking.com,3309,1,True,202,https://www.booking.com/hotel/us/the-plaza.html
+5606,playwright,,,15,crunchbase,2417,1,False,403,https://www.crunchbase.com/organization/string-ai-5443
+12620,playwright,,,16,zoominfo,4843,1,False,403,https://www.zoominfo.com/c/microsoft/24904409
+0,playwright,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.tiktok.com/@nba
+Call log:
+  - navigating to ""https://www.tiktok.com/@nba"", waiting until ""domcontentloaded""
+",,12,TikTok,21246,1,False,,https://www.tiktok.com/@nba
+65782,playwright,,,17,chewy,5445,1,False,403,https://www.chewy.com/b/dry-food-294
+45266,playwright,,,18,Idealista,2601,1,False,403,https://www.idealista.com/venta-viviendas/madrid-madrid/
+7545,playwright,,,19,Skyscanner,2610,1,False,200,https://www.skyscanner.net/transport/flights/nyca/lond/
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.nvidia.com/en-us/shop/
+Call log:
+  - navigating to ""https://www.nvidia.com/en-us/shop/"", waiting until ""domcontentloaded""
+",,21,nvidia,387,1,False,,https://www.nvidia.com/en-us/shop/
+23336,playwright,,,20,cargurus,2306,1,False,406,https://www.cargurus.com/details/440130010
+1528,playwright,,,23,wsj,2385,1,False,401,https://www.wsj.com/livecoverage/iran-war-2026-trump-deadline-latest-news
+1087,playwright,,,22,pokemoncenter,2841,1,False,200,https://www.pokemoncenter.com/category/plush
+5090,playwright,,,25,cars.com,2533,1,False,403,https://www.cars.com/vehicledetail/31cd78d0-912d-4453-8a36-11d2714eb76e/
+2878,playwright,,,26,g2,2445,1,False,403,https://www.g2.com/categories/emerging-ai-software?order=g2_score&page=92&_pjax=%23ajax-container#product-list
+1562,playwright,,,27,monster,2309,1,False,403,https://www.monster.com/jobs/search?q=Software+Engineer&where=New+York%2C+NY&page=1&so=m.h.s
+178525,playwright,,,24,hilton,9272,1,False,403,https://www.hilton.com/en/hotels/nycnhhh-new-york-hilton-midtown/
+1438,playwright,,,29,dicks,2998,1,False,403,https://www.dickssportinggoods.com/f/mens-running-shoes
+2749052,playwright,,,30,Foot Locker,4376,1,True,200,https://www.footlocker.com/category/mens/shoes.html
+759084,playwright,,,31,Yahoo Finance,5583,1,True,200,https://finance.yahoo.com/quote/AAPL/
+13305633,playwright,,,28,enel,18786,1,True,200,https://jobs.enel.com/
+923,playwright,,,32,rvtrader,5106,1,False,403,https://www.rvtrader.com/
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.opentable.com/metro/chicago-restaurants
+Call log:
+  - navigating to ""https://www.opentable.com/metro/chicago-restaurants"", waiting until ""domcontentloaded""
+",,34,opentable,176,1,False,,https://www.opentable.com/metro/chicago-restaurants
+6650,playwright,,,33,Google Search,4033,1,True,200,https://www.google.com/search?q=openai
+1494,playwright,,,36,SeatGeek,2326,1,False,403,https://seatgeek.com/taylor-swift-tickets
+335,playwright,,,37,kroger,2511,1,False,403,https://www.kroger.com/p/kroger-vitamin-d-whole-milk/0001111041700
+6015,playwright,,,38,Capterra,2432,1,False,403,https://www.capterra.com/project-management-software/
+35613,playwright,,,39,indeed,2447,1,False,403,https://www.indeed.com/jobs?q=software+engineer&l=New+York
+3266,playwright,,,40,autozone,2701,1,False,403,https://www.autozone.com/p/valvoline-motor-oil-vv179/539362
+8001,playwright,,,41,Kayak,2512,1,False,200,https://www.kayak.com/flights/NYC-CHI
+1519,playwright,,,42,nytimes,2238,1,False,403,https://www.nytimes.com/live/2026/04/07/world/iran-war-trump-news
+0,playwright,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.baidu.com/s?wd=openai
+Call log:
+  - navigating to ""https://www.baidu.com/s?wd=openai"", waiting until ""domcontentloaded""
+",,35,baidu,21174,1,False,,https://www.baidu.com/s?wd=openai
+1538,playwright,,,44,barrons,2765,1,False,401,https://www.barrons.com/articles/micron-stock-price-memory-chips-trump-5c6f7870
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://shop.lululemon.com/p/mens-jackets-and-hoodies-hoodies/Ease-The-Day-Hoodie/_/prod20009295
+Call log:
+  - navigating to ""https://shop.lululemon.com/p/mens-jackets-and-hoodies-hoodies/Ease-The-Day-Hoodie/_/prod20009295"", waiting until ""domconten",,45,lululemon,269,1,False,,https://shop.lululemon.com/p/mens-jackets-and-hoodies-hoodies/Ease-The-Day-Hoodie/_/prod20009295
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.bestbuy.com/site/apple-airpods-pro-2nd-generation-with-magsafe-case-usb-c-white/6447382.p?skuId=6447382
+Call log:
+  - navigating to ""https://www.bestbuy.com/site/apple-airpods-pro-2nd-generation-with-magsafe-case-usb-c-white/6447382.p?sk",,46,Best Buy,220,1,False,,https://www.bestbuy.com/site/apple-airpods-pro-2nd-generation-with-magsafe-case-usb-c-white/6447382.p?skuId=6447382
+1631426,playwright,,,43,YouTube,5533,1,True,200,https://www.youtube.com/watch?v=dQw4w9WgXcQ
+9150,playwright,,,47,adidas,2588,1,False,403,https://www.adidas.com/us/men-shoes
+45040,playwright,,,48,Ticketmaster,2608,1,False,403,https://www.ticketmaster.com/taylor-swift-tickets/artist/1094215
+45071,playwright,,,49,Yellow Pages,2931,1,False,403,https://www.yellowpages.com/chicago-il/restaurants
+914356,playwright,,,51,Airbnb,2745,1,True,200,https://www.airbnb.com/s/Paris--France/homes
+189954,playwright,,,52,Reddit,2240,1,False,200,https://www.reddit.com/r/webscraping/
+247637,playwright,,,50,steam,5914,1,True,200,https://steamcommunity.com/market/
+4444,playwright,,,53,autotrader,2461,1,False,200,https://www.autotrader.com/cars-for-sale/vehicle/763249459
+153526,playwright,,,54,axs,2768,1,False,403,https://www.axs.com/events
+1468,playwright,,,55,reuters,2271,1,False,401,https://www.reuters.com/
+19955,playwright,,,56,realtor,5363,1,False,429,https://www.realtor.com/realestateandhomes-search/Chicago_IL
+1690988,playwright,,,57,Facebook,4181,1,True,200,https://www.facebook.com/NASA
+45396,playwright,,,59,Congress.gov,2488,1,False,403,https://www.congress.gov/bill/117th-congress/house-bill/3684
+0,playwright,Error: Page.content: Unable to retrieve content because the page is navigating and changing the content.,,58,compass,4180,1,False,,https://www.compass.com/homes-for-sale/chicago-il/
+1739,playwright,,,60,ebay,2221,1,False,403,https://www.ebay.com/p/2328090248
+0,playwright,Error: Page.content: Unable to retrieve content because the page is navigating and changing the content.,,61,walgreens,3206,1,False,,https://www.walgreens.com/search/results.jsp?term=ibuprofen
+11510,playwright,,,62,ralphlauren,4303,1,False,307,https://www.ralphlauren.com/men-clothing-button-down-shirts/garment-dyed-oxford-shirt/460022.html
+26471,playwright,,,63,epicgames,2435,1,False,403,https://store.epicgames.com/en-US/
+335,playwright,,,65,zara,2237,1,False,403,https://www.zara.com/us/en/100-linen-zip-up-overshirt-p04410115.html
+117,playwright,,,64,imdb,2861,1,False,403,https://www.imdb.com/chart/top/
+1518,playwright,,,67,tripadvisor,2586,1,False,403,https://www.tripadvisor.com/Hotels-g35805-Chicago_Illinois-Hotels.html
+450142,playwright,,,66,github,3545,1,True,200,https://github.com/facebook/react
+1605,playwright,,,68,yelp,2324,1,False,403,https://www.yelp.com/search?find_desc=mexican+restuarant&find_loc=Chicago%2C+IL
+654,playwright,,,69,heb,2791,1,False,200,https://www.heb.com/category/shop/dairy-eggs/2863/490016
+348,playwright,,,70,marriott,2205,1,False,403,https://www.marriott.com/en-us/hotels/nycmm-new-york-marriott-marquis/overview/
+304882,playwright,,,71,bing,2680,1,True,200,https://www.bing.com/search?q=openai
+1480,playwright,,,73,Leboncoin,2341,1,False,403,https://www.leboncoin.fr/c/voitures
+63721,playwright,,,72,fang.com,4776,1,False,521,https://sh.esf.fang.com/
+1520,playwright,,,74,traveloka,2317,1,False,403,https://www.traveloka.com/en-id/hotel/indonesia/region/bali-102746
+125917,playwright,,,75,nordstrom,2986,1,False,200,https://www.nordstrom.com/browse/women/clothing/dresses
+420976,playwright,,,77,temu,2470,1,False,200,https://www.temu.com/60w-fast-charging-usb-to-type-c-cable-high-speed-data-sync-for-iphone-15-16-for--pro-for-ipad-for-samsung-for-xiaomi-other-devices-g-605554969821574.html
+11727,playwright,,,78,hoka,2292,1,False,406,https://www.hoka.com/en/us/mens-road/
+1320608,playwright,,,76,Instacart,8508,1,True,200,https://www.instacart.com/store/costco/storefront
+45396,playwright,,,79,DigiKey,2466,1,False,403,https://www.digikey.com/en/products/detail/texas-instruments/NE555P/277057
+429,playwright,,,80,Trustpilot,2191,1,False,403,https://www.trustpilot.com/review/amazon.com
+1513,playwright,,,81,marketwatch,2274,1,False,401,https://www.marketwatch.com/investing/stock/aapl
+1564,playwright,,,82,saksfifthavenue,2824,1,False,403,https://www.saksfifthavenue.com/product/polo-ralph-lauren-classic-cotton-poplin-sport-shirt-0400027276913.html
+512343,playwright,,,83,LinkedIn,4028,1,True,200,https://www.linkedin.com/company/microsoft/
+938104,playwright,,,84,Instagram,3592,1,True,200,https://www.instagram.com/nasa/
+299,playwright,,,85,aa,2273,1,False,403,https://www.aa.com/homePage.do
+436,playwright,,,86,lowes,2194,1,False,403,https://www.lowes.com/pd/James-Martin-Vanities-Bristol-72-in-Whitewashed-Walnut-Undermount-Double-Sink-Bathroom-Vanity-with-Eternal-Jasmine-Pearl-Quartz-Top/5013813827
+581,playwright,,,87,emag,2518,1,False,410,https://www.emag.ro/telefon-mobil-apple-iphone-17-256gb-5g-black-mg6j4zd-a/pd/DGX9FV3BM/
+2019,playwright,,,88,Redfin,2446,1,False,429,https://www.redfin.com/city/30749/NY/New-York
+11371,playwright,,,89,wayfair,4570,1,False,429,https://www.wayfair.com/furniture/sb0/sofas-c413892.html
+45349,playwright,,,90,ZipRecruiter,2657,1,False,403,https://www.ziprecruiter.com/Jobs/Software-Engineer
+76305,playwright,,,91,stockx,2368,1,False,403,https://stockx.com/air-jordan-5-retro-black-university-blue-2026
+13450,playwright,,,92,asda,2665,1,False,403,https://www.asda.com/groceries/product/frozen-waffles-shapes-wedges/mccain-potato-smiles-454g/478142
+327,playwright,,,93,farfetch,2219,1,False,403,https://www.farfetch.com/shopping/women/dresses-1/items.aspx
+1543,playwright,,,94,neimanmarcus,2610,1,False,403,https://www.neimanmarcus.com/p/gorski-reversible-toscana-lamb-shearling-jacket-prod282500173
+17612,playwright,,,95,walmart,3114,1,False,200,https://www.walmart.com/ip/Nike-Men-s-Short-Sleeve-Just-Do-It-Swoosh-Graphic-Active-T-Shirt-Navy-L/2501897203
+308,playwright,,,96,Apartments.com,2504,1,False,403,https://www.apartments.com/new-york-ny/
+297,playwright,,,97,tesla,2209,1,False,403,https://www.tesla.com/modely
+12493,playwright,,,98,louisvuitton,2343,1,False,403,https://us.louisvuitton.com/eng-us/products/lv-tilted-sneaker-nvprod7310009v/1AJS39
+2918374,playwright,,,99,costco,5072,1,True,200,https://www.costco.com/laptops.html
+14744,crawl4ai,"Blocked by anti-bot protection: Access Denied on short page (HTTP 403, 14744 bytes)",,0,mouser,815,1,False,403,https://www.mouser.com/ProductDetail/DFRobot/FIT1030?qs=6avfeC6zeS76UUpWZZX%252B0w%3D%3D
+318,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,1,ysl,825,1,False,403,https://www.ysl.com/en-us/shop-women/handbags
+387,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,2,buybuybaby,421,1,False,403,https://buybuybaby.bedbathandbeyond.com/Baby/Cloud-Muslin-Sage-WHite-5pc-Bedding-Set-Levtex-Baby/43435980/product.html
+1527,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,4,StubHub,667,1,False,403,https://www.stubhub.com/taylor-swift-tickets
+44996,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,3,Zoopla,1096,1,False,403,https://www.zoopla.co.uk/for-sale/property/london/
+15958,crawl4ai,Blocked by anti-bot protection: Structural: no <body> tag (15958 bytes),,5,binance,749,1,True,202,https://www.binance.com/en/markets/overview
+2224,crawl4ai,Blocked by anti-bot protection: HTTP 403 with HTML content (2224 bytes),,6,homedepot,741,1,False,403,https://www.homedepot.com/p/Milwaukee-M18-FUEL-18-Volt-Lithium-Ion-Brushless-Cordless-Gen-II-18-Gauge-Brad-Nailer-Tool-Only-2746-20/309752194
+51124,crawl4ai,,,8,seek,1234,1,False,403,https://www.seek.com.au/software-engineer-jobs
+3494,crawl4ai,,,9,Amazon,763,1,False,200,https://www.amazon.com/Combination-Lock-Shackle-Security-Mounting-Bicycle-Secure/dp/B08KCWFMRS
+6835,crawl4ai,Blocked by anti-bot protection: PerimeterX block,,10,sallybeauty,1064,1,False,200,https://www.sallybeauty.com/hair-color/
+1565,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,11,allegro,1000,1,False,403,https://allegro.pl/oferta/bukiet-roz-roze-sztuczne-kwiaty-jak-zywe-prezent-walentynki-piekne-mydlane-16842279548
+85988,crawl4ai,,,7,roblox,5478,1,True,200,https://www.roblox.com/discover
+1609394,crawl4ai,,,13,Pinterest,2159,1,True,200,https://www.pinterest.com/nasa/
+461,crawl4ai,Blocked by anti-bot protection: Structural: no <body> tag (461 bytes),,14,booking.com,1570,1,False,202,https://www.booking.com/hotel/us/the-plaza.html
+720144,crawl4ai,,,15,crunchbase,1577,1,True,200,https://www.crunchbase.com/organization/string-ai-5443
+6816,crawl4ai,Blocked by anti-bot protection: PerimeterX block,,16,zoominfo,601,1,False,403,https://www.zoominfo.com/c/microsoft/24904409
+937,crawl4ai,Blocked by anti-bot protection: HTTP 429 Too Many Requests,,17,chewy,3558,1,False,429,https://www.chewy.com/b/dry-food-294
+44923,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,18,Idealista,786,1,False,403,https://www.idealista.com/venta-viviendas/madrid-madrid/
+7477,crawl4ai,,,19,Skyscanner,813,1,False,200,https://www.skyscanner.net/transport/flights/nyca/lond/
+3557,crawl4ai,,,20,cargurus,1599,1,False,200,https://www.cargurus.com/details/440130010
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.nvidia.com/en-us/shop/
+Call log:
+  - navigating to ""https://ww",,21,nvidia,498,1,False,500,https://www.nvidia.com/en-us/shop/
+6031,crawl4ai,Blocked by anti-bot protection: Akamai challenge (Pardon Our Interruption),,22,pokemoncenter,946,1,False,200,https://www.pokemoncenter.com/category/plush
+1528,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,23,wsj,714,1,False,401,https://www.wsj.com/livecoverage/iran-war-2026-trump-deadline-latest-news
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.tiktok.com/@nba
+Call log:
+  - navigating to ""https://www.tikto",,12,TikTok,21228,1,False,500,https://www.tiktok.com/@nba
+45137,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,25,cars.com,1187,1,False,403,https://www.cars.com/vehicledetail/31cd78d0-912d-4453-8a36-11d2714eb76e/
+171405,crawl4ai,Blocked by anti-bot protection: HTTP 403 with HTML content (171405 bytes),,24,hilton,6969,1,False,403,https://www.hilton.com/en/hotels/nycnhhh-new-york-hilton-midtown/
+2878,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,26,g2,1444,1,False,403,https://www.g2.com/categories/emerging-ai-software?order=g2_score&page=92&_pjax=%23ajax-container#product-list
+1562,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,27,monster,1176,1,False,403,https://www.monster.com/jobs/search?q=Software+Engineer&where=New+York%2C+NY&page=1&so=m.h.s
+1465,crawl4ai,Blocked by anti-bot protection: HTTP 403 with HTML content (1465 bytes),,29,dicks,789,1,False,403,https://www.dickssportinggoods.com/f/mens-running-shoes
+2739787,crawl4ai,,,30,Foot Locker,3362,1,True,200,https://www.footlocker.com/category/mens/shoes.html
+13297469,crawl4ai,,,28,enel,11183,1,True,200,https://jobs.enel.com/
+11956,crawl4ai,,,32,rvtrader,2489,1,False,405,https://www.rvtrader.com/
+1456627,crawl4ai,,,31,Yahoo Finance,11666,1,True,200,https://finance.yahoo.com/quote/AAPL/
+318,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,34,opentable,583,1,False,403,https://www.opentable.com/metro/chicago-restaurants
+1591369,crawl4ai,,,33,Google Search,4573,1,True,200,https://www.google.com/search?q=openai
+1494,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,36,SeatGeek,536,1,False,403,https://seatgeek.com/taylor-swift-tickets
+659022,crawl4ai,,,37,kroger,6663,1,True,200,https://www.kroger.com/p/kroger-vitamin-d-whole-milk/0001111041700
+66953,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,38,Capterra,1237,1,False,403,https://www.capterra.com/project-management-software/
+39055,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,39,indeed,949,1,False,403,https://www.indeed.com/jobs?q=software+engineer&l=New+York
+2889,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,40,autozone,1424,1,False,403,https://www.autozone.com/p/valvoline-motor-oil-vv179/539362
+1665920,crawl4ai,,,41,Kayak,4063,1,True,200,https://www.kayak.com/flights/NYC-CHI
+1519,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,42,nytimes,961,1,False,403,https://www.nytimes.com/live/2026/04/07/world/iran-war-trump-news
+1537941,crawl4ai,,,43,YouTube,2932,1,True,200,https://www.youtube.com/watch?v=dQw4w9WgXcQ
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.baidu.com/s?wd=openai
+Call log:
+  - navigating to ""https://www",,35,baidu,22041,1,False,500,https://www.baidu.com/s?wd=openai
+365,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,45,lululemon,511,1,False,403,https://shop.lululemon.com/p/mens-jackets-and-hoodies-hoodies/Ease-The-Day-Hoodie/_/prod20009295
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.bestbuy.com/site/apple-airpods-pro-2nd-generation-with-magsafe",,46,Best Buy,252,1,False,500,https://www.bestbuy.com/site/apple-airpods-pro-2nd-generation-with-magsafe-case-usb-c-white/6447382.p?skuId=6447382
+1538,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,44,barrons,1449,1,False,401,https://www.barrons.com/articles/micron-stock-price-memory-chips-trump-5c6f7870
+10813,crawl4ai,Blocked by anti-bot protection: HTTP 403 with HTML content (10813 bytes),,47,adidas,1335,1,False,403,https://www.adidas.com/us/men-shoes
+44915,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,49,Yellow Pages,830,1,False,403,https://www.yellowpages.com/chicago-il/restaurants
+247862,crawl4ai,,,50,steam,2078,1,True,200,https://steamcommunity.com/market/
+559907,crawl4ai,,,51,Airbnb,2373,1,True,200,https://www.airbnb.com/s/Paris--France/homes
+566563,crawl4ai,,,48,Ticketmaster,6700,1,True,200,https://www.ticketmaster.com/taylor-swift-tickets/artist/1094215
+4468,crawl4ai,,,53,autotrader,835,1,False,200,https://www.autotrader.com/cars-for-sale/vehicle/763249459
+572230,crawl4ai,,,52,Reddit,2513,1,True,200,https://www.reddit.com/r/webscraping/
+153009,crawl4ai,,,54,axs,1214,1,False,403,https://www.axs.com/events
+1468,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,55,reuters,1017,1,False,401,https://www.reuters.com/
+20074,crawl4ai,Blocked by anti-bot protection: HTTP 429 Too Many Requests,,56,realtor,3764,1,False,429,https://www.realtor.com/realestateandhomes-search/Chicago_IL
+1613904,crawl4ai,,,57,Facebook,4012,1,True,200,https://www.facebook.com/NASA
+2393,crawl4ai,,,58,compass,1683,1,False,202,https://www.compass.com/homes-for-sale/chicago-il/
+1739,crawl4ai,Blocked by anti-bot protection: HTTP 403 with HTML content (1739 bytes),,60,ebay,426,1,False,403,https://www.ebay.com/p/2328090248
+45051,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,59,Congress.gov,1060,1,False,403,https://www.congress.gov/bill/117th-congress/house-bill/3684
+1910,crawl4ai,"Blocked by anti-bot protection: Structural: minimal_text, no_content_elements, script_heavy_shell (1910 bytes, 0 chars visible)",,61,walgreens,747,1,False,200,https://www.walgreens.com/search/results.jsp?term=ibuprofen
+8910,crawl4ai,Blocked by anti-bot protection: PerimeterX block,,62,ralphlauren,939,1,False,307,https://www.ralphlauren.com/men-clothing-button-down-shirts/garment-dyed-oxford-shirt/460022.html
+1995,crawl4ai,,,64,imdb,1605,1,False,202,https://www.imdb.com/chart/top/
+255113,crawl4ai,,,63,epicgames,3505,1,True,200,https://store.epicgames.com/en-US/
+891167,crawl4ai,,,65,zara,4242,1,True,200,https://www.zara.com/us/en/100-linen-zip-up-overshirt-p04410115.html
+449809,crawl4ai,,,66,github,3100,1,True,200,https://github.com/facebook/react
+1605,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,68,yelp,387,1,False,403,https://www.yelp.com/search?find_desc=mexican+restuarant&find_loc=Chicago%2C+IL
+1536,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,67,tripadvisor,1227,1,False,403,https://www.tripadvisor.com/Hotels-g35805-Chicago_Illinois-Hotels.html
+10070,crawl4ai,Blocked by anti-bot protection: Akamai challenge (Pardon Our Interruption),,69,heb,685,1,False,200,https://www.heb.com/category/shop/dairy-eggs/2863/490016
+348,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,70,marriott,397,1,False,403,https://www.marriott.com/en-us/hotels/nycmm-new-york-marriott-marquis/overview/
+121041,crawl4ai,,,71,bing,1001,1,True,200,https://www.bing.com/search?q=openai
+1480,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,73,Leboncoin,1255,1,False,403,https://www.leboncoin.fr/c/voitures
+1520,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,74,traveloka,489,1,False,403,https://www.traveloka.com/en-id/hotel/indonesia/region/bali-102746
+25864,crawl4ai,"Blocked by anti-bot protection: Structural: minimal_text, no_content_elements, script_heavy_shell (25864 bytes, 0 chars visible)",,72,fang.com,3241,1,False,521,https://sh.esf.fang.com/
+254557,crawl4ai,,,75,nordstrom,1532,1,False,200,https://www.nordstrom.com/browse/women/clothing/dresses
+316249,crawl4ai,,,77,temu,1445,1,False,200,https://www.temu.com/60w-fast-charging-usb-to-type-c-cable-high-speed-data-sync-for-iphone-15-16-for--pro-for-ipad-for-samsung-for-xiaomi-other-devices-g-605554969821574.html
+1895,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,78,hoka,720,1,False,403,https://www.hoka.com/en/us/mens-road/
+45057,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,79,DigiKey,1239,1,False,403,https://www.digikey.com/en/products/detail/texas-instruments/NE555P/277057
+1088,crawl4ai,Blocked by anti-bot protection: HTTP 403 with HTML content (1088 bytes),,80,Trustpilot,1193,1,False,403,https://www.trustpilot.com/review/amazon.com
+1513,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,81,marketwatch,1340,1,False,401,https://www.marketwatch.com/investing/stock/aapl
+1308952,crawl4ai,,,76,Instacart,8122,1,True,200,https://www.instacart.com/store/costco/storefront
+1564,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,82,saksfifthavenue,1653,1,False,403,https://www.saksfifthavenue.com/product/polo-ralph-lauren-classic-cotton-poplin-sport-shirt-0400027276913.html
+844848,crawl4ai,,,84,Instagram,1815,1,True,200,https://www.instagram.com/nasa/
+299,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,85,aa,567,1,False,403,https://www.aa.com/homePage.do
+504895,crawl4ai,,,83,LinkedIn,3461,1,True,200,https://www.linkedin.com/company/microsoft/
+436,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,86,lowes,840,1,False,403,https://www.lowes.com/pd/James-Martin-Vanities-Bristol-72-in-Whitewashed-Walnut-Undermount-Double-Sink-Bathroom-Vanity-with-Eternal-Jasmine-Pearl-Quartz-Top/5013813827
+11928,crawl4ai,,,88,Redfin,750,1,False,405,https://www.redfin.com/city/30749/NY/New-York
+9354,crawl4ai,Blocked by anti-bot protection: HTTP 429 Too Many Requests,,89,wayfair,1596,1,False,429,https://www.wayfair.com/furniture/sb0/sofas-c413892.html
+504616,crawl4ai,,,87,emag,3302,1,True,200,https://www.emag.ro/telefon-mobil-apple-iphone-17-256gb-5g-black-mg6j4zd-a/pd/DGX9FV3BM/
+45186,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,90,ZipRecruiter,1306,1,False,403,https://www.ziprecruiter.com/Jobs/Software-Engineer
+45048,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,91,stockx,1202,1,False,403,https://stockx.com/air-jordan-5-retro-black-university-blue-2026
+327,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,93,farfetch,562,1,False,403,https://www.farfetch.com/shopping/women/dresses-1/items.aspx
+1543,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,94,neimanmarcus,1640,1,False,403,https://www.neimanmarcus.com/p/gorski-reversible-toscana-lamb-shearling-jacket-prod282500173
+16181,crawl4ai,Blocked by anti-bot protection: PerimeterX block,,95,walmart,1585,1,False,200,https://www.walmart.com/ip/Nike-Men-s-Short-Sleeve-Just-Do-It-Swoosh-Graphic-Active-T-Shirt-Navy-L/2501897203
+308,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,96,Apartments.com,810,1,False,403,https://www.apartments.com/new-york-ny/
+297,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,97,tesla,517,1,False,403,https://www.tesla.com/modely
+12519,crawl4ai,"Blocked by anti-bot protection: Access Denied on short page (HTTP 403, 12519 bytes)",,98,louisvuitton,860,1,False,403,https://us.louisvuitton.com/eng-us/products/lv-tilted-sneaker-nvprod7310009v/1AJS39
+619570,crawl4ai,,,92,asda,7484,1,True,200,https://www.asda.com/groceries/product/frozen-waffles-shapes-wedges/mccain-potato-smiles-454g/478142
+2882079,crawl4ai,,,99,costco,3235,1,True,200,https://www.costco.com/laptops.html
+2695,scrapling,,,0,mouser,5912,1,False,200,https://www.mouser.com/ProductDetail/DFRobot/FIT1030?qs=6avfeC6zeS76UUpWZZX%252B0w%3D%3D
+2689,scrapling,,,1,ysl,6110,1,False,200,https://www.ysl.com/en-us/shop-women/handbags
+2732,scrapling,,,2,buybuybaby,7745,1,False,200,https://buybuybaby.bedbathandbeyond.com/Baby/Cloud-Muslin-Sage-WHite-5pc-Bedding-Set-Levtex-Baby/43435980/product.html
+45354,scrapling,,,3,Zoopla,10583,1,False,403,https://www.zoopla.co.uk/for-sale/property/london/
+1523,scrapling,,,4,StubHub,5852,1,False,403,https://www.stubhub.com/taylor-swift-tickets
+1039665,scrapling,,,5,binance,8336,1,True,200,https://www.binance.com/en/markets/overview
+2496,scrapling,,,6,homedepot,6876,1,False,200,https://www.homedepot.com/p/Milwaukee-M18-FUEL-18-Volt-Lithium-Ion-Brushless-Cordless-Gen-II-18-Gauge-Brad-Nailer-Tool-Only-2746-20/309752194
+51328,scrapling,,,8,seek,8445,1,False,403,https://www.seek.com.au/software-engineer-jobs
+898593,scrapling,,,7,roblox,10800,1,True,200,https://www.roblox.com/discover
+2690336,scrapling,,,9,Amazon,12801,1,True,200,https://www.amazon.com/Combination-Lock-Shackle-Security-Mounting-Bicycle-Secure/dp/B08KCWFMRS
+9207,scrapling,,,10,sallybeauty,12773,1,False,200,https://www.sallybeauty.com/hair-color/
+1593,scrapling,,,11,allegro,6071,1,False,403,https://allegro.pl/oferta/bukiet-roz-roze-sztuczne-kwiaty-jak-zywe-prezent-walentynki-piekne-mydlane-16842279548
+1721688,scrapling,,,13,Pinterest,7283,1,True,200,https://www.pinterest.com/nasa/
+290994,scrapling,,,14,booking.com,5197,1,True,200,https://www.booking.com/hotel/us/the-plaza.html
+10331,scrapling,,,15,crunchbase,6773,1,False,403,https://www.crunchbase.com/organization/string-ai-5443
+11833,scrapling,,,16,zoominfo,8291,1,False,403,https://www.zoominfo.com/c/microsoft/24904409
+1789291,scrapling,,,17,chewy,11652,1,False,429,https://www.chewy.com/b/dry-food-294
+45253,scrapling,,,18,Idealista,7026,1,False,403,https://www.idealista.com/venta-viviendas/madrid-madrid/
+715864,scrapling,,,19,Skyscanner,8031,1,True,200,https://www.skyscanner.net/transport/flights/nyca/lond/
+23194,scrapling,,,20,cargurus,4773,1,False,406,https://www.cargurus.com/details/440130010
+0,scrapling,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.tiktok.com/@nba
+Call log:
+  - navigating to ""https://www.tiktok.com/@nba"", waiting until ""load""
+",,12,TikTok,68181,1,False,,https://www.tiktok.com/@nba
+619699,scrapling,,,21,nvidia,7589,1,True,200,https://www.nvidia.com/en-us/shop/
+1882,scrapling,,,22,pokemoncenter,7659,1,False,200,https://www.pokemoncenter.com/category/plush
+1546,scrapling,,,23,wsj,6641,1,False,401,https://www.wsj.com/livecoverage/iran-war-2026-trump-deadline-latest-news
+2594,scrapling,,,24,hilton,5676,1,False,200,https://www.hilton.com/en/hotels/nycnhhh-new-york-hilton-midtown/
+2878,scrapling,,,26,g2,5195,1,False,403,https://www.g2.com/categories/emerging-ai-software?order=g2_score&page=92&_pjax=%23ajax-container#product-list
+45465,scrapling,,,25,cars.com,8338,1,False,403,https://www.cars.com/vehicledetail/31cd78d0-912d-4453-8a36-11d2714eb76e/
+280956,scrapling,,,27,monster,6605,1,True,200,https://www.monster.com/jobs/search?q=Software+Engineer&where=New+York%2C+NY&page=1&so=m.h.s
+1566,scrapling,,,29,dicks,5605,1,False,403,https://www.dickssportinggoods.com/f/mens-running-shoes
+13288213,scrapling,,,28,enel,14887,1,True,200,https://jobs.enel.com/
+2778255,scrapling,,,30,Foot Locker,17459,1,True,200,https://www.footlocker.com/category/mens/shoes.html
+11882,scrapling,,,32,rvtrader,8512,1,False,405,https://www.rvtrader.com/
+835017,scrapling,,,31,Yahoo Finance,34653,1,True,200,https://finance.yahoo.com/quote/AAPL/
+2622392,scrapling,,,33,Google Search,13931,1,True,200,https://www.google.com/search?q=openai
+318,scrapling,,,34,opentable,5542,1,False,403,https://www.opentable.com/metro/chicago-restaurants
+1540,scrapling,,,36,SeatGeek,4861,1,False,403,https://seatgeek.com/taylor-swift-tickets
+684424,scrapling,,,37,kroger,11166,1,True,200,https://www.kroger.com/p/kroger-vitamin-d-whole-milk/0001111041700
+1720257,scrapling,,,38,Capterra,9175,1,True,200,https://www.capterra.com/project-management-software/
+1125423,scrapling,,,39,indeed,7651,1,True,200,https://www.indeed.com/jobs?q=software+engineer&l=New+York
+4156,scrapling,,,40,autozone,6070,1,False,403,https://www.autozone.com/p/valvoline-motor-oil-vv179/539362
+1762113,scrapling,,,41,Kayak,6940,1,True,200,https://www.kayak.com/flights/NYC-CHI
+1537,scrapling,,,42,nytimes,4421,1,False,403,https://www.nytimes.com/live/2026/04/07/world/iran-war-trump-news
+1926146,scrapling,,,43,YouTube,10505,1,True,200,https://www.youtube.com/watch?v=dQw4w9WgXcQ
+0,scrapling,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.baidu.com/s?wd=openai
+Call log:
+  - navigating to ""https://www.baidu.com/s?wd=openai"", waiting until ""load""
+",,35,baidu,68124,1,False,,https://www.baidu.com/s?wd=openai
+1556,scrapling,,,44,barrons,5934,1,False,401,https://www.barrons.com/articles/micron-stock-price-memory-chips-trump-5c6f7870
+8068,scrapling,,,46,Best Buy,5954,1,False,200,https://www.bestbuy.com/site/apple-airpods-pro-2nd-generation-with-magsafe-case-usb-c-white/6447382.p?skuId=6447382
+985344,scrapling,,,45,lululemon,11061,1,True,200,https://shop.lululemon.com/p/mens-jackets-and-hoodies-hoodies/Ease-The-Day-Hoodie/_/prod20009295
+12231,scrapling,,,47,adidas,5811,1,False,200,https://www.adidas.com/us/men-shoes
+45244,scrapling,,,49,Yellow Pages,8424,1,False,403,https://www.yellowpages.com/chicago-il/restaurants
+267202,scrapling,,,50,steam,6234,1,True,200,https://steamcommunity.com/market/
+926213,scrapling,,,51,Airbnb,4746,1,True,200,https://www.airbnb.com/s/Paris--France/homes
+189954,scrapling,,,52,Reddit,5245,1,False,403,https://www.reddit.com/r/webscraping/
+4319,scrapling,,,53,autotrader,4538,1,False,200,https://www.autotrader.com/cars-for-sale/vehicle/763249459
+153094,scrapling,,,54,axs,7900,1,False,403,https://www.axs.com/events
+758852,scrapling,,,48,Ticketmaster,42873,1,True,200,https://www.ticketmaster.com/taylor-swift-tickets/artist/1094215
+1486,scrapling,,,55,reuters,4985,1,False,401,https://www.reuters.com/
+19943,scrapling,,,56,realtor,10982,1,False,429,https://www.realtor.com/realestateandhomes-search/Chicago_IL
+1734594,scrapling,,,57,Facebook,7958,1,True,200,https://www.facebook.com/NASA
+1289097,scrapling,,,58,compass,8153,1,True,202,https://www.compass.com/homes-for-sale/chicago-il/
+45382,scrapling,,,59,Congress.gov,8225,1,False,403,https://www.congress.gov/bill/117th-congress/house-bill/3684
+1797,scrapling,,,61,walgreens,5300,1,False,200,https://www.walgreens.com/search/results.jsp?term=ibuprofen
+844668,scrapling,,,60,ebay,9541,1,True,200,https://www.ebay.com/p/2328090248
+305,scrapling,,,62,ralphlauren,5695,1,False,403,https://www.ralphlauren.com/men-clothing-button-down-shirts/garment-dyed-oxford-shirt/460022.html
+62380,scrapling,,,64,imdb,4983,1,True,200,https://www.imdb.com/chart/top/
+258527,scrapling,,,63,epicgames,8018,1,True,200,https://store.epicgames.com/en-US/
+442635,scrapling,,,66,github,7358,1,True,200,https://github.com/facebook/react
+1159910,scrapling,,,65,zara,10492,1,True,200,https://www.zara.com/us/en/100-linen-zip-up-overshirt-p04410115.html
+1536,scrapling,,,67,tripadvisor,6061,1,False,403,https://www.tripadvisor.com/Hotels-g35805-Chicago_Illinois-Hotels.html
+1651,scrapling,,,68,yelp,5157,1,False,403,https://www.yelp.com/search?find_desc=mexican+restuarant&find_loc=Chicago%2C+IL
+1370202,scrapling,,,69,heb,7179,1,True,200,https://www.heb.com/category/shop/dairy-eggs/2863/490016
+3195,scrapling,,,70,marriott,5875,1,False,200,https://www.marriott.com/en-us/hotels/nycmm-new-york-marriott-marquis/overview/
+707764,scrapling,,,71,bing,5318,1,True,200,https://www.bing.com/search?q=openai
+55185,scrapling,,,72,fang.com,7837,1,False,521,https://sh.esf.fang.com/
+1498,scrapling,,,73,Leboncoin,4702,1,False,403,https://www.leboncoin.fr/c/voitures
+1520,scrapling,,,74,traveloka,4816,1,False,403,https://www.traveloka.com/en-id/hotel/indonesia/region/bali-102746
+252262,scrapling,,,75,nordstrom,5062,1,False,200,https://www.nordstrom.com/browse/women/clothing/dresses
+317102,scrapling,,,77,temu,7467,1,False,200,https://www.temu.com/60w-fast-charging-usb-to-type-c-cable-high-speed-data-sync-for-iphone-15-16-for--pro-for-ipad-for-samsung-for-xiaomi-other-devices-g-605554969821574.html
+1319555,scrapling,,,76,Instacart,14084,1,True,200,https://www.instacart.com/store/costco/storefront
+1862,scrapling,,,78,hoka,6505,1,False,403,https://www.hoka.com/en/us/mens-road/
+45386,scrapling,,,79,DigiKey,8161,1,False,403,https://www.digikey.com/en/products/detail/texas-instruments/NE555P/277057
+817408,scrapling,,,80,Trustpilot,6841,1,True,200,https://www.trustpilot.com/review/amazon.com
+1582,scrapling,,,82,saksfifthavenue,8792,1,False,403,https://www.saksfifthavenue.com/product/polo-ralph-lauren-classic-cotton-poplin-sport-shirt-0400027276913.html
+506608,scrapling,,,83,LinkedIn,12999,1,True,200,https://www.linkedin.com/company/microsoft/
+937933,scrapling,,,84,Instagram,6669,1,True,200,https://www.instagram.com/nasa/
+2473,scrapling,,,85,aa,5727,1,False,200,https://www.aa.com/homePage.do
+2708,scrapling,,,86,lowes,6392,1,False,200,https://www.lowes.com/pd/James-Martin-Vanities-Bristol-72-in-Whitewashed-Walnut-Undermount-Double-Sink-Bathroom-Vanity-with-Eternal-Jasmine-Pearl-Quartz-Top/5013813827
+715047,scrapling,,,87,emag,10262,1,True,200,https://www.emag.ro/telefon-mobil-apple-iphone-17-256gb-5g-black-mg6j4zd-a/pd/DGX9FV3BM/
+11858,scrapling,,,88,Redfin,5818,1,False,405,https://www.redfin.com/city/30749/NY/New-York
+10292,scrapling,,,89,wayfair,10252,1,False,429,https://www.wayfair.com/furniture/sb0/sofas-c413892.html
+764561,scrapling,,,90,ZipRecruiter,9765,1,True,200,https://www.ziprecruiter.com/Jobs/Software-Engineer
+45385,scrapling,,,91,stockx,8563,1,False,403,https://stockx.com/air-jordan-5-retro-black-university-blue-2026
+0,scrapling,timeout after 90s,,81,marketwatch,91183,1,False,,https://www.marketwatch.com/investing/stock/aapl
+2720,scrapling,,,93,farfetch,6652,1,False,200,https://www.farfetch.com/shopping/women/dresses-1/items.aspx
+635500,scrapling,,,92,asda,15420,1,True,200,https://www.asda.com/groceries/product/frozen-waffles-shapes-wedges/mccain-potato-smiles-454g/478142
+1561,scrapling,,,94,neimanmarcus,6568,1,False,403,https://www.neimanmarcus.com/p/gorski-reversible-toscana-lamb-shearling-jacket-prod282500173
+2599,scrapling,,,96,Apartments.com,6875,1,False,200,https://www.apartments.com/new-york-ny/
+17897,scrapling,,,95,walmart,11711,1,False,200,https://www.walmart.com/ip/Nike-Men-s-Short-Sleeve-Just-Do-It-Swoosh-Graphic-Active-T-Shirt-Navy-L/2501897203
+293,scrapling,,,97,tesla,7485,1,False,200,https://www.tesla.com/modely
+12370,scrapling,,,98,louisvuitton,7012,1,False,200,https://us.louisvuitton.com/eng-us/products/lv-tilted-sneaker-nvprod7310009v/1AJS39
+2915260,scrapling,,,99,costco,12772,1,True,200,https://www.costco.com/laptops.html
+14573,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:timeout). Next: crawl(url='https://www.mouser.com/ProductDetail/DFRobot/FIT1030?qs=6avfeC6zeS76UUpWZZX%252B0w%3D%3D', force_layer='chrome', timeout=90) opens it in the ",,0,mouser,30192,1,False,403,https://www.mouser.com/ProductDetail/DFRobot/FIT1030?qs=6avfeC6zeS76UUpWZZX%252B0w%3D%3D
+314,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:timeout). Next: crawl(url='https://www.ysl.com/en-us/shop-women/handbags', force_layer='chrome', timeout=90) opens it in the user's real Chrome, wh",,1,ysl,30197,1,False,403,https://www.ysl.com/en-us/shop-women/handbags
+115209,acs,,playwright,2,buybuybaby,17394,1,False,200,https://buybuybaby.bedbathandbeyond.com/Baby/Cloud-Muslin-Sage-WHite-5pc-Bedding-Set-Levtex-Baby/43435980/product.html
+6069,acs,"All layers exhausted: the site showed a bot check (cloudflare) to every method tried (curl_cffi:blocked, scrapling:timeout). Next: crawl(url='https://www.zoopla.co.uk/for-sale/property/london/', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot checks. Never",,3,Zoopla,30696,1,False,403,https://www.zoopla.co.uk/for-sale/property/london/
+1150111,acs,,scrapling,5,binance,16277,1,True,200,https://www.binance.com/en/markets/overview
+772,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:timeout). Next: crawl(url='https://www.stubhub.com/taylor-swift-tickets', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot checks. Never ask for ",,4,StubHub,30872,1,False,403,https://www.stubhub.com/taylor-swift-tickets
+901644,acs,,playwright,7,roblox,15617,1,True,200,https://www.roblox.com/discover
+2224,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:timeout). Next: crawl(url='https://www.homedepot.com/p/Milwaukee-M18-FUEL-18-Volt-Lithium-Ion-Brushless-Cordless-Gen-II-18-Gauge-Brad-Nailer-Tool-O",,6,homedepot,30173,1,False,403,https://www.homedepot.com/p/Milwaukee-M18-FUEL-18-Volt-Lithium-Ion-Brushless-Cordless-Gen-II-18-Gauge-Brad-Nailer-Tool-Only-2746-20/309752194
+272459,acs,,curl_cffi,9,Amazon,827,1,False,200,https://www.amazon.com/Combination-Lock-Shackle-Security-Mounting-Bicycle-Secure/dp/B08KCWFMRS
+50222,acs,"All layers exhausted: the site showed a bot check (cloudflare) to every method tried (curl_cffi:blocked, scrapling:timeout). Next: crawl(url='https://www.seek.com.au/software-engineer-jobs', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot checks. Never ask",,8,seek,30780,1,False,403,https://www.seek.com.au/software-engineer-jobs
+6610,acs,"All layers exhausted: the site showed a bot check (perimeterx) to every method tried (curl_cffi:blocked, scrapling:timeout). Next: crawl(url='https://www.sallybeauty.com/hair-color/', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot checks. Never ask for a ",,10,sallybeauty,30967,1,False,200,https://www.sallybeauty.com/hair-color/
+1565,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://allegro.pl/oferta/bukiet-roz-roze-sztuczne-kwiaty-jak-zywe-prezent-walentynki-p",,11,allegro,30197,1,False,403,https://allegro.pl/oferta/bukiet-roz-roze-sztuczne-kwiaty-jak-zywe-prezent-walentynki-piekne-mydlane-16842279548
+1640082,acs,,playwright,13,Pinterest,7648,1,True,200,https://www.pinterest.com/nasa/
+683423,acs,,playwright,14,booking.com,5172,1,True,202,https://www.booking.com/hotel/us/the-plaza.html
+0,acs,"All layers exhausted: the page was too slow (curl_cffi:error, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,12,TikTok,30130,1,False,,https://www.tiktok.com/@nba
+749957,acs,,playwright,15,crunchbase,5169,1,True,200,https://www.crunchbase.com/organization/string-ai-5443
+65782,acs,,playwright,17,chewy,14106,1,False,200,https://www.chewy.com/b/dry-food-294
+10866,acs,"All layers exhausted: the site showed a bot check (perimeterx) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.zoominfo.com/c/microsoft/24904409', force_layer='chrome', timeout=90) op",,16,zoominfo,30066,1,False,403,https://www.zoominfo.com/c/microsoft/24904409
+708,acs,,curl_cffi,19,Skyscanner,236,1,False,200,https://www.skyscanner.net/transport/flights/nyca/lond/
+23383,acs,HTTP 406,,20,cargurus,68,1,False,406,https://www.cargurus.com/details/440130010
+45116,acs,"All layers exhausted: the site showed a bot check (cloudflare) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:blocked, camoufox:timeout). Next: crawl(url='https://www.idealista.com/venta-viviendas/madrid-madrid/', force_l",,18,Idealista,30019,1,False,307,https://www.idealista.com/venta-viviendas/madrid-madrid/
+2963,acs,"All layers exhausted: the page was too slow (curl_cffi:blocked, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,21,nvidia,30127,1,False,200,https://www.nvidia.com/en-us/shop/
+770,acs,bot challenge,,23,wsj,82,1,False,401,https://www.wsj.com/livecoverage/iran-war-2026-trump-deadline-latest-news
+236050,acs,,playwright,24,hilton,16656,1,False,200,https://www.hilton.com/en/hotels/nycnhhh-new-york-hilton-midtown/
+1864,acs,"All layers exhausted: the site showed a bot check (imperva) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.pokemoncenter.com/category/plush', force_layer='chrome', timeout=90) opens ",,22,pokemoncenter,30065,1,False,200,https://www.pokemoncenter.com/category/plush
+45513,acs,"All layers exhausted: the site showed a bot check (cloudflare) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.cars.com/vehicledetail/31cd78d0-912d-4453-8a36-11d2714eb76e/', force_lay",,25,cars.com,30059,1,False,403,https://www.cars.com/vehicledetail/31cd78d0-912d-4453-8a36-11d2714eb76e/
+2878,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:blocked, camoufox:timeout). Next: crawl(url='https://www.g2.com/categories/emerging-ai-software?order=g2_score&pag",,26,g2,30785,1,False,403,https://www.g2.com/categories/emerging-ai-software?order=g2_score&page=92&_pjax=%23ajax-container#product-list
+13293679,acs,,curl_cffi,28,enel,7575,1,True,200,https://jobs.enel.com/
+1439,acs,,playwright,29,dicks,10168,1,False,200,https://www.dickssportinggoods.com/f/mens-running-shoes
+2303229,acs,,curl_cffi,30,Foot Locker,1116,1,True,200,https://www.footlocker.com/category/mens/shoes.html
+897928,acs,,curl_cffi,31,Yahoo Finance,1029,1,True,200,https://finance.yahoo.com/quote/AAPL/
+2170,acs,bot challenge,,32,rvtrader,362,1,False,405,https://www.rvtrader.com/
+1562,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.monster.com/jobs/search?q=Software+Engineer&where=New+York%2C+NY&page=1&so=",,27,monster,30332,1,False,403,https://www.monster.com/jobs/search?q=Software+Engineer&where=New+York%2C+NY&page=1&so=m.h.s
+6653,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:shell, playwright:blocked, scrapling:global_timeout_cooldown, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.google.com/search?q=openai', force_layer='chrome', timeout=90) opens it in th",,33,Google Search,30066,1,True,200,https://www.google.com/search?q=openai
+550,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:error, patchright:timeout). Next: crawl(url='https://www.opentable.com/metro/chicago-restaurants', force_layer='chrome', timeout=90) opens it in the us",,34,opentable,30169,1,False,403,https://www.opentable.com/metro/chicago-restaurants
+0,acs,"All layers exhausted: the page was too slow (curl_cffi:error, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,35,baidu,30128,1,False,,https://www.baidu.com/s?wd=openai
+486296,acs,,curl_cffi,37,kroger,1248,1,True,200,https://www.kroger.com/p/kroger-vitamin-d-whole-milk/0001111041700
+1494,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:blocked, camoufox:timeout). Next: crawl(url='https://seatgeek.com/taylor-swift-tickets', force_layer='chrome', tim",,36,SeatGeek,30035,1,False,403,https://seatgeek.com/taylor-swift-tickets
+1717487,acs,,playwright,38,Capterra,10215,1,True,200,https://www.capterra.com/project-management-software/
+39217,acs,"All layers exhausted: the site showed a bot check (cloudflare) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.indeed.com/jobs?q=software+engineer&l=New+York', force_layer='chrome', t",,39,indeed,30053,1,False,403,https://www.indeed.com/jobs?q=software+engineer&l=New+York
+1688143,acs,,curl_cffi,41,Kayak,2393,1,True,200,https://www.kayak.com/flights/NYC-CHI
+4165,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.autozone.com/p/valvoline-motor-oil-vv179/539362', force_layer='chrome', tim",,40,autozone,30058,1,False,403,https://www.autozone.com/p/valvoline-motor-oil-vv179/539362
+4589,acs,,agent_reach,43,YouTube,19303,1,True,200,https://www.youtube.com/watch?v=dQw4w9WgXcQ
+774,acs,bot challenge,,44,barrons,77,1,False,401,https://www.barrons.com/articles/micron-stock-price-memory-chips-trump-5c6f7870
+1519,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.nytimes.com/live/2026/04/07/world/iran-war-trump-news', force_layer='chrome",,42,nytimes,30057,1,False,403,https://www.nytimes.com/live/2026/04/07/world/iran-war-trump-news
+647,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:error, patchright:timeout). Next: crawl(url='https://shop.lululemon.com/p/mens-jackets-and-hoodies-hoodies/Ease-The-Day-Hoodie/_/prod20009295', force_l",,45,lululemon,30192,1,False,403,https://shop.lululemon.com/p/mens-jackets-and-hoodies-hoodies/Ease-The-Day-Hoodie/_/prod20009295
+0,acs,"All layers exhausted: the page was too slow (curl_cffi:error, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,46,Best Buy,30148,1,False,,https://www.bestbuy.com/site/apple-airpods-pro-2nd-generation-with-magsafe-case-usb-c-white/6447382.p?skuId=6447382
+9330,acs,,playwright,47,adidas,10576,1,False,200,https://www.adidas.com/us/men-shoes
+580564,acs,,curl_cffi,48,Ticketmaster,3895,1,True,200,https://www.ticketmaster.com/taylor-swift-tickets/artist/1094215
+613578,acs,,curl_cffi,50,steam,1736,1,True,200,https://steamcommunity.com/market/
+865,acs,,curl_cffi,51,Airbnb,323,1,False,200,https://www.airbnb.com/s/Paris--France/homes
+1088014,acs,,crawl4ai,52,Reddit,13455,1,True,200,https://www.reddit.com/r/webscraping/
+3761,acs,,curl_cffi,53,autotrader,394,1,False,200,https://www.autotrader.com/cars-for-sale/vehicle/763249459
+45265,acs,"All layers exhausted: the site showed a bot check (cloudflare) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.yellowpages.com/chicago-il/restaurants', force_layer='chrome', timeout=9",,49,Yellow Pages,30059,1,False,403,https://www.yellowpages.com/chicago-il/restaurants
+774,acs,bot challenge,,55,reuters,76,1,False,401,https://www.reuters.com/
+19958,acs,,playwright,56,realtor,17603,1,False,200,https://www.realtor.com/realestateandhomes-search/Chicago_IL
+153536,acs,"All layers exhausted: the site showed a bot check (cloudflare) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.axs.com/events', force_layer='chrome', timeout=90) opens it in the user'",,54,axs,30583,1,False,403,https://www.axs.com/events
+1411739,acs,,patchright,58,compass,25010,1,True,202,https://www.compass.com/homes-for-sale/chicago-il/
+1671257,acs,"All layers exhausted: the page was too slow (curl_cffi:shell, playwright:blocked, patchright:blocked, scrapling:global_timeout_cooldown, crawl4ai:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,57,Facebook,30075,1,True,200,https://www.facebook.com/NASA
+45424,acs,"All layers exhausted: the site showed a bot check (cloudflare) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:busy). Next: crawl(url='https://www.congress.gov/bill/117th-congress/house-bill/3684', force_layer='chrome', ti",,59,Congress.gov,30423,1,False,403,https://www.congress.gov/bill/117th-congress/house-bill/3684
+25,acs,HTTP 400,,61,walgreens,79,1,False,400,https://www.walgreens.com/search/results.jsp?term=ibuprofen
+1739,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.ebay.com/p/2328090248', force_layer='chrome', timeout=90) opens it in the ",,60,ebay,30089,1,False,403,https://www.ebay.com/p/2328090248
+275601,acs,,curl_cffi,63,epicgames,1658,1,True,200,https://store.epicgames.com/en-US/
+9756,acs,"All layers exhausted: the site showed a bot check (perimeterx) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:timeout). Next: crawl(url='https://www.ralphlauren.com/men-clothing-button-down-shirts/garment-dyed-oxford-shirt/460022.html', fo",,62,ralphlauren,30286,1,False,307,https://www.ralphlauren.com/men-clothing-button-down-shirts/garment-dyed-oxford-shirt/460022.html
+11887,acs,"All layers exhausted: the site showed a bot check (aws_waf) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:timeout). Next: crawl(url='https://www.imdb.com/chart/top/', force_layer='chrome', timeout=90) opens it in the user's real Chrome, w",,64,imdb,30262,1,False,202,https://www.imdb.com/chart/top/
+5348,acs,,agent_reach,66,github,3615,1,False,200,https://github.com/facebook/react
+335,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, playwright:blocked, scrapling:global_timeout_cooldown, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.zara.com/us/en/100-linen-zip-up-overshirt-p04410115.html', force_layer='ch",,65,zara,30092,1,False,403,https://www.zara.com/us/en/100-linen-zip-up-overshirt-p04410115.html
+778,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:timeout). Next: crawl(url='https://www.tripadvisor.com/Hotels-g35805-Chicago_Illinois-Hotels.html', force_layer='chrome', timeout=90) opens it in the us",,67,tripadvisor,31709,1,False,403,https://www.tripadvisor.com/Hotels-g35805-Chicago_Illinois-Hotels.html
+652,acs,,playwright,69,heb,12589,1,False,200,https://www.heb.com/category/shop/dairy-eggs/2863/490016
+39,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:timeout). Next: crawl(url='https://www.yelp.com/search?find_desc=mexican+restuarant&find_loc=Chicago%2C+IL', force_layer='chrome', t",,68,yelp,30180,1,False,403,https://www.yelp.com/search?find_desc=mexican+restuarant&find_loc=Chicago%2C+IL
+117592,acs,,curl_cffi,71,bing,612,1,True,200,https://www.bing.com/search?q=openai
+883,acs,HTTP 521,,72,fang.com,1987,1,False,521,https://sh.esf.fang.com/
+2027307,acs,,curl_cffi,73,Leboncoin,2987,1,True,200,https://www.leboncoin.fr/c/voitures
+348,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.marriott.com/en-us/hotels/nycmm-new-york-marriott-marquis/overview/', forc",,70,marriott,30049,1,False,403,https://www.marriott.com/en-us/hotels/nycmm-new-york-marriott-marquis/overview/
+1520,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:blocked, camoufox:timeout). Next: crawl(url='https://www.traveloka.com/en-id/hotel/indonesia/region/bali-102746', ",,74,traveloka,30015,1,False,403,https://www.traveloka.com/en-id/hotel/indonesia/region/bali-102746
+3253564,acs,,patchright,75,nordstrom,16913,1,True,200,https://www.nordstrom.com/browse/women/clothing/dresses
+1352807,acs,,curl_cffi,76,Instacart,5194,1,True,200,https://www.instacart.com/store/costco/storefront
+463001,acs,,playwright,77,temu,5582,1,False,200,https://www.temu.com/60w-fast-charging-usb-to-type-c-cable-high-speed-data-sync-for-iphone-15-16-for--pro-for-ipad-for-samsung-for-xiaomi-other-devices-g-605554969821574.html
+1895,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.hoka.com/en/us/mens-road/', force_layer='chrome', timeout=90) opens it in t",,78,hoka,30064,1,False,403,https://www.hoka.com/en/us/mens-road/
+45431,acs,"All layers exhausted: the site showed a bot check (cloudflare) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.digikey.com/en/products/detail/texas-instruments/NE555P/277057', force_l",,79,DigiKey,30090,1,False,403,https://www.digikey.com/en/products/detail/texas-instruments/NE555P/277057
+778,acs,bot challenge,,81,marketwatch,118,1,False,401,https://www.marketwatch.com/investing/stock/aapl
+988274,acs,,scrapling,80,Trustpilot,22566,1,True,200,https://www.trustpilot.com/review/amazon.com
+1564,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:timeout). Next: crawl(url='https://www.saksfifthavenue.com/product/polo-ralph-lauren-classic-cotton-poplin-sport-shirt-0400027276913.html', force_la",,82,saksfifthavenue,30314,1,False,403,https://www.saksfifthavenue.com/product/polo-ralph-lauren-classic-cotton-poplin-sport-shirt-0400027276913.html
+937929,acs,,scrapling,84,Instagram,14149,1,True,200,https://www.instagram.com/nasa/
+501390,acs,,scrapling,83,LinkedIn,28133,1,True,200,https://www.linkedin.com/company/microsoft/
+299,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:timeout). Next: crawl(url='https://www.aa.com/homePage.do', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most",,85,aa,30112,1,False,403,https://www.aa.com/homePage.do
+479138,acs,,curl_cffi,87,emag,1156,1,True,200,https://www.emag.ro/telefon-mobil-apple-iphone-17-256gb-5g-black-mg6j4zd-a/pd/DGX9FV3BM/
+436,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:timeout). Next: crawl(url='https://www.lowes.com/pd/James-Martin-Vanities-Bristol-72-in-Whitewashed-Walnut-Undermount-Double-Sink-Bathroom-Vanity-w",,86,lowes,30452,1,False,403,https://www.lowes.com/pd/James-Martin-Vanities-Bristol-72-in-Whitewashed-Walnut-Undermount-Double-Sink-Bathroom-Vanity-with-Eternal-Jasmine-Pearl-Quartz-Top/5013813827
+2154,acs,bot challenge,,88,Redfin,168,1,False,405,https://www.redfin.com/city/30749/NY/New-York
+757585,acs,,scrapling,90,ZipRecruiter,24762,1,True,200,https://www.ziprecruiter.com/Jobs/Software-Engineer
+5913,acs,"All layers exhausted: the site showed a bot check (perimeterx) to every method tried (curl_cffi:blocked, scrapling:timeout). Next: crawl(url='https://www.wayfair.com/furniture/sb0/sofas-c413892.html', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot checks.",,89,wayfair,30660,1,False,429,https://www.wayfair.com/furniture/sb0/sofas-c413892.html
+433177,acs,,curl_cffi,92,asda,1334,1,True,200,https://www.asda.com/groceries/product/frozen-waffles-shapes-wedges/mccain-potato-smiles-454g/478142
+6137,acs,"All layers exhausted: the site showed a bot check (cloudflare) to every method tried (curl_cffi:blocked, scrapling:timeout). Next: crawl(url='https://stockx.com/air-jordan-5-retro-black-university-blue-2026', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot",,91,stockx,30697,1,False,403,https://stockx.com/air-jordan-5-retro-black-university-blue-2026
+327,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:timeout). Next: crawl(url='https://www.farfetch.com/shopping/women/dresses-1/items.aspx', force_layer='chrome', timeout=90) opens it in the user's ",,93,farfetch,30146,1,False,403,https://www.farfetch.com/shopping/women/dresses-1/items.aspx
+1543,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.neimanmarcus.com/p/gorski-reversible-toscana-lamb-shearling-jacket-prod2825",,94,neimanmarcus,30051,1,False,403,https://www.neimanmarcus.com/p/gorski-reversible-toscana-lamb-shearling-jacket-prod282500173
+16884,acs,"All layers exhausted: the site showed a bot check (perimeterx) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.walmart.com/ip/Nike-Men-s-Short-Sleeve-Just-Do-It-Swoosh-Graphic-Active-",,95,walmart,30074,1,False,200,https://www.walmart.com/ip/Nike-Men-s-Short-Sleeve-Just-Do-It-Swoosh-Graphic-Active-T-Shirt-Navy-L/2501897203
+306,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.apartments.com/new-york-ny/', force_layer='chrome', timeout=90) opens it i",,96,Apartments.com,30130,1,False,403,https://www.apartments.com/new-york-ny/
+297,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:global_timeout_cooldown, playwright:blocked, patchright:blocked, crawl4ai:timeout). Next: crawl(url='https://www.tesla.com/modely', force_layer='chrome', timeout=90) opens it in the user'",,97,tesla,30095,1,False,403,https://www.tesla.com/modely
+2883828,acs,,curl_cffi,99,costco,1674,1,True,200,https://www.costco.com/laptops.html
+12492,acs,,playwright,98,louisvuitton,13580,1,False,200,https://us.louisvuitton.com/eng-us/products/lv-tilted-sneaker-nvprod7310009v/1AJS39
+314,firecrawl,,,1,ysl,1317,1,False,403,https://www.ysl.com/en-us/shop-women/handbags
+115209,firecrawl,,,2,buybuybaby,2029,1,False,200,https://buybuybaby.bedbathandbeyond.com/Baby/Cloud-Muslin-Sage-WHite-5pc-Bedding-Set-Levtex-Baby/43435980/product.html
+14046,firecrawl,,,0,mouser,6904,1,False,403,https://www.mouser.com/ProductDetail/DFRobot/FIT1030?qs=6avfeC6zeS76UUpWZZX%252B0w%3D%3D
+45256,firecrawl,,,3,Zoopla,3886,1,False,403,https://www.zoopla.co.uk/for-sale/property/london/
+0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,5,binance,1125,1,False,500,https://www.binance.com/en/markets/overview
+2224,firecrawl,,,6,homedepot,2644,1,False,403,https://www.homedepot.com/p/Milwaukee-M18-FUEL-18-Volt-Lithium-Ion-Brushless-Cordless-Gen-II-18-Gauge-Brad-Nailer-Tool-Only-2746-20/309752194
+1558,firecrawl,,,4,StubHub,5561,1,False,403,https://www.stubhub.com/taylor-swift-tickets
+51319,firecrawl,,,8,seek,8531,1,False,403,https://www.seek.com.au/software-engineer-jobs
+3494,firecrawl,,,9,Amazon,1773,1,False,200,https://www.amazon.com/Combination-Lock-Shackle-Security-Mounting-Bicycle-Secure/dp/B08KCWFMRS
+7710,firecrawl,,,10,sallybeauty,3706,1,False,200,https://www.sallybeauty.com/hair-color/
+85496,firecrawl,,,7,roblox,16945,1,True,200,https://www.roblox.com/discover
+1596,firecrawl,,,11,allegro,3639,1,False,403,https://allegro.pl/oferta/bukiet-roz-roze-sztuczne-kwiaty-jak-zywe-prezent-walentynki-piekne-mydlane-16842279548
+1606238,firecrawl,,,13,Pinterest,4093,1,True,200,https://www.pinterest.com/nasa/
+0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,14,booking.com,1397,1,False,500,https://www.booking.com/hotel/us/the-plaza.html
+719969,firecrawl,,,15,crunchbase,2569,1,True,200,https://www.crunchbase.com/organization/string-ai-5443
+10024,firecrawl,,,16,zoominfo,4486,1,False,403,https://www.zoominfo.com/c/microsoft/24904409
+65782,firecrawl,,,17,chewy,11555,1,False,403,https://www.chewy.com/b/dry-food-294
+45344,firecrawl,,,18,Idealista,4421,1,False,403,https://www.idealista.com/venta-viviendas/madrid-madrid/
+6351,firecrawl,,,19,Skyscanner,716,1,False,200,https://www.skyscanner.net/transport/flights/nyca/lond/
+23336,firecrawl,,,20,cargurus,359,1,False,406,https://www.cargurus.com/details/440130010
+0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,21,nvidia,711,1,False,500,https://www.nvidia.com/en-us/shop/
+6086,firecrawl,,,22,pokemoncenter,1311,1,False,200,https://www.pokemoncenter.com/category/plush
+1559,firecrawl,,,23,wsj,3072,1,False,401,https://www.wsj.com/livecoverage/iran-war-2026-trump-deadline-latest-news
+0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,12,TikTok,40590,1,False,500,https://www.tiktok.com/@nba
+45403,firecrawl,,,25,cars.com,8960,1,False,403,https://www.cars.com/vehicledetail/31cd78d0-912d-4453-8a36-11d2714eb76e/
+2909,firecrawl,,,26,g2,4929,1,False,403,https://www.g2.com/categories/emerging-ai-software?order=g2_score&page=92&_pjax=%23ajax-container#product-list
+1593,firecrawl,,,27,monster,9369,1,False,403,https://www.monster.com/jobs/search?q=Software+Engineer&where=New+York%2C+NY&page=1&so=m.h.s
+121901,firecrawl,,,24,hilton,62231,1,False,403,https://www.hilton.com/en/hotels/nycnhhh-new-york-hilton-midtown/
+13297723,firecrawl,,,28,enel,37987,1,True,200,https://jobs.enel.com/
+1439,firecrawl,,,29,dicks,6461,1,False,403,https://www.dickssportinggoods.com/f/mens-running-shoes
+2303229,firecrawl,,,30,Foot Locker,35220,1,True,200,https://www.footlocker.com/category/mens/shoes.html
+1215671,firecrawl,,,31,Yahoo Finance,39100,1,True,200,https://finance.yahoo.com/quote/AAPL/
+11956,firecrawl,,,32,rvtrader,11424,1,False,405,https://www.rvtrader.com/
+2712,firecrawl,,,34,opentable,2344,1,False,200,https://www.opentable.com/metro/chicago-restaurants
+4823,firecrawl,,,33,Google Search,14919,1,True,200,https://www.google.com/search?q=openai
+1525,firecrawl,,,36,SeatGeek,5394,1,False,403,https://seatgeek.com/taylor-swift-tickets
+335,firecrawl,,,37,kroger,1848,1,False,403,https://www.kroger.com/p/kroger-vitamin-d-whole-milk/0001111041700
+67037,firecrawl,,,38,Capterra,16237,1,False,403,https://www.capterra.com/project-management-software/
+0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,35,baidu,40665,1,False,500,https://www.baidu.com/s?wd=openai
+39090,firecrawl,,,39,indeed,13209,1,False,403,https://www.indeed.com/jobs?q=software+engineer&l=New+York
+1679222,firecrawl,,,41,Kayak,20340,1,True,200,https://www.kayak.com/flights/NYC-CHI
+3691,firecrawl,,,40,autozone,27935,1,False,403,https://www.autozone.com/p/valvoline-motor-oil-vv179/539362
+1519,firecrawl,,,42,nytimes,6384,1,False,403,https://www.nytimes.com/live/2026/04/07/world/iran-war-trump-news
+1538,firecrawl,,,44,barrons,6117,1,False,401,https://www.barrons.com/articles/micron-stock-price-memory-chips-trump-5c6f7870
+647,firecrawl,,,45,lululemon,1443,1,False,403,https://shop.lululemon.com/p/mens-jackets-and-hoodies-hoodies/Ease-The-Day-Hoodie/_/prod20009295
+1642118,firecrawl,,,43,YouTube,15643,1,True,200,https://www.youtube.com/watch?v=dQw4w9WgXcQ
+5476,firecrawl,,,47,adidas,2814,1,False,403,https://www.adidas.com/us/men-shoes
+672823,firecrawl,,,48,Ticketmaster,18761,1,True,200,https://www.ticketmaster.com/taylor-swift-tickets/artist/1094215
+45278,firecrawl,,,49,Yellow Pages,8115,1,False,403,https://www.yellowpages.com/chicago-il/restaurants
+353567,firecrawl,,,50,steam,18345,1,True,200,https://steamcommunity.com/market/
+0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,51,Airbnb,1919,1,False,500,https://www.airbnb.com/s/Paris--France/homes
+189954,firecrawl,,,52,Reddit,1298,1,False,200,https://www.reddit.com/r/webscraping/
+4109,firecrawl,,,53,autotrader,1218,1,False,200,https://www.autotrader.com/cars-for-sale/vehicle/763249459
+139891,firecrawl,,,54,axs,7370,1,True,200,https://www.axs.com/events
+1468,firecrawl,,,55,reuters,3270,1,False,401,https://www.reuters.com/
+0,firecrawl,ReadTimeout: ,,46,Best Buy,70015,1,False,,https://www.bestbuy.com/site/apple-airpods-pro-2nd-generation-with-magsafe-case-usb-c-white/6447382.p?skuId=6447382
+20095,firecrawl,,,56,realtor,10839,1,False,429,https://www.realtor.com/realestateandhomes-search/Chicago_IL
+0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,58,compass,2792,1,False,500,https://www.compass.com/homes-for-sale/chicago-il/
+45319,firecrawl,,,59,Congress.gov,7321,1,False,403,https://www.congress.gov/bill/117th-congress/house-bill/3684
+1739,firecrawl,,,60,ebay,2687,1,False,403,https://www.ebay.com/p/2328090248
+552760,firecrawl,,,57,Facebook,30988,1,True,200,https://www.facebook.com/NASA
+9003,firecrawl,,,62,ralphlauren,7174,1,False,307,https://www.ralphlauren.com/men-clothing-button-down-shirts/garment-dyed-oxford-shirt/460022.html
+989315,firecrawl,,,61,walgreens,17374,1,True,200,https://www.walgreens.com/search/results.jsp?term=ibuprofen
+0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,64,imdb,7212,1,False,500,https://www.imdb.com/chart/top/
+337,firecrawl,,,65,zara,2170,1,False,403,https://www.zara.com/us/en/100-linen-zip-up-overshirt-p04410115.html
+277453,firecrawl,,,63,epicgames,14250,1,True,200,https://store.epicgames.com/en-US/
+1549,firecrawl,,,67,tripadvisor,3856,1,False,403,https://www.tripadvisor.com/Hotels-g35805-Chicago_Illinois-Hotels.html
+326408,firecrawl,,,66,github,7104,1,True,200,https://github.com/facebook/react
+1605,firecrawl,,,68,yelp,2148,1,False,403,https://www.yelp.com/search?find_desc=mexican+restuarant&find_loc=Chicago%2C+IL
+10125,firecrawl,,,69,heb,1612,1,False,200,https://www.heb.com/category/shop/dairy-eggs/2863/490016
+348,firecrawl,,,70,marriott,853,1,False,403,https://www.marriott.com/en-us/hotels/nycmm-new-york-marriott-marquis/overview/
+128263,firecrawl,,,71,bing,3905,1,True,200,https://www.bing.com/search?q=openai
+21139,firecrawl,,,72,fang.com,4799,1,False,521,https://sh.esf.fang.com/
+1511,firecrawl,,,73,Leboncoin,5432,1,False,403,https://www.leboncoin.fr/c/voitures
+1551,firecrawl,,,74,traveloka,4705,1,False,403,https://www.traveloka.com/en-id/hotel/indonesia/region/bali-102746
+0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,75,nordstrom,3797,1,False,500,https://www.nordstrom.com/browse/women/clothing/dresses
+316249,firecrawl,,,77,temu,6399,1,False,200,https://www.temu.com/60w-fast-charging-usb-to-type-c-cable-high-speed-data-sync-for-iphone-15-16-for--pro-for-ipad-for-samsung-for-xiaomi-other-devices-g-605554969821574.html
+1926,firecrawl,,,78,hoka,9029,1,False,403,https://www.hoka.com/en/us/mens-road/
+430903,firecrawl,,,76,Instacart,32850,1,True,200,https://www.instacart.com/store/costco/storefront
+45409,firecrawl,,,79,DigiKey,14798,1,False,403,https://www.digikey.com/en/products/detail/texas-instruments/NE555P/277057
+1061,firecrawl,,,80,Trustpilot,5410,1,False,403,https://www.trustpilot.com/review/amazon.com
+1513,firecrawl,,,81,marketwatch,8235,1,False,401,https://www.marketwatch.com/investing/stock/aapl
+1564,firecrawl,,,82,saksfifthavenue,4780,1,False,403,https://www.saksfifthavenue.com/product/polo-ralph-lauren-classic-cotton-poplin-sport-shirt-0400027276913.html
+555622,firecrawl,,,84,Instagram,7451,1,True,200,https://www.instagram.com/nasa/
+475716,firecrawl,,,83,LinkedIn,12497,1,True,200,https://www.linkedin.com/company/microsoft/
+299,firecrawl,,,85,aa,4637,1,False,403,https://www.aa.com/homePage.do
+436,firecrawl,,,86,lowes,2901,1,False,403,https://www.lowes.com/pd/James-Martin-Vanities-Bristol-72-in-Whitewashed-Walnut-Undermount-Double-Sink-Bathroom-Vanity-with-Eternal-Jasmine-Pearl-Quartz-Top/5013813827
+11928,firecrawl,,,88,Redfin,5231,1,False,405,https://www.redfin.com/city/30749/NY/New-York
+392268,firecrawl,,,87,emag,13923,1,True,200,https://www.emag.ro/telefon-mobil-apple-iphone-17-256gb-5g-black-mg6j4zd-a/pd/DGX9FV3BM/
+9354,firecrawl,,,89,wayfair,13898,1,False,429,https://www.wayfair.com/furniture/sb0/sofas-c413892.html
+692088,firecrawl,,,90,ZipRecruiter,10818,1,True,200,https://www.ziprecruiter.com/Jobs/Software-Engineer
+45220,firecrawl,,,91,stockx,16794,1,False,403,https://stockx.com/air-jordan-5-retro-black-university-blue-2026
+327,firecrawl,,,93,farfetch,2674,1,False,403,https://www.farfetch.com/shopping/women/dresses-1/items.aspx
+1543,firecrawl,,,94,neimanmarcus,7984,1,False,403,https://www.neimanmarcus.com/p/gorski-reversible-toscana-lamb-shearling-jacket-prod282500173
+16181,firecrawl,,,95,walmart,7782,1,False,200,https://www.walmart.com/ip/Nike-Men-s-Short-Sleeve-Just-Do-It-Swoosh-Graphic-Active-T-Shirt-Navy-L/2501897203
+308,firecrawl,,,96,Apartments.com,6629,1,False,403,https://www.apartments.com/new-york-ny/
+297,firecrawl,,,97,tesla,4046,1,False,403,https://www.tesla.com/modely
+12468,firecrawl,,,98,louisvuitton,5705,1,False,403,https://us.louisvuitton.com/eng-us/products/lv-tilted-sneaker-nvprod7310009v/1AJS39
+12994,firecrawl,,,92,asda,61239,1,False,403,https://www.asda.com/groceries/product/frozen-waffles-shapes-wedges/mccain-potato-smiles-454g/478142
+2882459,firecrawl,,,99,costco,33625,1,True,200,https://www.costco.com/laptops.html

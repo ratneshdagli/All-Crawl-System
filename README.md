@@ -1,15 +1,16 @@
+<!-- mcp-name: io.github.ratneshdagli/all-crawl-system -->
 <div align="center">
 
 # ACS · All-Crawl-System
 
-**One local service that gets the web for your AI agent: search, crawl, research, extract, download and transcribe.
-When one method is blocked, it moves up to the next.**
+**A web access router for AI agents. Ask for a page; ACS picks the cheapest method that works, and escalates when a
+site pushes back, up to your own Chrome.**
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
-![MCP](https://img.shields.io/badge/MCP-14%20tools-6E56CF)
-![FastAPI](https://img.shields.io/badge/REST-FastAPI-009688?logo=fastapi&logoColor=white)
-![Docker](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)
-![Platforms](https://img.shields.io/badge/runs%20on-Windows%20%7C%20macOS%20%7C%20Linux-555)
+![MCP](https://img.shields.io/badge/MCP-15%20tools-6E56CF)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+<img src="docs/assets/router.gif" alt="ACS trying one method after another until the page comes through" width="760">
 
 </div>
 
@@ -18,24 +19,163 @@ When one method is blocked, it moves up to the next.**
 ## Why
 
 AI agents fail on the real web. Pages are drawn by JavaScript, sit behind bot walls ("Just a moment..."), need a login,
-or are YouTube videos instead of text. An agent ends up with a 403, an empty page or a captcha.
+or are videos instead of text. The agent gets a 403, an empty page or a captcha, and usually cannot tell which.
 
-ACS handles that in one call. You ask for a page and it starts with the fastest, cheapest method. If the result looks
-blocked or empty, it moves to a stealthier one, up to your own Chrome browser with your logins. The agent gets clean
-text, markdown, JSON, a screenshot or a file, plus an error that says what went wrong and what to try next.
+Good tools already solve parts of this: [curl_cffi](https://github.com/lexiforest/curl_cffi),
+[Playwright](https://playwright.dev), [Scrapling](https://github.com/D4Vinci/Scrapling),
+[Crawl4AI](https://github.com/unclecode/crawl4ai), [Camoufox](https://github.com/daijro/camoufox),
+[Firecrawl](https://github.com/firecrawl/firecrawl). **ACS does not replace them. It chooses between them**, checks
+whether what came back is real content, remembers what worked per site, and tells the agent what happened in plain words.
 
 ```mermaid
 flowchart LR
-    A[Agent asks for a URL] --> B[curl_cffi<br/>browser fingerprint]
-    B -->|blocked / empty| C[Playwright · Patchright<br/>headless browsers]
-    C -->|blocked| D[Scrapling · Crawl4AI<br/>stealth browsers]
-    D -->|blocked| E[Camoufox<br/>anti-detect Firefox]
-    E -->|blocked| F[Firecrawl]
-    F -->|blocked| G[Your real Chrome<br/>via the ACS extension]
-    B & C & D & E & F & G -->|real content| H[text · markdown · JSON · screenshot · file]
+    agent([AI agent]) -->|MCP or REST| router{ACS router}
+    router --> l1[curl_cffi<br/>fast HTTP]
+    l1 -->|blocked / empty| l2[Playwright<br/>Patchright]
+    l2 -->|blocked| l3[Scrapling<br/>Crawl4AI<br/>Camoufox]
+    l3 -->|blocked| l4[Firecrawl<br/>optional]
+    l4 -->|blocked| l5[Your Chrome<br/>optional]
+    router -.->|busy machine| w[(second PC<br/>optional)]
+    l1 & l2 & l3 & l4 & l5 --> check[block and empty-page checks<br/>clean text / markdown]
+    check --> agent
 ```
 
+## Install: take as much as you need
+
+| Level | You get | Install |
+|---|---|---|
+| **1. Light** | Fast HTTP fetch, search, clean text and markdown, MCP. About 75 MB | `pip install "git+https://github.com/ratneshdagli/All-Crawl-System"` |
+| **2. Full** | Adds headless and stealth browsers, PDFs, video downloads | `pip install "all-crawl-system[full] @ git+https://github.com/ratneshdagli/All-Crawl-System"` then `acs install` |
+| **3. Everything local** | Adds SearXNG and a self-hosted Firecrawl | `git clone`, then `docker compose up -d --build` |
+| **4. Your own Chrome** | Adds your logins and a real fingerprint, and the `browser` tool | Level 2, then [load the extension](#use-your-own-chrome-optional-strongest-layer) |
+
+Then run `acs serve` (REST, dashboard at `http://127.0.0.1:8900/app/`, MCP at `/mcp`), or let your MCP client start
+`acs mcp` itself. `acs health` says which layers work on your machine and how to fix the rest.
+
+<details>
+<summary><b>From a checkout</b> (developing, or one-command setup)</summary>
+
+```bash
+git clone https://github.com/ratneshdagli/All-Crawl-System.git
+cd All-Crawl-System
+bash setup.sh                                   # Windows: powershell -ExecutionPolicy Bypass -File setup.ps1
+.venv/bin/python start.py                       # Windows: .venv\Scripts\python.exe start.py
+```
+</details>
+
+<details>
+<summary><b>Docker</b></summary>
+
+```bash
+docker build --target lite -t acs:lite .        # small image: HTTP fetching and search
+docker run -p 127.0.0.1:8900:8900 acs:lite
+
+cp .env.example .env && docker compose up -d --build     # ACS with browsers + SearXNG + Firecrawl
+```
+
+Keep the `127.0.0.1:` in front of the port: the API has no login. Your-own-Chrome is not available inside Docker.
+</details>
+
+## Connect your AI agent
+
+| Client | How |
+|---|---|
+| Claude Code | `claude mcp add --transport http -s user acs http://127.0.0.1:8900/mcp` (server running), or `claude mcp add acs -- acs mcp` |
+| Claude Desktop | [docs/clients/claude-desktop.json](docs/clients/claude-desktop.json) |
+| Cursor | [docs/clients/cursor.json](docs/clients/cursor.json) |
+| VS Code | [docs/clients/vscode.json](docs/clients/vscode.json) |
+| Codex and other stdio clients | command `acs`, argument `mcp` |
+
+```bash
+curl -s -X POST http://127.0.0.1:8900/crawl -H "Content-Type: application/json" \
+     -d '{"url": "https://example.com", "task": "markdown"}'
+```
+
+## Benchmarks
+
+**ACS is not the best scraper in these tests.** It does well on some and comes last on one. Every engine ran on one PC
+(16 threads, 16 GB), 100 pages per run, with other people's data and scoring code, on 2026-12-23. How to rerun it, and
+who made each dataset: [benchmarks/README.md](benchmarks/README.md).
+
+**Live pages, amount of wanted text retrieved** (Firecrawl's dataset, so read it knowing that). 100 pages that played no
+part in fixing ACS:
+
+| | Got at least half | Median time | Peak RAM |
+|---|---|---|---|
+| ACS | 51 % | 1.6 s | 2.5 GB |
+| Scrapling | 51 % | 7.7 s | 5.1 GB |
+
+**Task success on [LexBench-Web-Fetch](https://arxiv.org/abs/2612.28703)** (made by Lexmount, who sell a fetch tool), 100
+tasks ACS was not tuned on:
+
+| Crawl4AI | Scrapling | Firecrawl | curl_cffi | **ACS** |
+|---|---|---|---|---|
+| 45 % | 39 % | 39 % | 28 % | **24 %** |
+
+ACS is **last** here, although 95 % of its requests succeed. It gets a response and then delivers less of it than the
+task needs; pages built by JavaScript are one clear weak point (0 of 14). On the earlier 100 tasks, where a lost-title
+bug was found and fixed, ACS went from 32 % to 36 %.
+
+**Bot-protected pages** ([web-data-frontier-benchmark](https://github.com/usestring/web-data-frontier-benchmark), 100 URLs):
+
+| Scrapling | **ACS** | curl_cffi | Crawl4AI | Firecrawl (self-hosted) | Playwright |
+|---|---|---|---|---|---|
+| 38 | **32** | 29 | 26 | 23 | 18 |
+
+ACS's number comes from a run after two router bugs found here were fixed; the others ran once. ACS is also slow here
+(median about 27 s), because it tries several methods inside a 30-second limit.
+
+**Text from saved pages**, no network (higher F1 is better):
+
+| | [WCXB](https://arxiv.org/abs/2605.21097) held-out, 511 pages, 7 types | [Scrapinghub](https://github.com/scrapinghub/article-extraction-benchmark), 181 articles |
+|---|---|---|
+| trafilatura | 0.861 | 0.958 |
+| ACS text | 0.858 | 0.933 |
+| ACS markdown | 0.853 | 0.925 |
+
+ACS adds nothing over plain trafilatura here. It keeps page titles and headings, which the article ground truth leaves
+out, so it scores lower on that set. Thresholds were chosen using WCXB's development pages and the Scrapinghub set.
+
+**What benchmarking fixed:** a short contact page thrown away as a "login wall"; a circuit breaker that switched the
+best method off for every site; a setting that made it wait forever on ad-heavy pages; lost titles and headings.
+
+## Which tool should you use?
+
+| If you need | Use |
+|---|---|
+| To crawl whole sites at scale, or a hosted service with SDKs | [Firecrawl](https://github.com/firecrawl/firecrawl) (AGPL-3.0; some features are cloud-only) |
+| A Python library with deep-crawl and extraction strategies | [Crawl4AI](https://github.com/unclecode/crawl4ai) (Apache-2.0) |
+| A fast parser with stealth fetchers inside your own scraper | [Scrapling](https://github.com/D4Vinci/Scrapling) (BSD-3-Clause) |
+| One local tool that lets an agent get through whatever a site does, including with your own logins | ACS (MIT) |
+
+ACS runs several of these inside it, so their limits are partly its limits.
+
+## What still does not work well
+
+**Unsolved for everyone, ACS included**
+
+- **Bot walls.** No method here passes all of them, and a datacentre or flagged IP address fails more often than any
+  code can fix.
+- **"200 OK" with nothing in it.** A [2026 study](https://arxiv.org/abs/2611.00884) found about one in five successful
+  static fetches lacks the main content.
+- **Pages that are not articles.** Extractors score far lower on product, collection and listing pages than on articles
+  ([WCXB](https://arxiv.org/abs/2605.21097)).
+- **No neutral live benchmark.** The public ones are mostly built by companies selling a scraper.
+- **Prompt injection.** A page can contain instructions aimed at your agent. Fetching cannot make that safe.
+
+**ACS's own limits**
+
+- One machine (plus an optional second). It is not a mass crawler.
+- Browsers need a lot of RAM; on a small machine, slow sites can run out of the time budget before the strongest layer.
+- The DNS-rebinding guard does not cover your Chrome, Camoufox, Firecrawl, Jina or yt-dlp ([SECURITY.md](SECURITY.md)).
+- It does not solve CAPTCHAs itself. A page that demands one is returned as such, unless you configure a paid solver.
+- It often accepts the first response that does not look blocked, even when JavaScript has not filled the page in.
+- Its main-content cleanup drops things some tasks need. `task=html` returns everything.
+- Not on PyPI or Docker Hub yet; install from GitHub.
+
 ## What it can do
+
+15 MCP tools, each also a REST endpoint where marked.
 
 | MCP tool | REST | What you get |
 |---|---|---|
@@ -71,94 +211,6 @@ Switch it off with `ACS_OFFLOAD=off`.
 seconds apart, and when YouTube still answers 429 it reads the transcript panel from the watch page: in your Chrome on
 your PC, in an anonymous headless browser (no login) on the public endpoint. The title, channel, length and
 auto-caption flag come back either way.
-
-## Quick start
-
-You need **Python 3.11+** and **Git**. Chrome is optional; it adds the last and strongest layer.
-
-```bash
-git clone https://github.com/ratneshdagli/All-Crawl-System.git
-cd All-Crawl-System
-```
-
-**Windows**
-
-```powershell
-powershell -ExecutionPolicy Bypass -File setup.ps1
-.venv\Scripts\python.exe start.py
-```
-
-**macOS / Linux**
-
-```bash
-bash setup.sh
-.venv/bin/python start.py
-```
-
-Then open **http://127.0.0.1:8900/app/**. The setup script creates `.venv`, installs everything, downloads the browsers,
-creates `.env` and prints which layers are ready. It is safe to run again.
-
-<details>
-<summary><b>Docker instead</b> (ACS + SearXNG + self-hosted Firecrawl in one command)</summary>
-
-```bash
-cp .env.example .env          # optional: add keys
-docker compose up -d --build  # first build takes a while (browsers)
-curl http://127.0.0.1:8900/health
-```
-
-ACS listens on `127.0.0.1:8900`, SearXNG on `:8080` and Firecrawl on `:3002`. The Chrome-extension layer is not
-available inside Docker, because it needs a Chrome on the same machine.
-</details>
-
-<details>
-<summary><b>Manual install</b></summary>
-
-```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python -m acs.install            # browsers, Camoufox, .env, layer check   (--docker also starts SearXNG)
-python start.py                  # or: python -m uvicorn acs.server:app --port 8900
-```
-</details>
-
-## Connect your AI agent
-
-ACS serves MCP at **`http://127.0.0.1:8900/mcp`** (streamable HTTP). Keep `start.py` running. Every agent session then
-shares one ACS: one cache, one browser limit, one set of saved logins.
-
-**Claude Code**
-
-```bash
-claude mcp add --transport http -s user acs http://127.0.0.1:8900/mcp
-```
-
-Opening this folder in Claude Code needs no command: the bundled `.mcp.json` already points there.
-
-**Cursor, Windsurf, Claude Desktop and other MCP clients**
-
-```json
-{ "mcpServers": { "acs": { "type": "http", "url": "http://127.0.0.1:8900/mcp" } } }
-```
-
-**Codex**, or any client that only supports stdio, can run ACS as its own process instead:
-
-```toml
-[mcp_servers.acs]
-command = "/path/to/All-Crawl-System/.venv/bin/python"   # Windows: ...\.venv\Scripts\python.exe
-args = ["-m", "acs.mcp_server"]
-env = { PYTHONPATH = "/path/to/All-Crawl-System" }
-```
-
-**Plain HTTP**
-
-```bash
-curl -s -X POST http://127.0.0.1:8900/crawl -H "Content-Type: application/json" \
-     -d '{"url": "https://example.com", "task": "markdown"}'
-
-curl -s -X POST http://127.0.0.1:8900/research -H "Content-Type: application/json" \
-     -d '{"query": "what is camoufox", "mode": "answer"}'
-```
 
 ## Use your own Chrome (optional, strongest layer)
 
@@ -218,43 +270,37 @@ searches, downloads and gets transcripts.
 | `ACS_OFFLOAD` | `spill` (default: this PC first, the worker only when this PC is at its peak) \| `auto` (worker first, this PC when the worker cannot) \| `off` |
 | `ACS_MAX_BROWSERS`, `ACS_MAX_MEMORY_PCT` | How hard ACS may push this machine (defaults: 2 browsers, 96 % RAM) |
 | `ACS_SOFT_MEMORY_PCT` | The "peak" mark: above this % of RAM a machine counts as full and new browser work goes to the other PC (default 88 %) |
+| `ACS_HOME` | Where `.env`, the database, logs and downloads live (default: the checkout, or `~/.acs` for a pip install) |
+| `ACS_ALLOWED_HOSTS` | Extra host names the REST server answers to, besides `127.0.0.1` and `localhost` |
+| `ACS_PIN_DNS` | `0` switches off the DNS-rebinding guard |
+| `CAPTCHA_API_KEY`, `CAPTCHA_PROVIDER` | Send CAPTCHA widgets to a paid solving service (off unless set) |
 
 **It will not freeze your computer.** Every ACS process on the machine shares one limit: at most 2 browsers at once,
 2 tabs in your Chrome, and no new browser once RAM is nearly full. Extra requests wait their turn. Work that times out
 is killed together with all its child processes. `GET /health` shows the limits and the current free memory.
 
-## Security
-
-- The REST API and MCP endpoint bind to **127.0.0.1** and have no login. Do not expose port 8900 to a network.
-- Every fetch, and every redirect hop, is checked against private and local addresses. A page cannot make ACS
-  read your router, your other services or cloud metadata.
-- `python -m acs.mcp_http` is a separate internet-facing variant. It uses a secret URL path and fewer layers, and
-  blocks private addresses, downloads to disk and your Chrome. Put it behind a tunnel (for example Tailscale Funnel or
-  Cloudflare Tunnel) to use ACS from claude.ai.
-- Secrets (`.env`, `.mcp_secret`, `extension/acs_token.js`), cookies, downloads and logs live in ignored files and
-  folders. They are never committed or copied into the Docker image.
-
-Use ACS on content you are allowed to access, and respect each site's terms. ACS does not solve CAPTCHAs: when a page
-demands one, it returns that page and says so.
-
 ## How it is built
 
 ```
 acs/
-  server.py          FastAPI: REST, dashboard (/app/), MCP at /mcp, Chrome-extension bridge
-  mcp_server.py      the 14 MCP tools (also runs stand-alone over stdio)
-  mcp_http.py        internet-facing MCP variant (secret path, restricted)
   router.py          picks the layer chain, detects blocks and empty pages, escalates, caches
-  layers/            one file per fetch method: curl_cffi, httpx, playwright, patchright, scrapling,
-                     crawl4ai, camoufox, webcmd, firecrawl, vision, gemini_vision, cdp, chrome, remote, ...
-  research.py        search with fallbacks, parallel reading, cited answers
-  download.py        yt-dlp downloads and transcripts, with the Chrome transcript-panel fallback
-  agent.py           the multi-step browsing agent
-  utils/             block detection, machine limits, network guard, cookie sessions, metrics, logs
+  layers/            one file per fetch method
+  server.py          FastAPI: REST, dashboard, MCP at /mcp, Chrome-extension bridge
+  mcp_server.py      the MCP tools (also runs stand-alone over stdio)
+  mcp_http.py        internet-facing MCP variant (secret path, restricted)
+  cli.py             the `acs` command
+  utils/             block detection, machine limits, network guard, DNS pinning, sessions, logs
 extension/           Chrome extension (Manifest V3) that lets ACS drive your real Chrome
-tests/               pytest suite
-docker-compose.yml   ACS + SearXNG + Firecrawl stack
+benchmarks/          reproducible benchmarks and their results
+docs/                client configs and assets
+tests/               pytest suite (no keys or network services needed)
 ```
+
+## Security
+
+The REST API and `/mcp` bind to `127.0.0.1` and have no login: do not expose port 8900. Every URL and redirect hop is
+checked against private addresses. Details, and what is not covered, are in [SECURITY.md](SECURITY.md).
+`python -m acs.mcp_http` is the restricted variant for use behind a tunnel. Use ACS on content you are allowed to access.
 
 ## Troubleshooting
 
@@ -284,6 +330,18 @@ records warnings and tracebacks.
 python -m pytest -q tests
 ```
 
+## For AI agents setting this up
+
+1. Clone, then run `setup.ps1` (Windows) or `bash setup.sh` (macOS/Linux). Both stop with a clear message if Python is too old.
+2. Start the server in the background: `.venv/bin/python start.py` (Windows: `.venv\Scripts\python.exe start.py`).
+3. Confirm with `GET http://127.0.0.1:8900/health`: `status` should be `ok`; `missing` lists optional layers and their fixes.
+4. Register `http://127.0.0.1:8900/mcp` as an HTTP MCP server, then call the `health` tool.
+5. Run `python -m pytest -q tests`: all tests should pass with no keys and no network services.
+
+## Contributing
+
+Bug reports with a URL that fails are the most useful thing you can send. Run `python -m pytest -q tests` before a pull request.
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The evaluators copied into `benchmarks/third_party/` keep their own licences.

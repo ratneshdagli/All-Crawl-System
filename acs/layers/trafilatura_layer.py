@@ -5,6 +5,7 @@ import time
 import httpx
 from acs.models import CrawlRequest, CrawlResult
 from acs.utils.netguard import httpx_guard
+from acs.utils import egress
 
 _AVAILABLE = True
 
@@ -13,6 +14,7 @@ async def fetch(req: CrawlRequest) -> CrawlResult:
     t0 = time.monotonic()
     hooks = {} if req.allow_private else {"request": [httpx_guard]}
     async with httpx.AsyncClient(timeout=20, follow_redirects=True, event_hooks=hooks,
+                                 proxy=await egress.for_request(req),
                                   headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}) as c:
         r = await c.get(req.url)
         r.raise_for_status()

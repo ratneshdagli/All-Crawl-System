@@ -23,3 +23,10 @@ __pycache__/
 .venv/
 
 SESSION_LOG.md
+
+# benchmark downloads, raw pages and throwaway state (summaries and records are committed)
+benchmarks/results/*/raw/
+benchmarks/results/*/state/
+benchmarks/results/*/*.log
+# LexBench verdicts are large and quote the fetched pages; report.py rebuilds them from raw/
+benchmarks/results/*/lexbench_verdicts.json

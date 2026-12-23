@@ -25,7 +25,7 @@ import httpx
 from acs.layers import chrome_layer as _chrome
 from acs.utils import netguard
 
-ROOT = Path(__file__).resolve().parent.parent
+from acs import HOME as ROOT
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 READS = {"tabs", "open", "use", "close", "navigate", "snapshot", "find", "text", "screenshot", "eval", "console",

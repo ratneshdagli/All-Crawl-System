@@ -222,3 +222,19 @@ def test_visible_text_keeps_diagram_labels_but_not_icons():
             '<script>var icon = "<svg><text>LEAK</text></svg>";</script>'
             '<svg><g><text x="1"><tspan>Prompt Engineering</tspan></text><text>RAGs</text></g></svg><p>Outro</p>')
     assert visible_lines(page).split("\n") == ["Intro", "Prompt Engineering", "RAGs", "Outro"]
+
+
+def test_hard_sites_do_not_switch_a_working_layer_off(monkeypatch):
+    """The bot-wall benchmark: three slow sites disabled Scrapling for every site, although it was answering."""
+    async def fetch(req):
+        if "slow" in req.url:
+            raise asyncio.TimeoutError
+        return CrawlResult(url=req.url, task=req.task, success=True, layer="curl_cffi", status_code=200,
+                           html="<html><body>" + "real text " * 300 + "</body></html>")
+    monkeypatch.setitem(router.STEALTH_CHAINS, "auto", ["curl_cffi"])
+    monkeypatch.setattr(router.LAYER_MODULES["curl_cffi"], "fetch", fetch)
+    crawl = lambda u: asyncio.run(router._layer_chain(CrawlRequest(url=u, task="html")))
+    router.reset_cooldowns()
+    for name in ("slow1", "fine", "slow2", "slow3", "slow4", "slow5"):
+        crawl(f"https://{name}.example/")
+    assert "curl_cffi" not in router._global_timeout_until

@@ -17,6 +17,7 @@ from acs.models import CrawlRequest, CrawlResult
 from acs.utils import captcha, proxy, session
 from acs.utils.detect import is_bot_challenge, visible_text
 from acs.utils.netguard import guard_page, redirect_reason
+from acs.utils import egress
 from acs.utils.weight import _JS_DOM
 
 MOBILE_VP = {"width": 390, "height": 844, "device_scale_factor": 3, "is_mobile": True, "has_touch": True}
@@ -174,8 +175,9 @@ async def browse(pw_cm, layer: str, req: CrawlRequest, launch_args=None,
             launch = {"headless": True}
             base_args = ["--disable-http2"] + (launch_args or [])
             launch["args"] = base_args
-            if req.proxy:
-                launch["proxy"] = proxy.to_playwright(req.proxy)
+            via = await egress.for_browser(req)
+            if via:
+                launch["proxy"] = via
             browser = await pw.chromium.launch(**launch)
             try:
                 opts = context_opts(domain, req.mobile or req.task == "mobile", browser.version)

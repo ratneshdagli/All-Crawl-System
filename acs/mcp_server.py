@@ -119,7 +119,8 @@ if _MCP_OK:
         if save_to and result.success and result.html:
             from pathlib import Path
             name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", Path(save_to).name).strip(" .") or "page.txt"
-            out = Path(__file__).resolve().parent.parent / "data" / "saved" / name   # name only: no path escapes
+            from acs import HOME
+            out = HOME / "data" / "saved" / name   # name only: no path escapes
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(result.html, encoding="utf-8")
             d = _trim(result, 1)

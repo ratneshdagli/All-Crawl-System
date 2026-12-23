@@ -9,3 +9,7 @@ acs_backup_*/
 .ruff_cache/
 .codex/
 extension/acs_token.js
+.venv/
+benchmarks/
+SESSION_LOG.md
+**/*.log

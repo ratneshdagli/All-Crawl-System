@@ -19,7 +19,8 @@ from acs.models import CrawlRequest, CrawlResult
 from acs.utils.detect import is_bot_challenge
 from acs.utils.netguard import redirect_reason
 
-EXT_DIR = Path(__file__).resolve().parent.parent.parent / "extension"
+from acs import HOME
+EXT_DIR = HOME / "extension"
 _TOKEN_FILE = EXT_DIR / "acs_token.js"
 REST = "http://127.0.0.1:8900"
 

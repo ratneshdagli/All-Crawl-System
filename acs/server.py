@@ -57,6 +57,21 @@ class _TouchMiddleware(BaseHTTPMiddleware):
 app.add_middleware(_TouchMiddleware)
 
 
+# DNS rebinding: a web page can point its own domain at 127.0.0.1 and then call this API as "same origin". Only the names
+# this server is really reached by are answered. ACS_ALLOWED_HOSTS adds more ("*" turns the check off); the second-PC
+# worker is reached over the tailnet and has its token instead.
+@app.middleware("http")
+async def _known_hosts(request, call_next):
+    extra = os.environ.get("ACS_ALLOWED_HOSTS", "")
+    host = request.headers.get("host", "")
+    name = host[:host.find("]") + 1] if host.startswith("[") else host.split(":")[0]
+    if (os.environ.get("ACS_ROLE") != "worker" and extra != "*"
+            and name.lower() not in {"127.0.0.1", "localhost", "[::1]", *(h.strip().lower() for h in extra.split(",") if h.strip())}):
+        return JSONResponse({"detail": f"unknown host '{name}': ACS answers on 127.0.0.1 and localhost. "
+                                       "To reach it by another name, add it to ACS_ALLOWED_HOSTS."}, 421)
+    return await call_next(request)
+
+
 # The second-PC worker is reachable over the tailnet: with ACS_WORKER_TOKEN set it answers only callers that send it
 # (the main PC does). /health and /openapi.json stay open for PC Bridge's liveness check.
 @app.middleware("http")
@@ -399,8 +414,9 @@ async def extract(req: ExtractRequest) -> dict:
     from acs.utils.detect import llm_text
     cleaned = llm_text(html)        # no menus/footers: the 12,000-char window goes to the page's own content
     truncated = cleaned[:12000]
+    schema = "Use this JSON schema:\n" + req.schema_json + "\n" if req.schema_json else ""
     prompt = (f"Extract from page text: {req.instruction}\n"
-              f"{('Use this JSON schema:\n' + req.schema_json + '\n') if req.schema_json else ''}"
+              f"{schema}"
               f"Return ONLY valid JSON.\n\nTEXT:\n{truncated}")
 
     model = req.ai_model

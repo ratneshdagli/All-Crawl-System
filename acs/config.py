@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 import yaml
 
-_ROOT = Path(__file__).parent.parent
+from acs import HOME as _ROOT
 _DEFAULTS = {
     "server": {"host": "127.0.0.1", "port": 8900},
     "default_wait_ms": 2000,

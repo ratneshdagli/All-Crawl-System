@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "suite": "quality",
+    "n": 100,
+    "seed": 11,
+    "concurrency": 2,
+    "cap_s": 90,
+    "date": "2026-12-23",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.1",
+    "cpus": 16,
+    "ram_gb": 15.7,
+    "engines": {
+      "acs": {
+        "peak_mb": 2547,
+        "wall_s": 318,
+        "exit": 0
+      },
+      "scrapling": {
+        "peak_mb": 5119,
+        "wall_s": 609,
+        "exit": 0
+      }
+    }
+  },
+  "engines": {
+    "acs": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 1.61,
+      "p95_s": 30.479,
+      "mean_s": 6.2,
+      "peak_mb": 2547,
+      "success": 56,
+      "cov10": 71,
+      "cov50": 51,
+      "noise": 28,
+      "recall": 0.523,
+      "precision": 0.53,
+      "f1": 0.517,
+      "md_recall": 0.443,
+      "md_f1": 0.448,
+      "md_noise": 4,
+      "md_words": 426,
+      "layers": {
+        "curl_cffi": 65,
+        "playwright": 6,
+        "scrapling": 6,
+        "pdfplumber": 1,
+        "patchright": 1,
+        "crawl4ai": 1
+      },
+      "first_layer_failed": 25,
+      "recovered": 14
+    },
+    "scrapling": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 7.696,
+      "p95_s": 35.616,
+      "mean_s": 12.07,
+      "peak_mb": 5119,
+      "success": 59,
+      "cov10": 72,
+      "cov50": 51,
+      "noise": 31,
+      "recall": 0.525,
+      "precision": 0.539,
+      "f1": 0.522
+    }
+  }
+}

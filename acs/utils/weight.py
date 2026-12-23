@@ -71,14 +71,14 @@ _JS_PERF = """
 """
 
 
-def _do_measure_sync(url: str, timeout: int) -> dict:
+def _do_measure_sync(url: str, timeout: int, via=None) -> dict:
     """Never throws away what it has: if the page is too heavy to finish loading in `timeout` seconds,
     returns the weight/request count/paint timings collected so far with partial=True."""
     out = dict(_EMPTY)
     t_end = time.monotonic() + timeout
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True)
+            browser = pw.chromium.launch(headless=True, proxy=via)
             try:
                 context = browser.new_context(viewport={"width": 1366, "height": 768})
                 page = context.new_page()
@@ -131,7 +131,7 @@ def _do_measure_sync(url: str, timeout: int) -> dict:
         return out
 
 
-async def measure_weight(url: str, timeout: int = 60) -> dict:
+async def measure_weight(url: str, timeout: int = 60, allow_private: bool = False) -> dict:
     """
     Returns weight_bytes (via CDP Network.loadingFinished — accurate for cross-origin),
     scroll_width/height, dom_title, dom_meta, dom_img_big_count, dom_img_big_no_alt_count,
@@ -145,6 +145,8 @@ async def measure_weight(url: str, timeout: int = 60) -> dict:
     try:
         async with browser_slot(wait=timeout):
             loop = asyncio.get_event_loop()
-            return await loop.run_in_executor(_WEIGHT_POOL, _do_measure_sync, url, timeout)
+            from acs.utils import egress
+            via = None if allow_private else await egress.for_browser()
+            return await loop.run_in_executor(_WEIGHT_POOL, _do_measure_sync, url, timeout, via)
     except Busy as e:
         return {**_EMPTY, "partial": f"not measured: {e}"}

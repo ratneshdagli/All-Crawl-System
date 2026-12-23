@@ -14,7 +14,7 @@ def _load_config() -> tuple[str, str]:
         try:
             import yaml
             from pathlib import Path
-            cfg = yaml.safe_load((Path(__file__).parent.parent.parent / "config.yaml").read_text())
+            cfg = yaml.safe_load((__import__("acs").HOME / "config.yaml").read_text())
             url = cfg.get("firecrawl", {}).get("url", _CLOUD)
             key = key or cfg.get("firecrawl", {}).get("api_key", "")
         except Exception:

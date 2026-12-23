@@ -23,7 +23,7 @@ except ImportError:
 
 from acs.models import CrawlRequest, CrawlResult
 from acs.layers._browser import context_opts, humanize
-from acs.utils import proxy, session
+from acs.utils import egress, proxy, session
 
 MODEL = os.environ.get("ACS_VISION_MODEL", "claude-sonnet-5-5")
 _SCHEMA = {
@@ -55,8 +55,9 @@ async def _shoot(req: CrawlRequest) -> str:
     domain = session.domain_of(req.url)
     async with _pw() as pw:
         launch = {"headless": True, "args": ["--disable-blink-features=AutomationControlled"]}
-        if req.proxy:
-            launch["proxy"] = proxy.to_playwright(req.proxy)
+        via = await egress.for_browser(req)
+        if via:
+            launch["proxy"] = via
         browser = await pw.chromium.launch(**launch)
         try:
             opts = context_opts(domain, req.mobile, browser.version)

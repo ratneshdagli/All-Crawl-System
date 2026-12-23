@@ -1,0 +1,54 @@
+{
+  "suite": "quality",
+  "n": 100,
+  "seed": 7,
+  "concurrency": 2,
+  "cap_s": 90,
+  "date": "2026-12-23",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "cpus": 16,
+  "ram_gb": 15.7,
+  "engines": {
+    "httpx": {
+      "peak_mb": 92,
+      "wall_s": 73,
+      "exit": 0
+    },
+    "curl_cffi": {
+      "peak_mb": 82,
+      "wall_s": 101,
+      "exit": 0
+    },
+    "trafilatura": {
+      "peak_mb": 97,
+      "wall_s": 68,
+      "exit": 0
+    },
+    "acs": {
+      "peak_mb": 2066,
+      "wall_s": 636,
+      "exit": 0
+    },
+    "firecrawl": {
+      "peak_mb": 88,
+      "wall_s": 524,
+      "exit": 0
+    },
+    "playwright": {
+      "peak_mb": 1390,
+      "wall_s": 251,
+      "exit": 0
+    },
+    "crawl4ai": {
+      "peak_mb": 2050,
+      "wall_s": 171,
+      "exit": 0
+    },
+    "scrapling": {
+      "peak_mb": 4807,
+      "wall_s": 622,
+      "exit": 0
+    }
+  }
+}

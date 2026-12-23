@@ -44,8 +44,10 @@ def test_low_quality_stubs():
     assert not is_low_quality("203.0.113.7")
 
 
+@pytest.mark.parametrize("pin", ["0", "1"])      # the redirect check alone, and with the DNS-pinning proxy on top
 @pytest.mark.parametrize("layer", [httpx_layer, curlcffi_layer])
-def test_redirect_into_localhost_is_never_sent(layer, monkeypatch):
+def test_redirect_into_localhost_is_never_sent(layer, pin, monkeypatch):
+    monkeypatch.setenv("ACS_PIN_DNS", pin)
     hits = []
 
     class Inner(BaseHTTPRequestHandler):
@@ -73,8 +75,9 @@ def test_redirect_into_localhost_is_never_sent(layer, monkeypatch):
 
     monkeypatch.setattr(netguard, "private_host_reason", only_outer_is_public)
     r = asyncio.run(layer.fetch(CrawlRequest(url=f"http://127.0.0.1:{outer}/", use_cookies=False)))
-    assert not r.success and "Blocked" in r.error
-    assert hits == []
+    assert not r.success and hits == []
+    if pin == "0":
+        assert "Blocked" in r.error
 
 
 def test_scraped_video_page_says_it_is_not_a_transcript(monkeypatch):
@@ -138,3 +141,37 @@ def test_text_returns_whole_thread_when_main_content_keeps_only_first_post(monke
     monkeypatch.setattr(trafilatura, "extract", lambda *a, **k: "Post number 0: first post only")
     r = router._postprocess_text(CrawlResult(url="https://x.test/t", task="text", success=True, layer="curl_cffi", html=html))
     assert "Post number 11" in r.html and r.layer.endswith("+visible_text") and r.escalation_log
+
+
+def test_rest_api_refuses_a_rebound_host_name(monkeypatch):
+    from fastapi.testclient import TestClient
+    from acs import server
+    monkeypatch.delenv("ACS_ALLOWED_HOSTS", raising=False)
+    monkeypatch.delenv("ACS_ROLE", raising=False)
+    c = TestClient(server.app, base_url="http://127.0.0.1:8900")
+    assert c.get("/load", headers={"host": "attacker.example:8900"}).status_code == 421
+    for good in ("127.0.0.1:8900", "localhost:8900", "[::1]:8900"):
+        assert c.get("/load", headers={"host": good}).status_code == 200, good
+    monkeypatch.setenv("ACS_ALLOWED_HOSTS", "acs.lan")
+    assert c.get("/load", headers={"host": "acs.lan"}).status_code == 200
+
+
+def test_block_detection_reads_the_page_not_its_scripts():
+    """Three misjudgements the quality benchmark found (benchmarks/results)."""
+    from acs.utils.detect import content_confidence
+    short_page = "<p>Contact us by e-mail. Our shop opens at nine.</p>" * 3
+    assert not is_low_quality(f"<html><body>{short_page}<script>var e='server not found'</script></body></html>")
+    assert is_low_quality("<html><body><script>" + "var a=1;" * 300 + "</script></body></html>")
+    # a small shop page with "Log in" and "Sign up" in its menu is not a login wall
+    menu = "<a>Log in</a> <a>Sign up</a> " + "<p>Fresh pasta, sauces and pantry goods, made daily in Boulder.</p>" * 9
+    assert content_confidence(f"<html><body>{menu}</body></html>") == "high"
+    assert content_confidence("<html><body>Log in or sign up to continue</body></html>") == "login_wall"
+
+
+def test_a_robot_check_sent_as_401_is_not_final():
+    from acs import router
+    from acs.models import CrawlResult
+    page = lambda body: CrawlResult(url="http://x.test/", task="html", success=True, layer="curl_cffi",
+                                    status_code=401, html=f"<html><body>{body}</body></html>")
+    assert router._classify(page("Ich bin kein Roboter"), "curl_cffi") != "fatal"
+    assert router._classify(page("Please enter your password"), "curl_cffi") == "fatal"

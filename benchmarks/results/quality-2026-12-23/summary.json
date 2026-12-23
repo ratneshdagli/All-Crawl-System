@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "suite": "quality",
+    "n": 100,
+    "seed": 7,
+    "concurrency": 2,
+    "cap_s": 90,
+    "date": "2026-12-23",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.1",
+    "cpus": 16,
+    "ram_gb": 15.7,
+    "engines": {
+      "httpx": {
+        "peak_mb": 92,
+        "wall_s": 73,
+        "exit": 0
+      },
+      "curl_cffi": {
+        "peak_mb": 82,
+        "wall_s": 101,
+        "exit": 0
+      },
+      "trafilatura": {
+        "peak_mb": 97,
+        "wall_s": 68,
+        "exit": 0
+      },
+      "acs": {
+        "peak_mb": 2066,
+        "wall_s": 636,
+        "exit": 0
+      },
+      "firecrawl": {
+        "peak_mb": 88,
+        "wall_s": 524,
+        "exit": 0
+      },
+      "playwright": {
+        "peak_mb": 1390,
+        "wall_s": 251,
+        "exit": 0
+      },
+      "crawl4ai": {
+        "peak_mb": 2050,
+        "wall_s": 171,
+        "exit": 0
+      },
+      "scrapling": {
+        "peak_mb": 4807,
+        "wall_s": 622,
+        "exit": 0
+      }
+    }
+  },
+  "engines": {
+    "httpx": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 0.796,
+      "p95_s": 2.723,
+      "mean_s": 1.39,
+      "peak_mb": 92,
+      "success": 54,
+      "cov10": 63,
+      "cov50": 51,
+      "noise": 34,
+      "recall": 0.5,
+      "precision": 0.534,
+      "f1": 0.501
+    },
+    "curl_cffi": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 0.783,
+      "p95_s": 4.549,
+      "mean_s": 1.73,
+      "peak_mb": 82,
+      "success": 57,
+      "cov10": 70,
+      "cov50": 55,
+      "noise": 41,
+      "recall": 0.54,
+      "precision": 0.573,
+      "f1": 0.541
+    },
+    "trafilatura": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 0.591,
+      "p95_s": 2.284,
+      "mean_s": 1.27,
+      "peak_mb": 97,
+      "success": 55,
+      "cov10": 63,
+      "cov50": 51,
+      "noise": 34,
+      "recall": 0.5,
+      "precision": 0.534,
+      "f1": 0.501,
+      "md_recall": 0.412,
+      "md_f1": 0.425,
+      "md_noise": 4,
+      "md_words": 169
+    },
+    "acs": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 1.29,
+      "p95_s": 30.727,
+      "mean_s": 6.45,
+      "peak_mb": 2066,
+      "success": 52,
+      "cov10": 75,
+      "cov50": 63,
+      "noise": 40,
+      "recall": 0.617,
+      "precision": 0.633,
+      "f1": 0.617,
+      "md_recall": 0.496,
+      "md_f1": 0.51,
+      "md_noise": 3,
+      "md_words": 450,
+      "layers": {
+        "curl_cffi": 64,
+        "playwright": 12,
+        "pdfplumber": 1,
+        "agent_reach": 1,
+        "patchright": 1
+      },
+      "first_layer_failed": 26,
+      "recovered": 13,
+      "warm_p50_s": 1.407,
+      "warm_p95_s": 30.661
+    },
+    "firecrawl": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 6.796,
+      "p95_s": 32.725,
+      "mean_s": 10.37,
+      "peak_mb": 88,
+      "success": 50,
+      "cov10": 72,
+      "cov50": 60,
+      "noise": 36,
+      "recall": 0.581,
+      "precision": 0.61,
+      "f1": 0.584,
+      "md_recall": 0.565,
+      "md_f1": 0.568,
+      "md_noise": 6,
+      "md_words": 655
+    },
+    "playwright": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 3.581,
+      "p95_s": 7.654,
+      "mean_s": 4.88,
+      "peak_mb": 1390,
+      "success": 48,
+      "cov10": 68,
+      "cov50": 57,
+      "noise": 36,
+      "recall": 0.555,
+      "precision": 0.575,
+      "f1": 0.556
+    },
+    "crawl4ai": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 2.374,
+      "p95_s": 7.083,
+      "mean_s": 3.22,
+      "peak_mb": 2050,
+      "success": 50,
+      "cov10": 73,
+      "cov50": 59,
+      "noise": 38,
+      "recall": 0.578,
+      "precision": 0.61,
+      "f1": 0.58,
+      "md_recall": 0.568,
+      "md_f1": 0.567,
+      "md_noise": 35,
+      "md_words": 1794
+    },
+    "scrapling": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 8.058,
+      "p95_s": 31.898,
+      "mean_s": 12.25,
+      "peak_mb": 4807,
+      "success": 60,
+      "cov10": 83,
+      "cov50": 69,
+      "noise": 45,
+      "recall": 0.66,
+      "precision": 0.672,
+      "f1": 0.66
+    }
+  }
+}

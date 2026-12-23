@@ -24,7 +24,7 @@ services:
   searxng:
     image: searxng/searxng:latest
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"  # localhost only: no authentication
     environment:
       BASE_URL: "http://localhost:8080/"
       INSTANCE_NAME: "acs-search"
@@ -89,7 +89,7 @@ services:
       LOGGING_LEVEL: warn
       NUM_WORKERS_PER_QUEUE: "4"
     ports:
-      - "3002:3002"
+      - "127.0.0.1:3002:3002"  # localhost only: no authentication
     depends_on:
       redis:
         condition: service_healthy

@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "suite": "lexbench",
+    "n": 100,
+    "seed": 7,
+    "concurrency": 2,
+    "cap_s": 90,
+    "date": "2026-12-23",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.1",
+    "cpus": 16,
+    "ram_gb": 15.7,
+    "engines": {
+      "acs": {
+        "peak_mb": 2021,
+        "wall_s": 290,
+        "exit": 0
+      }
+    }
+  },
+  "engines": {
+    "acs": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 1.179,
+      "p95_s": 30.112,
+      "mean_s": 5.62,
+      "peak_mb": 2021,
+      "pass": 36,
+      "request_ok": 87,
+      "by_category": {
+        "developer_portal": [
+          5,
+          7
+        ],
+        "risk_control": [
+          6,
+          26
+        ],
+        "article": [
+          10,
+          16
+        ],
+        "Dynamic websites": [
+          1,
+          7
+        ],
+        "technical_documentation": [
+          9,
+          11
+        ],
+        "global_homepage": [
+          0,
+          5
+        ],
+        "document": [
+          3,
+          4
+        ],
+        "dynamic_content": [
+          1,
+          8
+        ],
+        "popular_site": [
+          0,
+          8
+        ],
+        "image": [
+          0,
+          1
+        ],
+        "client_catalog": [
+          0,
+          1
+        ],
+        "async_api": [
+          0,
+          1
+        ],
+        "graphql": [
+          0,
+          1
+        ],
+        "video": [
+          0,
+          1
+        ],
+        "embedded_state": [
+          0,
+          1
+        ],
+        "lightmount_render_documentation": [
+          1,
+          1
+        ],
+        "schema_render": [
+          0,
+          1
+        ]
+      },
+      "layers": {
+        "curl_cffi": 63,
+        "playwright": 12,
+        "agent_reach": 7,
+        "scrapling": 2,
+        "pdfplumber": 2,
+        "crawl4ai": 1
+      },
+      "first_layer_failed": 24,
+      "recovered": 15
+    }
+  }
+}

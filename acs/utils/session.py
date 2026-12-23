@@ -12,7 +12,9 @@ import urllib.parse
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-DB_PATH = Path(os.environ.get("ACS_DB", Path(__file__).parent.parent.parent / "data" / "acs.db"))
+from acs import HOME
+
+DB_PATH = Path(os.environ.get("ACS_DB", HOME / "data" / "acs.db"))
 MAX_PROFILES = 3
 MAX_FAILS = 3
 

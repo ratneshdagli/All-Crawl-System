@@ -12,13 +12,15 @@ from pathlib import Path
 import psutil
 from filelock import FileLock, Timeout
 
+from acs import HOME
+
 MAX_BROWSERS = max(1, int(os.environ.get("ACS_MAX_BROWSERS", "2")))
 MAX_MEMORY_PCT = float(os.environ.get("ACS_MAX_MEMORY_PCT", "96"))  # no new browser once RAM use would pass this
 SOFT_MEMORY_PCT = float(os.environ.get("ACS_SOFT_MEMORY_PCT", "88"))  # "peak": above this, new work should go to the other PC
 MIN_COMMIT_MB = int(os.environ.get("ACS_MIN_COMMIT_MB", "2048"))   # RAM+pagefile headroom (the 28 Nov crash ran this out)
 BROWSER_MB = int(os.environ.get("ACS_BROWSER_MB", "500"))         # headroom each running browser needs
 LOW_MEM_WAIT_S = 60            # wait this long for memory to free up, then give up (callers aren't held for minutes)
-_DIR = Path(os.environ.get("ACS_LOCK_DIR") or Path(__file__).resolve().parent.parent.parent / "data" / "locks")   # tests use a temp folder
+_DIR = Path(os.environ.get("ACS_LOCK_DIR") or HOME / "data" / "locks")   # tests use a temp folder
 _held: set = set()             # slots this process holds (Windows file locks are per handle)
 _in_slot = contextvars.ContextVar("acs_in_slot", default=False)
 

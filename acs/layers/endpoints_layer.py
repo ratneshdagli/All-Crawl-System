@@ -11,6 +11,7 @@ import httpx
 from acs.utils.limits import run_proc
 from acs.models import CrawlRequest, CrawlResult
 from acs.utils.netguard import httpx_guard
+from acs.utils import egress
 
 # Go binaries — install with: go install github.com/projectdiscovery/katana/cmd/katana@latest
 # and: go install github.com/lc/gau/v2/cmd/gau@latest
@@ -35,7 +36,7 @@ async def _sitemap_urls(base_url: str, timeout: int = 15) -> Set[str]:
     root = f"{parsed.scheme}://{parsed.netloc}"
     urls: Set[str] = set()
     try:
-        async with httpx.AsyncClient(timeout=timeout, follow_redirects=True,
+        async with httpx.AsyncClient(timeout=timeout, follow_redirects=True, proxy=await egress.proxy_url(),
                                      event_hooks={"request": [httpx_guard]}) as client:
             maps = {f"{root}/sitemap.xml"}
             try:
@@ -79,13 +80,13 @@ async def _wayback(domain: str, limit: int = 1000) -> Set[str]:
     return set()
 
 
-def _render_sync(url: str, timeout: int) -> dict:
+def _render_sync(url: str, timeout: int, via=None) -> dict:
     """Open the page in a real browser: the API calls it makes (XHR/fetch) and the links it renders."""
     from playwright.sync_api import sync_playwright
     apis, links, resps = {}, [], []
     apis_info = {}
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
+        browser = pw.chromium.launch(headless=True, proxy=via)
         try:
             page = browser.new_page()
             page.on("request", lambda r: r.resource_type in ("xhr", "fetch")
@@ -120,7 +121,7 @@ async def _rendered(url: str, timeout: int) -> dict:
     from acs.utils.limits import Busy, browser_slot
     try:
         async with browser_slot(wait=30):
-            return await asyncio.wait_for(asyncio.to_thread(_render_sync, url, min(timeout, 45)), min(timeout, 45) + 15)
+            return await asyncio.wait_for(asyncio.to_thread(_render_sync, url, min(timeout, 45), await egress.for_browser()), min(timeout, 45) + 15)
     except (Busy, Exception) as e:
         return {"apis": {}, "links": [], "error": f"{type(e).__name__}: {str(e)[:150]}"}
 
@@ -174,7 +175,7 @@ async def discover(req: CrawlRequest) -> Optional[CrawlResult]:
     crawl_link_count = 0
     if not same_origin:
         try:
-            async with httpx.AsyncClient(timeout=15, follow_redirects=True,
+            async with httpx.AsyncClient(timeout=15, follow_redirects=True, proxy=await egress.proxy_url(),
                                          event_hooks={"request": [httpx_guard]}) as client:
                 r = await client.get(req.url, headers={"User-Agent": "Mozilla/5.0"})
                 if r.status_code == 200:

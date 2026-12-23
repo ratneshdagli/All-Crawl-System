@@ -14,8 +14,10 @@ from html import unescape
 from pathlib import Path
 
 from acs.utils.netguard import private_host_reason
+from acs.utils import egress
+from acs import HOME
 
-OUT = Path(__file__).resolve().parent.parent / "data" / "downloads"
+OUT = HOME / "data" / "downloads"
 MAX_BYTES = int(os.environ.get("ACS_DOWNLOAD_MAX_MB", "2048")) * 1024 * 1024
 _MEDIA = re.compile(r"(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|instagram\.com|twitter\.com|x\.com|"
                     r"facebook\.com|fb\.watch|reddit\.com|twitch\.tv|dailymotion\.com|soundcloud\.com|"
@@ -166,7 +168,9 @@ def glob_escape(s: str) -> str:
 async def _file(url: str) -> dict:
     from curl_cffi.requests import AsyncSession
     OUT.mkdir(parents=True, exist_ok=True)
-    async with AsyncSession(impersonate="chrome", timeout=600) as s:
+    via = await egress.proxy_url()
+    async with AsyncSession(impersonate="chrome", timeout=600,
+                            proxies={"http": via, "https": via} if via else None) as s:
         r = await s.get(url, stream=True, allow_redirects=False)
         hops = 0
         while r.status_code in (301, 302, 303, 307, 308) and hops < 10:   # check every hop for SSRF

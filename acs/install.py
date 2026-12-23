@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from acs import HOME as ROOT
 
 
 def step(title: str, cmd: list[str]) -> bool:
@@ -41,6 +41,9 @@ def main() -> None:
         print(f"\n== Created {env.name} from {example.name}: add keys there (all optional)")
 
     from acs.layers import chrome_layer
+    packaged = Path(__file__).resolve().parent / "extension"     # present in a pip install, not in a checkout
+    if packaged.is_dir():
+        shutil.copytree(packaged, chrome_layer.EXT_DIR, dirs_exist_ok=True)     # also refreshes it after an upgrade
     chrome_layer.token()   # extension/acs_token.js must exist before Chrome loads the extension
 
     if not shutil.which("ffmpeg"):

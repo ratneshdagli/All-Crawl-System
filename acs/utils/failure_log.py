@@ -12,8 +12,10 @@ from datetime import datetime, timezone
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-_LOG_DIR = Path(__file__).parent.parent.parent / "logs"
-_LOG_DIR.mkdir(exist_ok=True)
+from acs import HOME
+
+_LOG_DIR = Path(os.environ.get("ACS_LOG_DIR") or HOME / "logs")
+_LOG_DIR.mkdir(parents=True, exist_ok=True)
 _FAIL_FILE = _LOG_DIR / "failures.jsonl"
 _REQ_FILE  = _LOG_DIR / "requests.jsonl"
 

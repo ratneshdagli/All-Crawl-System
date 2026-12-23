@@ -1,0 +1,44 @@
+{
+  "suite": "lexbench",
+  "n": 100,
+  "seed": 7,
+  "concurrency": 2,
+  "cap_s": 90,
+  "date": "2026-12-23",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "cpus": 16,
+  "ram_gb": 15.7,
+  "engines": {
+    "curl_cffi": {
+      "peak_mb": 387,
+      "wall_s": 128,
+      "exit": 0
+    },
+    "playwright": {
+      "peak_mb": 1160,
+      "wall_s": 242,
+      "exit": 0
+    },
+    "crawl4ai": {
+      "peak_mb": 1750,
+      "wall_s": 173,
+      "exit": 0
+    },
+    "scrapling": {
+      "peak_mb": 2712,
+      "wall_s": 544,
+      "exit": 0
+    },
+    "acs": {
+      "peak_mb": 2607,
+      "wall_s": 363,
+      "exit": 0
+    },
+    "firecrawl": {
+      "peak_mb": 434,
+      "wall_s": 416,
+      "exit": 0
+    }
+  }
+}

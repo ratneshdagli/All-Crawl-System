@@ -9,6 +9,7 @@ from acs.utils.detect import is_bot_challenge
 from acs.utils import session
 from acs.utils.content import is_html_type, non_html_result
 from acs.utils.netguard import redirect_reason as _redirect_reason
+from acs.utils import egress
 
 try:
     from curl_cffi.requests import AsyncSession
@@ -43,7 +44,8 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
         return None
     t0 = time.monotonic()
     cookies = session.as_dict(session.load(session.domain_of(req.url))[1]) if req.use_cookies else {}
-    proxies = {"http": req.proxy, "https": req.proxy} if req.proxy else None
+    via = await egress.for_request(req)
+    proxies = {"http": via, "https": via} if via else None
     # Bug 17: some sites (MakeMyTrip, GoIbibo) fail with HTTP/2 INTERNAL_ERROR — retry with HTTP/1.1
     for http2 in (True, False):
         try:

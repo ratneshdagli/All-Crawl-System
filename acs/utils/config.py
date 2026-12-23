@@ -1,7 +1,7 @@
 """Safe config loader: reads config.yaml, ignores malformed or unreadable files."""
 from pathlib import Path
 
-_ROOT = Path(__file__).parent.parent.parent
+from acs import HOME as _ROOT
 
 
 def _load() -> dict:

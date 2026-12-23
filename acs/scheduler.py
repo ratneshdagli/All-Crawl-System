@@ -1,6 +1,7 @@
 """APScheduler-based recurring crawl scheduler. Schedules stored in data/schedules.json."""
 import asyncio, json, time, uuid
 from pathlib import Path
+from acs import HOME
 from typing import Optional
 
 try:
@@ -10,7 +11,7 @@ try:
 except ImportError:
     _AVAILABLE = False
 
-_STORE = Path(__file__).parent.parent / "data" / "schedules.json"
+_STORE = HOME / "data" / "schedules.json"
 scheduler: Optional[object] = None
 
 

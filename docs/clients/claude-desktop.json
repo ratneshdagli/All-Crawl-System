@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "acs": { "command": "uvx", "args": ["all-crawl-system", "mcp"] }
+  }
+}

@@ -4,6 +4,8 @@ from typing import Optional
 from acs.utils.limits import run_proc
 from acs.models import CrawlRequest, CrawlResult
 from acs.utils.detect import is_bot_challenge
+from acs.utils.netguard import redirect_reason
+from acs.utils import egress
 
 # crawl4ai runs in a subprocess: its own venv when one exists (older installs), else this Python.
 import importlib.util, os
@@ -26,13 +28,14 @@ if sys.platform == "win32":
 async def main():
     from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig
     args = json.loads(sys.argv[1])
-    browser_cfg = BrowserConfig(headless=True, browser_type="chromium")
+    guard = {"proxy_config": {"server": args["proxy"]}, "extra_args": ["--proxy-bypass-list=<-loopback>"]} if args["proxy"] else {}
+    browser_cfg = BrowserConfig(headless=True, browser_type="chromium", **guard)
     run_cfg = CrawlerRunConfig(wait_until="domcontentloaded",
         delay_before_return_html=args["wait_ms"]/1000,
         page_timeout=args["timeout"]*1000)
     async with AsyncWebCrawler(config=browser_cfg) as crawler:
         r = await crawler.arun(url=args["url"], config=run_cfg)
-    result = {"html": r.html or "", "status_code": r.status_code}
+    result = {"html": r.html or "", "status_code": r.status_code, "final_url": r.redirected_url or ""}
     sys.stdout.close()
     sys.stdout = _real_stdout
     print(json.dumps(result), flush=True)
@@ -43,7 +46,8 @@ asyncio.run(main())
 
 async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
     t0 = time.monotonic()
-    args = json.dumps({"url": req.url, "wait_ms": req.wait_ms, "timeout": req.timeout})
+    args = json.dumps({"url": req.url, "wait_ms": req.wait_ms, "timeout": req.timeout,
+                       "proxy": await egress.for_request(req)})
     try:
         try:
             rc, stdout, stderr = await run_proc(_VENV_PYTHON, "-c", _WORKER, args,
@@ -56,6 +60,10 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
             return CrawlResult(url=req.url, task=req.task, success=False, layer="crawl4ai",
                 error=err, latency_ms=int((time.monotonic()-t0)*1000))
         data = json.loads(stdout.decode())
+        redir = await redirect_reason(req, data.get("final_url", ""))
+        if redir:
+            return CrawlResult(url=req.url, task=req.task, success=False, layer="crawl4ai",
+                error=redir, latency_ms=int((time.monotonic()-t0)*1000))
         html = data.get("html", "")
         status = data.get("status_code")
         if not html:

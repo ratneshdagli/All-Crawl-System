@@ -32,7 +32,8 @@ if __name__ == "__main__":
     mcp.settings.json_response = True
     mcp.settings.stateless_http = True
     # Unguessable endpoint path: the tunnel is public and has no other auth.
-    secret_file = Path(__file__).resolve().parent.parent / ".mcp_secret"
+    from acs import HOME
+    secret_file = HOME / ".mcp_secret"
     if not secret_file.exists():
         secret_file.write_text(secrets.token_urlsafe(24))
     _PATH = "/mcp-" + secret_file.read_text().strip()

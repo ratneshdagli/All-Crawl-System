@@ -1,0 +1,77 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "all-crawl-system"
+version = "2.1.0"
+description = "A web-access router for AI agents: one MCP server that tries the cheapest way to read a page first and moves up only when it is blocked."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+keywords = ["mcp", "web-scraping", "crawler", "ai-agents", "browser-automation", "llm"]
+classifiers = [
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Internet :: WWW/HTTP",
+]
+# The light core: HTTP layers, search, research, MCP and REST. No browser is downloaded.
+dependencies = [
+  "fastapi>=0.111",
+  "uvicorn[standard]>=0.29",
+  "pydantic>=2.0",
+  "httpx>=0.27",
+  "curl-cffi>=0.7",
+  "beautifulsoup4>=4.12",
+  "lxml>=5.0",
+  "cachetools>=5.3",
+  "pyyaml>=6.0",
+  "mcp>=1.30,<2",
+  "markdownify>=0.12",
+  "trafilatura>=1.8",
+  "apscheduler>=3.10,<4",
+  "psutil>=5.9",
+  "filelock>=3.12",
+  "typing_extensions>=4.16",
+]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.44", "patchright>=1.44"]
+full = [
+  "all-crawl-system[browser]",
+  "scrapling[fetchers]>=0.3",
+  "crawl4ai>=0.6",
+  "camoufox[geoip]>=0.5",
+  "yt-dlp>=2025.1",
+  "pdfplumber>=0.11",
+  "pillow>=10",
+]
+test = ["pytest>=8", "pytest-asyncio>=1.1"]
+
+[project.scripts]
+acs = "acs.cli:main"
+all-crawl-system = "acs.cli:main"      # so `uvx all-crawl-system mcp` works
+
+[project.urls]
+Homepage = "https://github.com/ratneshdagli/All-Crawl-System"
+Issues = "https://github.com/ratneshdagli/All-Crawl-System/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["acs"]
+
+# The Chrome extension travels inside the package (`acs install` copies it to ~/.acs/extension). Listed one by one:
+# extension/acs_token.js is a secret and must never be packaged.
+[tool.hatch.build.targets.wheel.force-include]
+"extension/manifest.json" = "acs/extension/manifest.json"
+"extension/background.js" = "acs/extension/background.js"
+"extension/browser.js" = "acs/extension/browser.js"
+"extension/browser_act.js" = "acs/extension/browser_act.js"
+"extension/browser_helpers.js" = "acs/extension/browser_helpers.js"
+"extension/browser_page.js" = "acs/extension/browser_page.js"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["acs", "extension", "tests", "benchmarks", "config.yaml", ".env.example", "README.md", "LICENSE"]
+exclude = ["extension/acs_token.js", "benchmarks/data", "benchmarks/results/*/raw", "benchmarks/results/*/state"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

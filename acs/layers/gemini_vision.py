@@ -4,11 +4,10 @@ Imported by router.py as gemini_vision_layer. Same interface as vision_layer.py.
 import base64, html as _html, json, os, time, urllib.parse
 from typing import Optional
 import httpx
-from playwright.async_api import async_playwright
 
 from acs.models import CrawlRequest, CrawlResult
 from acs.layers._browser import context_opts, humanize
-from acs.utils import session
+from acs.utils import egress, session
 
 from acs.config import GEMINI_BASE, GEMINI_HEADERS
 MODEL = os.environ.get("ACS_GEMINI_MODEL", "gemini-2.0-flash")
@@ -29,9 +28,11 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
     t0 = time.monotonic()
     try:
         domain = urllib.parse.urlparse(req.url).netloc
+        from playwright.async_api import async_playwright     # optional dependency: the light install has no browser
         async with async_playwright() as pw:
             browser = await pw.chromium.launch(
-                headless=True, args=["--disable-blink-features=AutomationControlled"])
+                headless=True, args=["--disable-blink-features=AutomationControlled"],
+                proxy=await egress.for_browser(req))
             try:
                 opts = context_opts(domain, req.mobile, browser.version)
                 ctx = await browser.new_context(**opts)

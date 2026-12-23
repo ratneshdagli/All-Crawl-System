@@ -7,6 +7,7 @@ from acs.utils.detect import is_bot_challenge
 from acs.utils import session
 from acs.utils.content import is_html_type, non_html_result
 from acs.utils.netguard import httpx_guard, redirect_reason as _redirect_reason
+from acs.utils import egress
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -24,7 +25,7 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
         headers["User-Agent"] = _MOBILE_UA
     try:
         async with httpx.AsyncClient(headers=headers, follow_redirects=True, timeout=req.timeout,
-                                     cookies=cookies, proxy=req.proxy,
+                                     cookies=cookies, proxy=await egress.for_request(req),
                                      event_hooks={} if req.allow_private else {"request": [httpx_guard]}) as client:
             r = await client.get(req.url)
             ms = int((time.monotonic() - t0) * 1000)

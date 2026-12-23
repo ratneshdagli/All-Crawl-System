@@ -1,0 +1,527 @@
+category,content_length,engine,error,final_layer,i,id,latency_ms,pass,passed,request_ok,status,url
+risk_control,7161,curl_cffi,,,0,access-restrictions--risk-diverse-159--replacement-zenodo-eu,497,1,False,False,403,https://zenodo.org/communities/eu/
+developer_portal,352650,curl_cffi,,,1,webfetch--live-070-navigation-menu,620,1,True,True,200,https://github.com/reduxjs/redux
+dynamic_content,301263,curl_cffi,,,3,dynamic-content--dynamic-025-025-tabulator-vertical-virtual-dom,514,1,False,True,200,https://www.tabulator.info/examples/6.x/
+risk_control,7129,curl_cffi,,,4,access-restrictions--risk-diverse-158,619,1,False,True,200,https://www.scribus.net/
+dynamic_content,2660,curl_cffi,,,2,dynamic-content--dynamic-057-nutui-jd-com-h5,1347,1,False,True,200,https://nutui.jd.com/h5/vue/4x/
+global_homepage,111584,curl_cffi,,,5,popular-sites--global-homepage-067-deepseek-com,66,1,False,True,200,https://www.deepseek.com/en/
+risk_control,24564,curl_cffi,,,7,access-restrictions--risk-diverse-211,660,1,False,True,200,https://wiki.koha-community.org/wiki/Getting_involved
+dynamic_content,23219,curl_cffi,,,8,dynamic-content--dynamic-022-en-stable-syncfusion-grid,630,1,False,True,200,https://ej2.syncfusion.com/react/demos/grid/overview/
+image,340299,curl_cffi,,,9,webfetch--image-earth-main,312,1,False,True,200,https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg
+risk_control,36020,curl_cffi,,,10,access-restrictions--risk-diverse-268,1009,1,True,True,200,https://wiki.alpinelinux.org/wiki/Main_Page
+Dynamic websites,3395,curl_cffi,,,11,dynamic-content--replacement-fix6-es-mx-lokus-home,828,1,False,True,200,https://app.gobiernodigitaleinnovacion.com/
+dynamic_content,359273,curl_cffi,,,12,dynamic-content--dynamic-087-joyn-filme,787,1,False,True,200,https://www.joyn.de/filme
+ecommerce_category,42533,curl_cffi,,,13,webfetch--live-071-science,1012,1,True,True,200,https://books.toscrape.com/catalogue/category/books/science_22/index.html
+popular_site,0,curl_cffi,"Timeout: Failed to perform, curl: (28) Connection timed out after 25326 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,6,popular-sites--china-homepage-069-3dmgame-com,30012,1,False,False,,https://3dmgame.com/
+article,483114,curl_cffi,,,15,articles--article-088,132,1,True,True,200,https://distill.pub/2016/augmented-rnns/
+technical_documentation,25454,curl_cffi,,,16,webfetch--live-005-python-asyncio-documentation,32,1,False,True,200,https://docs.python.org/3/library/asyncio.html
+article,15470,curl_cffi,,,17,articles--article-104,668,1,False,True,200,https://www.xueqiu.com/7736566551/409968041
+risk_control,7175,curl_cffi,,,18,access-restrictions--risk-diverse-234,392,1,False,True,200,https://extensions.typo3.org/about-extension-repository/what-are-extensions
+risk_control,6887,curl_cffi,,,19,access-restrictions--risk-diverse-242,512,1,False,True,200,https://www.tib.eu/en/
+risk_control,7065,curl_cffi,,,20,access-restrictions--risk-diverse-245,459,1,False,True,200,https://xeno-canto.org/about/xeno-canto
+article,113216,curl_cffi,,,21,articles--article-094,306,1,True,True,200,https://news.mit.edu/2024/llms-develop-own-understanding-of-reality-as-language-abilities-improve-0814
+image,221677,curl_cffi,,,22,webfetch--image-02,95,1,False,True,200,https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_images
+developer_portal,336794,curl_cffi,,,23,webfetch--live-069-navigation-menu,581,1,True,True,200,https://github.com/prettier/prettier
+popular_site,191375,curl_cffi,,,24,popular-sites--china-homepage-058-huaban-com,1266,1,False,True,200,https://huaban.com/
+global_homepage,0,curl_cffi,"Timeout: Failed to perform, curl: (28) Resolving timed out after 29068 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,14,popular-sites--global-homepage-036-globo-com,30006,1,False,False,,https://globo.com/
+risk_control,11804,curl_cffi,,,25,access-restrictions--risk-diverse-267,988,1,False,False,403,https://en.opensuse.org/Main_Page
+lightmount_render_documentation,200197,curl_cffi,,,26,webfetch--stable-rfc-6455-websocket,502,1,True,True,200,https://www.rfc-editor.org/rfc/rfc6455.html
+popular_site,2012,curl_cffi,,,28,popular-sites--challenge-06,117,1,False,True,202,https://guide.michelin.com/jp/en/shanghai-municipality/shanghai/restaurants/all-starred
+video,163911,curl_cffi,,,27,webfetch--video-bilibili-current,938,1,False,True,200,https://www.bilibili.com/
+risk_control,7130,curl_cffi,,,30,access-restrictions--risk-diverse-101,414,1,False,False,403,https://azurlane.koumakan.jp/
+article,229255,curl_cffi,,,29,articles--article-074,1221,1,True,True,200,https://dropbox.tech/infrastructure/magic-pocket-infrastructure
+risk_control,3770,curl_cffi,,,32,access-restrictions--risk-diverse-030,645,1,False,True,200,https://bugs.winehq.org/
+Dynamic websites,94121,curl_cffi,,,33,dynamic-content--replacement-ko-yonhap-sports,637,1,False,True,200,https://www.yna.co.kr/sports/index
+global_homepage,936,curl_cffi,,,31,popular-sites--global-homepage-037-mail-ru,1898,1,False,True,200,https://mail.ru/
+developer_portal,274889,curl_cffi,,,35,webfetch--live-010-navigation-menu,509,1,True,True,200,https://github.com/scrapy/scrapy
+risk_control,5092,curl_cffi,,,34,access-restrictions--risk-diverse-051,837,1,False,True,200,https://repository.duke.edu/
+Dynamic websites,23529,curl_cffi,,,37,dynamic-content--replacement-ja-nintendo-zelda,195,1,False,True,200,https://www.nintendo.com/jp/search/index.html?q=Zelda
+dynamic_content,1056,curl_cffi,,,36,dynamic-content--dynamic-051-youzan-github-io-vant,311,1,False,True,200,https://youzan.github.io/vant/v2/
+dynamic_content,87995,curl_cffi,,,39,dynamic-content--dynamic-068-ja-nintendo-switch2-software,138,1,False,True,200,https://www.nintendo.com/jp/games/switch2/index.html
+article,23520,curl_cffi,,,38,articles--article-098,1264,1,True,True,200,https://book.douban.com/review/1016514/
+article,54815,curl_cffi,,,41,articles--article-048,1656,1,False,True,200,https://segmentfault.com/a/1190000041921498
+risk_control,300366,curl_cffi,,,40,access-restrictions--risk-diverse-241,2859,1,True,True,200,https://www.power-z.cn/blogs/新闻/chargerlab-power-z-测试仪购买方式
+risk_control,29368,curl_cffi,,,42,access-restrictions--risk-diverse-208,752,1,True,True,200,https://pluralpedia.org/w/Project:About
+risk_control,50974,curl_cffi,,,43,access-restrictions--risk-diverse-199,609,1,True,True,200,https://wiki.scummvm.org/index.php?title=About
+global_homepage,1226667,curl_cffi,,,44,popular-sites--global-homepage-082-shein-com,783,1,False,True,200,https://us.shein.com/
+public_institution,85921,curl_cffi,,,45,webfetch--live-037-breadcrumb,1013,1,False,True,200,https://www.noaa.gov/climate
+risk_control,7419,curl_cffi,,,46,access-restrictions--risk-diverse-027,257,1,False,True,200,https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/
+dynamic_content,363249,curl_cffi,,,48,dynamic-content--dynamic-078-es-es-nintendo-switch2-search,165,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?f=147394-87-126555
+Dynamic websites,33472,curl_cffi,,,49,dynamic-content--replacement-fix3-fr-fr-datapass-stats,753,1,False,True,200,https://datapass.api.gouv.fr/stats
+dynamic_content,182289,curl_cffi,,,47,dynamic-content--dynamic-043-en-stable-grommet-table,1084,1,False,True,200,https://v2.grommet.io/datatable
+dynamic_content,23529,curl_cffi,,,51,dynamic-content--dynamic-069-ja-nintendo-search,156,1,False,True,200,https://www.nintendo.com/jp/search/index.html?q=Nintendo
+risk_control,7141,curl_cffi,,,50,access-restrictions--risk-diverse-121,587,1,False,True,200,https://forums.dolphin-emu.org/
+global_homepage,244254,curl_cffi,,,52,popular-sites--global-homepage-060-espn-com,593,1,False,True,200,https://espn.com/
+dynamic_content,36580,curl_cffi,,,53,dynamic-content--dynamic-024-en-stable-gridjs-pagination,471,1,False,True,200,https://gridjs.io/docs/examples/pagination
+encyclopedia,351234,curl_cffi,,,55,webfetch--live-061-version-control,319,1,True,True,200,https://en.wikipedia.org/wiki/Version_control
+lightmount_render_documentation,76883,curl_cffi,,,56,webfetch--lm-node-intro,295,1,True,True,200,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+global_homepage,559354,curl_cffi,,,54,popular-sites--global-homepage-015-yahoo-com,1115,1,False,True,200,https://www.yahoo.com/?p=us
+article,18320,curl_cffi,,,58,articles--article-051,976,1,True,True,200,https://www.postgresql.org/about/press/presskit17/zh/
+video,163908,curl_cffi,,,57,webfetch--video-06,1341,1,False,True,200,https://videojs.com/
+risk_control,7165,curl_cffi,,,59,access-restrictions--risk-diverse-239,881,1,False,True,200,https://www.ibiblio.org/about/
+risk_control,49236,curl_cffi,,,60,access-restrictions--risk-diverse-038,924,1,True,True,200,https://wiki.archlinux.org/title/Main_page
+article,200706,curl_cffi,,,62,articles--article-061,93,1,True,True,200,https://www.nga.gov/stories/articles/what-impressionism-4-things-know
+risk_control,29891,curl_cffi,,,61,access-restrictions--risk-diverse-057,1393,1,False,True,200,https://xeiaso.net/
+developer_portal,282420,curl_cffi,,,64,webfetch--live-017-navigation-menu,595,1,True,True,200,https://github.com/langchain-ai/langchain
+article,141970,curl_cffi,,,63,articles--article-085,2514,1,False,True,200,https://www.tmtpost.com/7893079.html
+risk_control,7721,curl_cffi,,,65,access-restrictions--risk-diverse-223,1321,1,False,True,200,https://www.noisebridge.net/
+article,63151,curl_cffi,,,66,articles--article-021,893,1,False,True,200,https://developer.cloud.tencent.com/article/1927047
+article,21903,curl_cffi,,,67,articles--article-086,426,1,True,True,200,https://blog.rust-lang.org/2015/05/15/Rust-1.0/
+risk_control,22329,curl_cffi,,,68,access-restrictions--risk-diverse-114,646,1,True,True,200,https://pluralpedia.org/
+developer_portal,469698,curl_cffi,,,69,webfetch--live-058-navigation-menu,573,1,True,True,200,https://github.com/apache/superset
+global_homepage,226522,curl_cffi,,,70,popular-sites--global-homepage-029-twitch-tv,90,1,False,True,200,https://www.twitch.tv/?lang=en
+technical_documentation,162688,curl_cffi,,,72,webfetch--live-048-websocket-api-websockets,186,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
+risk_control,0,curl_cffi,"Timeout: Failed to perform, curl: (28) Failed to connect to s.weibo.com:443 after 21082 ms: Could not connect to server. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,71,access-restrictions--risk-006,21084,1,False,False,,https://s.weibo.com/top/summary
+risk_control,0,curl_cffi,"Timeout: Failed to perform, curl: (28) Failed to connect to wiki.freepascal.org:443 after 21234 ms: Could not connect to server. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,73,access-restrictions--risk-diverse-122,21237,1,False,False,,https://wiki.freepascal.org/
+encyclopedia,559287,curl_cffi,,,74,webfetch--live-060-database,832,1,True,True,200,https://en.wikipedia.org/wiki/Database
+popular_site,108660,curl_cffi,,,76,popular-sites--challenge-02,634,1,False,True,200,https://www.jd.com/chanpin/109113.html
+risk_control,703181,curl_cffi,,,75,access-restrictions--risk-diverse-074,2296,1,False,True,200,https://www.ticketmaster.com/discover/concerts
+popular_site,447430,curl_cffi,,,78,popular-sites--china-homepage-039-1688-com,10173,1,False,True,200,https://1688.com/
+global_homepage,190281,curl_cffi,,,79,popular-sites--global-homepage-044-spotify-com,193,1,False,True,200,https://open.spotify.com/?locale=en_US
+dynamic_content,36423,curl_cffi,,,80,dynamic-content--dynamic-040-gridjs-io-docs,557,1,False,True,200,https://gridjs.io/docs/examples/hello-world
+dynamic_content,363249,curl_cffi,,,81,dynamic-content--dynamic-080-es-es-nintendo-switch2-edition-search,179,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?q=2%2BEdition&f=147394-86-126556
+risk_control,24541,curl_cffi,,,82,access-restrictions--risk-diverse-123,2428,1,False,True,200,https://wiki.koha-community.org/
+global_homepage,108574,curl_cffi,,,83,popular-sites--global-homepage-081-namu-wiki,513,1,False,True,200,https://namu.wiki/
+article,150208,curl_cffi,,,84,articles--article-027,511,1,False,True,200,https://bradleytusk.substack.com/p/how-to-write
+risk_control,4867,curl_cffi,,,85,access-restrictions--risk-diverse-193,1038,1,False,True,200,https://docs.fedoraproject.org/en-US/docs/
+technical_documentation,187571,curl_cffi,,,86,webfetch--lexmount-doc,704,1,False,True,200,https://browser.lexmount.com/docs/webfetch/quickstart
+technical_documentation,158264,curl_cffi,,,87,webfetch--live-047-push-api,156,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Push_API
+popular_site,4617,curl_cffi,,,88,popular-sites--china-homepage-078-nga-cn,1652,1,False,False,403,https://nga.cn/
+article,102259,curl_cffi,,,89,articles--article-013,2118,1,False,True,200,https://sspai.com/post/81705
+risk_control,7315,curl_cffi,,,90,access-restrictions--risk-diverse-160,434,1,False,True,200,https://observation.org/
+article,386256,curl_cffi,,,91,articles--article-073,640,1,True,True,200,https://stripe.com/blog/rate-limiters?trk=public_post_comment-text
+Dynamic websites,23663,curl_cffi,,,92,dynamic-content--replacement-en-syncfusion-sorting,567,1,True,True,200,https://ej2.syncfusion.com/react/demos/grid/sorting/
+dynamic_content,188469,curl_cffi,,,93,dynamic-content--dynamic-015-015-testpages-iframe-list,484,1,False,True,200,https://testpages.eviltester.com/pages/embedded-pages/iframes/
+dynamic_content,944436,curl_cffi,,,94,dynamic-content--dynamic-030-030-primevue-basic-virtualscroller,1100,1,False,True,200,https://primevue.dev/virtualscroller/
+popular_site,0,curl_cffi,"Timeout: Failed to perform, curl: (28) Connection timed out after 18724 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,77,popular-sites--china-homepage-019-taobao-com,30015,1,False,False,,https://taobao.com/
+global_homepage,379680,curl_cffi,,,96,popular-sites--global-homepage-039-duckduckgo-com,70,1,False,True,200,https://duckduckgo.com/?kad=en_US&kl=us-en
+Dynamic websites,479716,curl_cffi,,,97,dynamic-content--replacement-en-mui-filtering,732,1,True,True,200,https://mui.com/x/react-data-grid/filtering/
+article,211219,curl_cffi,,,98,articles--article-072,239,1,True,True,200,https://pytorch.org/blog/pytorch-2.0-release/
+risk_control,7161,curl_cffi,,,99,access-restrictions--risk-diverse-040,1119,1,False,True,200,https://source.puri.sm/Librem5/phosh
+article,0,curl_cffi,"Timeout: Failed to perform, curl: (28) Operation timed out after 30014 milliseconds with 7266 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,95,articles--article-020,30017,1,False,False,,https://www.cnblogs.com/wuqiuyin/p/15403538.html
+risk_control,7180,crawl4ai,,,0,access-restrictions--risk-diverse-159--replacement-zenodo-eu,1637,1,False,False,403,https://zenodo.org/communities/eu/
+developer_portal,366149,crawl4ai,,,1,webfetch--live-070-navigation-menu,1956,1,True,True,200,https://github.com/reduxjs/redux
+dynamic_content,420689,crawl4ai,,,3,dynamic-content--dynamic-025-025-tabulator-vertical-virtual-dom,1786,1,False,True,200,https://www.tabulator.info/examples/6.x/
+dynamic_content,35067,crawl4ai,,,2,dynamic-content--dynamic-057-nutui-jd-com-h5,3749,1,True,True,200,https://nutui.jd.com/h5/vue/4x/
+risk_control,7150,crawl4ai,,,4,access-restrictions--risk-diverse-158,1563,1,False,True,200,https://www.scribus.net/
+global_homepage,112731,crawl4ai,,,5,popular-sites--global-homepage-067-deepseek-com,622,1,False,True,200,https://www.deepseek.com/en/
+risk_control,31979,crawl4ai,,,7,access-restrictions--risk-diverse-211,2159,1,True,True,200,https://wiki.koha-community.org/wiki/Getting_involved
+dynamic_content,116229,crawl4ai,,,8,dynamic-content--dynamic-022-en-stable-syncfusion-grid,3143,1,True,True,200,https://ej2.syncfusion.com/react/demos/grid/overview/
+image,1199414,crawl4ai,,,9,webfetch--image-earth-main,3148,1,False,True,200,https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg
+risk_control,251,crawl4ai,,,10,access-restrictions--risk-diverse-268,773,1,False,False,403,https://wiki.alpinelinux.org/wiki/Main_Page
+Dynamic websites,49902,crawl4ai,,,11,dynamic-content--replacement-fix6-es-mx-lokus-home,1683,1,True,True,200,https://app.gobiernodigitaleinnovacion.com/
+dynamic_content,363830,crawl4ai,,,12,dynamic-content--dynamic-087-joyn-filme,2278,1,False,True,200,https://www.joyn.de/filme
+ecommerce_category,42289,crawl4ai,,,13,webfetch--live-071-science,2094,1,True,True,200,https://books.toscrape.com/catalogue/category/books/science_22/index.html
+global_homepage,220,crawl4ai,,,14,popular-sites--global-homepage-036-globo-com,1872,1,False,False,403,https://globo.com/
+article,842361,crawl4ai,,,15,articles--article-088,795,1,True,True,200,https://distill.pub/2016/augmented-rnns/
+technical_documentation,30326,crawl4ai,,,16,webfetch--live-005-python-asyncio-documentation,687,1,True,True,200,https://docs.python.org/3/library/asyncio.html
+article,107625,crawl4ai,,,17,articles--article-104,2761,1,True,True,200,https://www.xueqiu.com/7736566551/409968041
+risk_control,7196,crawl4ai,,,18,access-restrictions--risk-diverse-234,1620,1,False,True,200,https://extensions.typo3.org/about-extension-repository/what-are-extensions
+risk_control,6907,crawl4ai,,,19,access-restrictions--risk-diverse-242,1390,1,False,True,200,https://www.tib.eu/en/
+risk_control,7093,crawl4ai,,,20,access-restrictions--risk-diverse-245,1152,1,False,True,200,https://xeno-canto.org/about/xeno-canto
+article,117906,crawl4ai,,,21,articles--article-094,634,1,True,True,200,https://news.mit.edu/2024/llms-develop-own-understanding-of-reality-as-language-abilities-improve-0814
+image,132845,crawl4ai,,,22,webfetch--image-02,962,1,False,True,200,https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_images
+developer_portal,390721,crawl4ai,,,23,webfetch--live-069-navigation-menu,1472,1,True,True,200,https://github.com/prettier/prettier
+popular_site,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to ""https://3dmgame.com/"", waiting until ""domcontentload",,6,popular-sites--china-homepage-069-3dmgame-com,30118,1,False,False,500,https://3dmgame.com/
+risk_control,45039,crawl4ai,Blocked by anti-bot protection: HTTP 403 with HTML content (45039 bytes),,25,access-restrictions--risk-diverse-267,2029,1,False,False,403,https://en.opensuse.org/Main_Page
+lightmount_render_documentation,200096,crawl4ai,,,26,webfetch--stable-rfc-6455-websocket,885,1,True,True,200,https://www.rfc-editor.org/rfc/rfc6455.html
+video,173775,crawl4ai,,,27,webfetch--video-bilibili-current,3061,1,False,True,200,https://www.bilibili.com/
+popular_site,13007,crawl4ai,Blocked by anti-bot protection: Structural: no <body> tag (13007 bytes),,28,popular-sites--challenge-06,1011,1,False,False,202,https://guide.michelin.com/jp/en/shanghai-municipality/shanghai/restaurants/all-starred
+popular_site,543795,crawl4ai,,,24,popular-sites--china-homepage-058-huaban-com,9476,1,False,True,200,https://huaban.com/
+article,238455,crawl4ai,,,29,articles--article-074,3033,1,True,True,200,https://dropbox.tech/infrastructure/magic-pocket-infrastructure
+risk_control,7175,crawl4ai,Blocked by anti-bot protection: HTTP 403 with HTML content (7175 bytes),,30,access-restrictions--risk-diverse-101,1563,1,False,False,403,https://azurlane.koumakan.jp/
+risk_control,3729,crawl4ai,,,32,access-restrictions--risk-diverse-030,919,1,False,True,200,https://bugs.winehq.org/
+Dynamic websites,149547,crawl4ai,,,33,dynamic-content--replacement-ko-yonhap-sports,3367,1,True,True,200,https://www.yna.co.kr/sports/index
+risk_control,5107,crawl4ai,,,34,access-restrictions--risk-diverse-051,1601,1,False,True,200,https://repository.duke.edu/
+developer_portal,282835,crawl4ai,,,35,webfetch--live-010-navigation-menu,1415,1,True,True,200,https://github.com/scrapy/scrapy
+dynamic_content,211111,crawl4ai,,,36,dynamic-content--dynamic-051-youzan-github-io-vant,3007,1,True,True,200,https://youzan.github.io/vant/v2/
+Dynamic websites,373711,crawl4ai,,,37,dynamic-content--replacement-ja-nintendo-zelda,1849,1,False,True,200,https://www.nintendo.com/jp/search/index.html?q=Zelda
+global_homepage,416869,crawl4ai,,,31,popular-sites--global-homepage-037-mail-ru,14127,1,False,True,200,https://mail.ru/
+dynamic_content,488022,crawl4ai,,,39,dynamic-content--dynamic-068-ja-nintendo-switch2-software,2397,1,False,True,200,https://www.nintendo.com/jp/games/switch2/index.html
+article,23345,crawl4ai,,,38,articles--article-098,4348,1,True,True,200,https://book.douban.com/review/1016514/
+risk_control,302611,crawl4ai,,,40,access-restrictions--risk-diverse-241,1688,1,True,True,200,https://www.power-z.cn/blogs/新闻/chargerlab-power-z-测试仪购买方式
+risk_control,30058,crawl4ai,,,42,access-restrictions--risk-diverse-208,1462,1,True,True,200,https://pluralpedia.org/w/Project:About
+risk_control,51482,crawl4ai,,,43,access-restrictions--risk-diverse-199,1337,1,True,True,200,https://wiki.scummvm.org/index.php?title=About
+global_homepage,2231914,crawl4ai,,,44,popular-sites--global-homepage-082-shein-com,3500,1,False,True,200,https://us.shein.com/
+article,59081,crawl4ai,,,41,articles--article-048,9636,1,True,True,200,https://segmentfault.com/a/1190000041921498
+public_institution,110118,crawl4ai,,,45,webfetch--live-037-breadcrumb,2346,1,True,True,200,https://www.noaa.gov/climate
+risk_control,7494,crawl4ai,,,46,access-restrictions--risk-diverse-027,838,1,False,True,200,https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/
+dynamic_content,180248,crawl4ai,,,47,dynamic-content--dynamic-043-en-stable-grommet-table,1307,1,False,True,200,https://v2.grommet.io/datatable
+dynamic_content,517896,crawl4ai,,,48,dynamic-content--dynamic-078-es-es-nintendo-switch2-search,2030,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?f=147394-87-126555
+risk_control,7120,crawl4ai,,,50,access-restrictions--risk-diverse-121,1362,1,False,True,200,https://forums.dolphin-emu.org/
+Dynamic websites,34189,crawl4ai,,,49,dynamic-content--replacement-fix3-fr-fr-datapass-stats,3241,1,False,True,200,https://datapass.api.gouv.fr/stats
+dynamic_content,377452,crawl4ai,,,51,dynamic-content--dynamic-069-ja-nintendo-search,1879,1,False,True,200,https://www.nintendo.com/jp/search/index.html?q=Nintendo
+global_homepage,1986,crawl4ai,,,52,popular-sites--global-homepage-060-espn-com,1790,1,False,True,202,https://espn.com/
+dynamic_content,36407,crawl4ai,,,53,dynamic-content--dynamic-024-en-stable-gridjs-pagination,1324,1,False,True,200,https://gridjs.io/docs/examples/pagination
+encyclopedia,451251,crawl4ai,,,55,webfetch--live-061-version-control,1319,1,True,True,200,https://en.wikipedia.org/wiki/Version_control
+global_homepage,576161,crawl4ai,,,54,popular-sites--global-homepage-015-yahoo-com,2639,1,False,True,200,https://www.yahoo.com/?p=us
+lightmount_render_documentation,77497,crawl4ai,,,56,webfetch--lm-node-intro,1157,1,True,True,200,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+video,164451,crawl4ai,,,57,webfetch--video-06,2438,1,False,True,200,https://videojs.com/
+article,18656,crawl4ai,,,58,articles--article-051,2647,1,True,True,200,https://www.postgresql.org/about/press/presskit17/zh/
+risk_control,49832,crawl4ai,,,60,access-restrictions--risk-diverse-038,1408,1,True,True,200,https://wiki.archlinux.org/title/Main_page
+risk_control,7118,crawl4ai,,,59,access-restrictions--risk-diverse-239,2333,1,False,True,200,https://www.ibiblio.org/about/
+risk_control,29639,crawl4ai,,,61,access-restrictions--risk-diverse-057,1756,1,False,True,200,https://xeiaso.net/
+article,215213,crawl4ai,,,62,articles--article-061,1791,1,True,True,200,https://www.nga.gov/stories/articles/what-impressionism-4-things-know
+developer_portal,326895,crawl4ai,,,64,webfetch--live-017-navigation-menu,1368,1,True,True,200,https://github.com/langchain-ai/langchain
+article,163039,crawl4ai,,,63,articles--article-085,3863,1,True,True,200,https://www.tmtpost.com/7893079.html
+risk_control,7696,crawl4ai,,,65,access-restrictions--risk-diverse-223,5575,1,False,True,200,https://www.noisebridge.net/
+article,21909,crawl4ai,,,67,articles--article-086,628,1,True,True,200,https://blog.rust-lang.org/2015/05/15/Rust-1.0/
+risk_control,22980,crawl4ai,,,68,access-restrictions--risk-diverse-114,746,1,True,True,200,https://pluralpedia.org/
+developer_portal,541915,crawl4ai,,,69,webfetch--live-058-navigation-menu,1881,1,True,True,200,https://github.com/apache/superset
+global_homepage,253654,crawl4ai,,,70,popular-sites--global-homepage-029-twitch-tv,1480,1,False,True,200,https://www.twitch.tv/?lang=en
+article,93683,crawl4ai,,,66,articles--article-021,25062,1,True,True,200,https://developer.cloud.tencent.com/article/1927047
+technical_documentation,78210,crawl4ai,,,72,webfetch--live-048-websocket-api-websockets,763,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
+risk_control,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://s.weibo.com/top/summary
+Call log:
+  - navigating to ""https://s.wei",,71,access-restrictions--risk-006,21160,1,False,False,500,https://s.weibo.com/top/summary
+encyclopedia,770889,crawl4ai,,,74,webfetch--live-060-database,1358,1,True,True,200,https://en.wikipedia.org/wiki/Database
+risk_control,682278,crawl4ai,,,75,access-restrictions--risk-diverse-074,4343,1,False,True,200,https://www.ticketmaster.com/discover/concerts
+popular_site,110546,crawl4ai,,,76,popular-sites--challenge-02,3916,1,False,True,200,https://www.jd.com/chanpin/109113.html
+risk_control,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to ""https://wiki.freepascal.org/"", waiting until ""domcon",,73,access-restrictions--risk-diverse-122,30115,1,False,False,500,https://wiki.freepascal.org/
+popular_site,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://taobao.com/
+Call log:
+  - navigating to ""https://taobao.com/"", wai",,77,popular-sites--china-homepage-019-taobao-com,24141,1,False,False,500,https://taobao.com/
+global_homepage,196146,crawl4ai,,,79,popular-sites--global-homepage-044-spotify-com,2284,1,False,True,200,https://open.spotify.com/?locale=en_US
+dynamic_content,36250,crawl4ai,,,80,dynamic-content--dynamic-040-gridjs-io-docs,886,1,True,True,200,https://gridjs.io/docs/examples/hello-world
+dynamic_content,396729,crawl4ai,,,81,dynamic-content--dynamic-080-es-es-nintendo-switch2-edition-search,1330,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?q=2%2BEdition&f=147394-86-126556
+risk_control,28467,crawl4ai,,,82,access-restrictions--risk-diverse-123,2633,1,True,True,200,https://wiki.koha-community.org/
+global_homepage,137322,crawl4ai,,,83,popular-sites--global-homepage-081-namu-wiki,1826,1,False,True,200,https://namu.wiki/
+article,198697,crawl4ai,,,84,articles--article-027,2034,1,True,True,200,https://bradleytusk.substack.com/p/how-to-write
+risk_control,4817,crawl4ai,,,85,access-restrictions--risk-diverse-193,1662,1,False,True,200,https://docs.fedoraproject.org/en-US/docs/
+technical_documentation,192357,crawl4ai,,,86,webfetch--lexmount-doc,1419,1,False,True,200,https://browser.lexmount.com/docs/webfetch/quickstart
+technical_documentation,73614,crawl4ai,,,87,webfetch--live-047-push-api,672,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Push_API
+popular_site,4619,crawl4ai,Blocked by anti-bot protection: HTTP 403 with HTML content (4619 bytes),,88,popular-sites--china-homepage-078-nga-cn,2334,1,False,False,403,https://nga.cn/
+popular_site,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (<path>):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to ""https://1688.com/"", waiting until ""domcontentloaded""",,78,popular-sites--china-homepage-039-1688-com,30124,1,False,False,500,https://1688.com/
+risk_control,7343,crawl4ai,,,90,access-restrictions--risk-diverse-160,1092,1,False,True,200,https://observation.org/
+article,370811,crawl4ai,,,91,articles--article-073,1787,1,True,True,200,https://stripe.com/blog/rate-limiters?trk=public_post_comment-text
+Dynamic websites,46746,crawl4ai,,,92,dynamic-content--replacement-en-syncfusion-sorting,2775,1,True,True,200,https://ej2.syncfusion.com/react/demos/grid/sorting/
+dynamic_content,188236,crawl4ai,,,93,dynamic-content--dynamic-015-015-testpages-iframe-list,1229,1,False,True,200,https://testpages.eviltester.com/pages/embedded-pages/iframes/
+dynamic_content,1050280,crawl4ai,,,94,dynamic-content--dynamic-030-030-primevue-basic-virtualscroller,3155,1,True,True,200,https://primevue.dev/virtualscroller/
+article,105616,crawl4ai,,,89,articles--article-013,25868,1,True,True,200,https://sspai.com/post/81705
+global_homepage,680941,crawl4ai,,,96,popular-sites--global-homepage-039-duckduckgo-com,1136,1,False,True,200,https://duckduckgo.com/?kad=en_US&kl=us-en
+article,37408,crawl4ai,,,95,articles--article-020,11804,1,True,True,200,https://www.cnblogs.com/wuqiuyin/p/15403538.html
+Dynamic websites,714551,crawl4ai,,,97,dynamic-content--replacement-en-mui-filtering,3865,1,True,True,200,https://mui.com/x/react-data-grid/filtering/
+article,251339,crawl4ai,,,98,articles--article-072,4572,1,True,True,200,https://pytorch.org/blog/pytorch-2.0-release/
+risk_control,7115,crawl4ai,,,99,access-restrictions--risk-diverse-040,2612,1,False,True,200,https://source.puri.sm/Librem5/phosh
+developer_portal,417639,scrapling,,,1,webfetch--live-070-navigation-menu,6231,1,True,True,200,https://github.com/reduxjs/redux
+risk_control,64147,scrapling,,,0,access-restrictions--risk-diverse-159--replacement-zenodo-eu,9029,1,False,True,200,https://zenodo.org/communities/eu/
+dynamic_content,2956532,scrapling,,,3,dynamic-content--dynamic-025-025-tabulator-vertical-virtual-dom,7504,1,False,True,200,https://www.tabulator.info/examples/6.x/
+dynamic_content,34738,scrapling,,,2,dynamic-content--dynamic-057-nutui-jd-com-h5,10430,1,True,True,200,https://nutui.jd.com/h5/vue/4x/
+global_homepage,113781,scrapling,,,5,popular-sites--global-homepage-067-deepseek-com,5532,1,False,True,200,https://www.deepseek.com/en/
+risk_control,109706,scrapling,,,4,access-restrictions--risk-diverse-158,5921,1,True,True,200,https://www.scribus.net/
+risk_control,30917,scrapling,,,7,access-restrictions--risk-diverse-211,7903,1,False,False,302,https://wiki.koha-community.org/wiki/Getting_involved
+dynamic_content,116392,scrapling,,,8,dynamic-content--dynamic-022-en-stable-syncfusion-grid,6826,1,True,True,200,https://ej2.syncfusion.com/react/demos/grid/overview/
+image,1188653,scrapling,,,9,webfetch--image-earth-main,5005,1,False,True,200,https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg
+risk_control,57846,scrapling,,,10,access-restrictions--risk-diverse-268,5836,1,True,True,200,https://wiki.alpinelinux.org/wiki/Main_Page
+Dynamic websites,49263,scrapling,,,11,dynamic-content--replacement-fix6-es-mx-lokus-home,25741,1,True,True,200,https://app.gobiernodigitaleinnovacion.com/
+dynamic_content,761819,scrapling,,,12,dynamic-content--dynamic-087-joyn-filme,5891,1,False,True,200,https://www.joyn.de/filme
+ecommerce_category,40811,scrapling,,,13,webfetch--live-071-science,6134,1,True,True,200,https://books.toscrape.com/catalogue/category/books/science_22/index.html
+global_homepage,102,scrapling,,,14,popular-sites--global-homepage-036-globo-com,6196,1,False,False,403,https://globo.com/
+article,821640,scrapling,,,15,articles--article-088,5546,1,True,True,200,https://distill.pub/2016/augmented-rnns/
+technical_documentation,29643,scrapling,,,16,webfetch--live-005-python-asyncio-documentation,4675,1,False,True,200,https://docs.python.org/3/library/asyncio.html
+article,111721,scrapling,,,17,articles--article-104,9563,1,False,True,200,https://www.xueqiu.com/7736566551/409968041
+popular_site,0,scrapling,timeout after 90s,,6,popular-sites--china-homepage-069-3dmgame-com,90498,1,False,False,,https://3dmgame.com/
+risk_control,6916,scrapling,,,19,access-restrictions--risk-diverse-242,8569,1,False,True,200,https://www.tib.eu/en/
+risk_control,1072,scrapling,,,18,access-restrictions--risk-diverse-234,9298,1,False,True,200,https://extensions.typo3.org/about-extension-repository/what-are-extensions
+article,114718,scrapling,,,21,articles--article-094,5834,1,True,True,200,https://news.mit.edu/2024/llms-develop-own-understanding-of-reality-as-language-abilities-improve-0814
+risk_control,25021,scrapling,,,20,access-restrictions--risk-diverse-245,6001,1,True,True,200,https://xeno-canto.org/about/xeno-canto
+image,128307,scrapling,,,22,webfetch--image-02,5719,1,False,True,200,https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_images
+developer_portal,399390,scrapling,,,23,webfetch--live-069-navigation-menu,7503,1,True,True,200,https://github.com/prettier/prettier
+risk_control,77594,scrapling,,,25,access-restrictions--risk-diverse-267,5775,1,True,True,200,https://en.opensuse.org/Main_Page
+lightmount_render_documentation,198251,scrapling,,,26,webfetch--stable-rfc-6455-websocket,4878,1,True,True,200,https://www.rfc-editor.org/rfc/rfc6455.html
+video,699576,scrapling,,,27,webfetch--video-bilibili-current,10871,1,False,True,200,https://www.bilibili.com/
+popular_site,950648,scrapling,,,28,popular-sites--challenge-06,6783,1,False,True,200,https://guide.michelin.com/jp/en/shanghai-municipality/shanghai/restaurants/all-starred
+article,240880,scrapling,,,29,articles--article-074,8470,1,True,True,200,https://dropbox.tech/infrastructure/magic-pocket-infrastructure
+risk_control,203756,scrapling,,,30,access-restrictions--risk-diverse-101,7961,1,True,True,200,https://azurlane.koumakan.jp/
+global_homepage,1116708,scrapling,,,31,popular-sites--global-homepage-037-mail-ru,22030,1,False,True,200,https://mail.ru/
+risk_control,15253,scrapling,,,32,access-restrictions--risk-diverse-030,7191,1,False,False,302,https://bugs.winehq.org/
+Dynamic websites,156529,scrapling,,,33,dynamic-content--replacement-ko-yonhap-sports,10039,1,False,True,200,https://www.yna.co.kr/sports/index
+popular_site,0,scrapling,timeout after 90s,,24,popular-sites--china-homepage-058-huaban-com,91256,1,False,False,,https://huaban.com/
+risk_control,5143,scrapling,,,34,access-restrictions--risk-diverse-051,5576,1,False,True,200,https://repository.duke.edu/
+developer_portal,307598,scrapling,,,35,webfetch--live-010-navigation-menu,7117,1,True,True,200,https://github.com/scrapy/scrapy
+dynamic_content,211033,scrapling,,,36,dynamic-content--dynamic-051-youzan-github-io-vant,8771,1,True,True,200,https://youzan.github.io/vant/v2/
+Dynamic websites,454932,scrapling,,,37,dynamic-content--replacement-ja-nintendo-zelda,9712,1,False,True,200,https://www.nintendo.com/jp/search/index.html?q=Zelda
+article,58305,scrapling,,,38,articles--article-098,10080,1,True,True,200,https://book.douban.com/review/1016514/
+risk_control,300324,scrapling,,,40,access-restrictions--risk-diverse-241,7834,1,True,True,200,https://www.power-z.cn/blogs/新闻/chargerlab-power-z-测试仪购买方式
+dynamic_content,539206,scrapling,,,39,dynamic-content--dynamic-068-ja-nintendo-switch2-software,10966,1,False,True,200,https://www.nintendo.com/jp/games/switch2/index.html
+risk_control,87059,scrapling,,,42,access-restrictions--risk-diverse-208,6829,1,True,True,200,https://pluralpedia.org/w/Project:About
+risk_control,78503,scrapling,,,43,access-restrictions--risk-diverse-199,5555,1,True,True,200,https://wiki.scummvm.org/index.php?title=About
+global_homepage,2797952,scrapling,,,44,popular-sites--global-homepage-082-shein-com,11467,1,False,True,200,https://us.shein.com/
+article,58777,scrapling,,,41,articles--article-048,30195,1,False,True,200,https://segmentfault.com/a/1190000041921498
+public_institution,392061,scrapling,,,45,webfetch--live-037-breadcrumb,10647,1,False,True,200,https://www.noaa.gov/climate
+risk_control,7492,scrapling,,,46,access-restrictions--risk-diverse-027,5095,1,False,True,200,https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/
+dynamic_content,530890,scrapling,,,47,dynamic-content--dynamic-043-en-stable-grommet-table,7509,1,False,True,200,https://v2.grommet.io/datatable
+dynamic_content,550472,scrapling,,,48,dynamic-content--dynamic-078-es-es-nintendo-switch2-search,8833,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?f=147394-87-126555
+Dynamic websites,33391,scrapling,,,49,dynamic-content--replacement-fix3-fr-fr-datapass-stats,8570,1,False,True,200,https://datapass.api.gouv.fr/stats
+risk_control,264115,scrapling,,,50,access-restrictions--risk-diverse-121,7302,1,False,True,200,https://forums.dolphin-emu.org/
+dynamic_content,527218,scrapling,,,51,dynamic-content--dynamic-069-ja-nintendo-search,9855,1,False,True,200,https://www.nintendo.com/jp/search/index.html?q=Nintendo
+global_homepage,357732,scrapling,,,52,popular-sites--global-homepage-060-espn-com,10248,1,False,True,200,https://espn.com/
+dynamic_content,43784,scrapling,,,53,dynamic-content--dynamic-024-en-stable-gridjs-pagination,6812,1,False,True,200,https://gridjs.io/docs/examples/pagination
+encyclopedia,519673,scrapling,,,55,webfetch--live-061-version-control,13846,1,True,True,200,https://en.wikipedia.org/wiki/Version_control
+lightmount_render_documentation,77244,scrapling,,,56,webfetch--lm-node-intro,10162,1,True,True,200,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+global_homepage,796857,scrapling,,,54,popular-sites--global-homepage-015-yahoo-com,32356,1,False,True,200,https://www.yahoo.com/?p=us
+video,174214,scrapling,,,57,webfetch--video-06,7292,1,False,True,200,https://videojs.com/
+article,18121,scrapling,,,58,articles--article-051,8056,1,True,True,200,https://www.postgresql.org/about/press/presskit17/zh/
+risk_control,87740,scrapling,,,59,access-restrictions--risk-diverse-239,7595,1,False,False,302,https://www.ibiblio.org/about/
+risk_control,76682,scrapling,,,60,access-restrictions--risk-diverse-038,5993,1,True,True,200,https://wiki.archlinux.org/title/Main_page
+risk_control,29081,scrapling,,,61,access-restrictions--risk-diverse-057,6529,1,False,True,200,https://xeiaso.net/
+article,215010,scrapling,,,62,articles--article-061,7137,1,True,True,200,https://www.nga.gov/stories/articles/what-impressionism-4-things-know
+developer_portal,335079,scrapling,,,64,webfetch--live-017-navigation-menu,5643,1,True,True,200,https://github.com/langchain-ai/langchain
+risk_control,13,scrapling,,,65,access-restrictions--risk-diverse-223,6021,1,False,False,200,https://www.noisebridge.net/
+article,168921,scrapling,,,63,articles--article-085,18961,1,False,True,200,https://www.tmtpost.com/7893079.html
+article,21295,scrapling,,,67,articles--article-086,4762,1,True,True,200,https://blog.rust-lang.org/2015/05/15/Rust-1.0/
+risk_control,80333,scrapling,,,68,access-restrictions--risk-diverse-114,5836,1,True,True,200,https://pluralpedia.org/
+developer_portal,547131,scrapling,,,69,webfetch--live-058-navigation-menu,6911,1,True,True,200,https://github.com/apache/superset
+global_homepage,371068,scrapling,,,70,popular-sites--global-homepage-029-twitch-tv,6520,1,False,True,200,https://www.twitch.tv/?lang=en
+article,495495,scrapling,,,66,articles--article-021,59996,1,False,True,200,https://developer.cloud.tencent.com/article/1927047
+technical_documentation,74031,scrapling,,,72,webfetch--live-048-websocket-api-websockets,4827,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
+risk_control,20776,scrapling,,,73,access-restrictions--risk-diverse-122,5820,1,True,True,200,https://wiki.freepascal.org/
+encyclopedia,735542,scrapling,,,74,webfetch--live-060-database,5319,1,True,True,200,https://en.wikipedia.org/wiki/Database
+risk_control,0,scrapling,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://s.weibo.com/top/summary
+Call log:
+  - navigating to ""https://s.weibo.com/top/summary"", waiting until ""load""
+",,71,access-restrictions--risk-006,67399,1,False,False,,https://s.weibo.com/top/summary
+risk_control,874720,scrapling,,,75,access-restrictions--risk-diverse-074,41100,1,False,True,200,https://www.ticketmaster.com/discover/concerts
+popular_site,111123,scrapling,,,76,popular-sites--challenge-02,49363,1,False,True,200,https://www.jd.com/chanpin/109113.html
+popular_site,0,scrapling,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://taobao.com/
+Call log:
+  - navigating to ""https://taobao.com/"", waiting until ""load""
+",,77,popular-sites--china-homepage-019-taobao-com,55137,1,False,False,,https://taobao.com/
+global_homepage,584178,scrapling,,,79,popular-sites--global-homepage-044-spotify-com,6546,1,False,True,200,https://open.spotify.com/?locale=en_US
+dynamic_content,42618,scrapling,,,80,dynamic-content--dynamic-040-gridjs-io-docs,4825,1,True,True,200,https://gridjs.io/docs/examples/hello-world
+dynamic_content,552748,scrapling,,,81,dynamic-content--dynamic-080-es-es-nintendo-switch2-edition-search,6401,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?q=2%2BEdition&f=147394-86-126556
+risk_control,27401,scrapling,,,82,access-restrictions--risk-diverse-123,9447,1,False,False,301,https://wiki.koha-community.org/
+global_homepage,143606,scrapling,,,83,popular-sites--global-homepage-081-namu-wiki,8611,1,False,True,200,https://namu.wiki/
+article,190868,scrapling,,,84,articles--article-027,7478,1,False,True,200,https://bradleytusk.substack.com/p/how-to-write
+risk_control,1218,scrapling,,,85,access-restrictions--risk-diverse-193,6146,1,False,True,200,https://docs.fedoraproject.org/en-US/docs/
+technical_documentation,190556,scrapling,,,86,webfetch--lexmount-doc,5137,1,False,True,200,https://browser.lexmount.com/docs/webfetch/quickstart
+technical_documentation,69301,scrapling,,,87,webfetch--live-047-push-api,4031,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Push_API
+popular_site,0,scrapling,timeout after 90s,,78,popular-sites--china-homepage-039-1688-com,90416,1,False,False,,https://1688.com/
+popular_site,69282,scrapling,,,88,popular-sites--china-homepage-078-nga-cn,9869,1,False,True,200,https://nga.cn/
+risk_control,30869,scrapling,,,90,access-restrictions--risk-diverse-160,4637,1,False,True,200,https://observation.org/
+article,363018,scrapling,,,91,articles--article-073,4767,1,True,True,200,https://stripe.com/blog/rate-limiters?trk=public_post_comment-text
+Dynamic websites,47214,scrapling,,,92,dynamic-content--replacement-en-syncfusion-sorting,7410,1,True,True,200,https://ej2.syncfusion.com/react/demos/grid/sorting/
+dynamic_content,186252,scrapling,,,93,dynamic-content--dynamic-015-015-testpages-iframe-list,4928,1,False,True,200,https://testpages.eviltester.com/pages/embedded-pages/iframes/
+article,105115,scrapling,,,89,articles--article-013,30224,1,False,True,200,https://sspai.com/post/81705
+dynamic_content,1152863,scrapling,,,94,dynamic-content--dynamic-030-030-primevue-basic-virtualscroller,7183,1,False,True,200,https://primevue.dev/virtualscroller/
+global_homepage,684515,scrapling,,,96,popular-sites--global-homepage-039-duckduckgo-com,4441,1,False,True,200,https://duckduckgo.com/?kad=en_US&kl=us-en
+Dynamic websites,931336,scrapling,,,97,dynamic-content--replacement-en-mui-filtering,9339,1,True,True,200,https://mui.com/x/react-data-grid/filtering/
+article,258609,scrapling,,,98,articles--article-072,8253,1,True,True,200,https://pytorch.org/blog/pytorch-2.0-release/
+risk_control,8685,scrapling,,,99,access-restrictions--risk-diverse-040,6815,1,False,True,200,https://source.puri.sm/Librem5/phosh
+article,103823,scrapling,,,95,articles--article-020,63095,1,True,True,200,https://www.cnblogs.com/wuqiuyin/p/15403538.html
+developer_portal,8498,acs,,agent_reach,1,webfetch--live-070-navigation-menu,2971,1,False,True,200,https://github.com/reduxjs/redux
+dynamic_content,35067,acs,,playwright,2,dynamic-content--dynamic-057-nutui-jd-com-h5,7662,1,False,True,200,https://nutui.jd.com/h5/vue/4x/
+dynamic_content,301263,acs,,curl_cffi,3,dynamic-content--dynamic-025-025-tabulator-vertical-virtual-dom,782,1,False,True,200,https://www.tabulator.info/examples/6.x/
+risk_control,7136,acs,,curl_cffi,4,access-restrictions--risk-diverse-158,559,1,False,True,200,https://www.scribus.net/
+risk_control,64594,acs,,scrapling,0,access-restrictions--risk-diverse-159--replacement-zenodo-eu,13669,1,False,True,200,https://zenodo.org/communities/eu/
+global_homepage,114531,acs,,playwright,5,popular-sites--global-homepage-067-deepseek-com,3875,1,False,True,200,https://www.deepseek.com/en/
+risk_control,31986,acs,,playwright,7,access-restrictions--risk-diverse-211,6587,1,True,True,200,https://wiki.koha-community.org/wiki/Getting_involved
+dynamic_content,23219,acs,,curl_cffi,8,dynamic-content--dynamic-022-en-stable-syncfusion-grid,586,1,False,True,200,https://ej2.syncfusion.com/react/demos/grid/overview/
+image,340299,acs,,curl_cffi,9,webfetch--image-earth-main,642,1,False,True,200,https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg
+risk_control,36020,acs,,curl_cffi,10,access-restrictions--risk-diverse-268,808,1,True,True,200,https://wiki.alpinelinux.org/wiki/Main_Page
+Dynamic websites,49745,acs,,playwright,11,dynamic-content--replacement-fix6-es-mx-lokus-home,4615,1,True,True,200,https://app.gobiernodigitaleinnovacion.com/
+dynamic_content,356641,acs,,curl_cffi,12,dynamic-content--dynamic-087-joyn-filme,930,1,False,True,200,https://www.joyn.de/filme
+ecommerce_category,42533,acs,,curl_cffi,13,webfetch--live-071-science,1046,1,False,True,200,https://books.toscrape.com/catalogue/category/books/science_22/index.html
+popular_site,0,acs,"All layers exhausted: the page was too slow (curl_cffi:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,6,popular-sites--china-homepage-069-3dmgame-com,30455,1,False,False,,https://3dmgame.com/
+article,483114,acs,,curl_cffi,15,articles--article-088,279,1,True,True,200,https://distill.pub/2016/augmented-rnns/
+technical_documentation,25454,acs,,curl_cffi,16,webfetch--live-005-python-asyncio-documentation,86,1,False,True,200,https://docs.python.org/3/library/asyncio.html
+article,15470,acs,,curl_cffi,17,articles--article-104,1277,1,True,True,200,https://www.xueqiu.com/7736566551/409968041
+risk_control,7181,acs,,curl_cffi,18,access-restrictions--risk-diverse-234,650,1,False,True,200,https://extensions.typo3.org/about-extension-repository/what-are-extensions
+risk_control,6893,acs,,curl_cffi,19,access-restrictions--risk-diverse-242,624,1,False,True,200,https://www.tib.eu/en/
+risk_control,7071,acs,,curl_cffi,20,access-restrictions--risk-diverse-245,449,1,False,True,200,https://xeno-canto.org/about/xeno-canto
+article,113220,acs,,curl_cffi,21,articles--article-094,1240,1,True,True,200,https://news.mit.edu/2024/llms-develop-own-understanding-of-reality-as-language-abilities-improve-0814
+image,221677,acs,,curl_cffi,22,webfetch--image-02,173,1,False,True,200,https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_images
+developer_portal,3450,acs,,agent_reach,23,webfetch--live-069-navigation-menu,1632,1,True,True,200,https://github.com/prettier/prettier
+global_homepage,220,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:timeout). Next: crawl(url='https://globo.com/', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot checks.",,14,popular-sites--global-homepage-036-globo-com,30126,1,False,False,403,https://globo.com/
+popular_site,17908,acs,,patchright,24,popular-sites--china-homepage-058-huaban-com,17077,1,False,True,200,https://huaban.com/
+lightmount_render_documentation,200197,acs,,curl_cffi,26,webfetch--stable-rfc-6455-websocket,661,1,True,True,200,https://www.rfc-editor.org/rfc/rfc6455.html
+video,162974,acs,,curl_cffi,27,webfetch--video-bilibili-current,1083,1,False,True,200,https://www.bilibili.com/
+risk_control,77414,acs,,scrapling,25,access-restrictions--risk-diverse-267,11472,1,False,True,200,https://en.opensuse.org/Main_Page
+article,229255,acs,,curl_cffi,29,articles--article-074,1290,1,True,True,200,https://dropbox.tech/infrastructure/magic-pocket-infrastructure
+popular_site,1005092,acs,,scrapling,28,popular-sites--challenge-06,15539,1,False,True,200,https://guide.michelin.com/jp/en/shanghai-municipality/shanghai/restaurants/all-starred
+risk_control,247468,acs,,scrapling,30,access-restrictions--risk-diverse-101,11632,1,False,True,200,https://azurlane.koumakan.jp/
+risk_control,3770,acs,,curl_cffi,32,access-restrictions--risk-diverse-030,658,1,False,True,200,https://bugs.winehq.org/
+Dynamic websites,94121,acs,,curl_cffi,33,dynamic-content--replacement-ko-yonhap-sports,734,1,False,True,200,https://www.yna.co.kr/sports/index
+risk_control,5219,acs,,playwright,34,access-restrictions--risk-diverse-051,5799,1,False,True,200,https://repository.duke.edu/
+developer_portal,1850,acs,,agent_reach,35,webfetch--live-010-navigation-menu,2141,1,True,True,200,https://github.com/scrapy/scrapy
+dynamic_content,1056,acs,,curl_cffi,36,dynamic-content--dynamic-051-youzan-github-io-vant,291,1,False,True,200,https://youzan.github.io/vant/v2/
+Dynamic websites,23529,acs,,curl_cffi,37,dynamic-content--replacement-ja-nintendo-zelda,209,1,False,True,200,https://www.nintendo.com/jp/search/index.html?q=Zelda
+article,23520,acs,,curl_cffi,38,articles--article-098,3092,1,True,True,200,https://book.douban.com/review/1016514/
+dynamic_content,87995,acs,,curl_cffi,39,dynamic-content--dynamic-068-ja-nintendo-switch2-software,278,1,False,True,200,https://www.nintendo.com/jp/games/switch2/index.html
+risk_control,300366,acs,,curl_cffi,40,access-restrictions--risk-diverse-241,1189,1,True,True,200,https://www.power-z.cn/blogs/新闻/chargerlab-power-z-测试仪购买方式
+article,54821,acs,,curl_cffi,41,articles--article-048,3797,1,False,True,200,https://segmentfault.com/a/1190000041921498
+risk_control,29368,acs,,curl_cffi,42,access-restrictions--risk-diverse-208,663,1,False,True,200,https://pluralpedia.org/w/Project:About
+risk_control,50974,acs,,curl_cffi,43,access-restrictions--risk-diverse-199,653,1,True,True,200,https://wiki.scummvm.org/index.php?title=About
+global_homepage,2605105,acs,,playwright,44,popular-sites--global-homepage-082-shein-com,6339,1,False,True,200,https://us.shein.com/
+public_institution,85921,acs,,curl_cffi,45,webfetch--live-037-breadcrumb,1046,1,False,True,200,https://www.noaa.gov/climate
+risk_control,7425,acs,,curl_cffi,46,access-restrictions--risk-diverse-027,348,1,False,True,200,https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/
+dynamic_content,182289,acs,,curl_cffi,47,dynamic-content--dynamic-043-en-stable-grommet-table,775,1,False,True,200,https://v2.grommet.io/datatable
+dynamic_content,363249,acs,,curl_cffi,48,dynamic-content--dynamic-078-es-es-nintendo-switch2-search,439,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?f=147394-87-126555
+global_homepage,936,acs,"All layers exhausted: the page was too slow (curl_cffi:blocked, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,31,popular-sites--global-homepage-037-mail-ru,30266,1,False,False,200,https://mail.ru/
+Dynamic websites,33472,acs,,curl_cffi,49,dynamic-content--replacement-fix3-fr-fr-datapass-stats,897,1,False,True,200,https://datapass.api.gouv.fr/stats
+dynamic_content,23529,acs,,curl_cffi,51,dynamic-content--dynamic-069-ja-nintendo-search,204,1,False,True,200,https://www.nintendo.com/jp/search/index.html?q=Nintendo
+risk_control,7169,acs,,curl_cffi,50,access-restrictions--risk-diverse-121,852,1,False,True,200,https://forums.dolphin-emu.org/
+dynamic_content,36580,acs,,curl_cffi,53,dynamic-content--dynamic-024-en-stable-gridjs-pagination,479,1,False,True,200,https://gridjs.io/docs/examples/pagination
+global_homepage,560815,acs,,curl_cffi,54,popular-sites--global-homepage-015-yahoo-com,862,1,False,True,200,https://www.yahoo.com/?p=us
+encyclopedia,351234,acs,,curl_cffi,55,webfetch--live-061-version-control,761,1,True,True,200,https://en.wikipedia.org/wiki/Version_control
+lightmount_render_documentation,76883,acs,,curl_cffi,56,webfetch--lm-node-intro,313,1,True,True,200,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+video,163908,acs,,curl_cffi,57,webfetch--video-06,1368,1,False,True,200,https://videojs.com/
+article,18320,acs,,curl_cffi,58,articles--article-051,1324,1,False,True,200,https://www.postgresql.org/about/press/presskit17/zh/
+risk_control,7171,acs,,curl_cffi,59,access-restrictions--risk-diverse-239,1159,1,False,True,200,https://www.ibiblio.org/about/
+risk_control,49236,acs,,curl_cffi,60,access-restrictions--risk-diverse-038,799,1,True,True,200,https://wiki.archlinux.org/title/Main_page
+risk_control,29891,acs,,curl_cffi,61,access-restrictions--risk-diverse-057,1376,1,False,True,200,https://xeiaso.net/
+global_homepage,368634,acs,,scrapling,52,popular-sites--global-homepage-060-espn-com,14104,1,False,True,200,https://espn.com/
+article,141815,acs,,curl_cffi,63,articles--article-085,2730,1,False,True,200,https://www.tmtpost.com/7893079.html
+developer_portal,5972,acs,,agent_reach,64,webfetch--live-017-navigation-menu,2344,1,True,True,200,https://github.com/langchain-ai/langchain
+risk_control,7751,acs,,curl_cffi,65,access-restrictions--risk-diverse-223,992,1,False,True,200,https://www.noisebridge.net/
+article,63151,acs,,curl_cffi,66,articles--article-021,1639,1,False,True,200,https://developer.cloud.tencent.com/article/1927047
+article,21903,acs,,curl_cffi,67,articles--article-086,76,1,False,True,200,https://blog.rust-lang.org/2015/05/15/Rust-1.0/
+article,214988,acs,,scrapling,62,articles--article-061,13401,1,False,True,200,https://www.nga.gov/stories/articles/what-impressionism-4-things-know
+risk_control,22329,acs,,curl_cffi,68,access-restrictions--risk-diverse-114,716,1,False,True,200,https://pluralpedia.org/
+developer_portal,24289,acs,,agent_reach,69,webfetch--live-058-navigation-menu,1911,1,False,True,200,https://github.com/apache/superset
+global_homepage,340667,acs,,playwright,70,popular-sites--global-homepage-029-twitch-tv,5336,1,False,True,200,https://www.twitch.tv/?lang=en
+technical_documentation,162688,acs,,curl_cffi,72,webfetch--live-048-websocket-api-websockets,98,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
+risk_control,18036,acs,,curl_cffi,73,access-restrictions--risk-diverse-122,666,1,False,True,200,https://wiki.freepascal.org/
+encyclopedia,559287,acs,,curl_cffi,74,webfetch--live-060-database,872,1,True,True,200,https://en.wikipedia.org/wiki/Database
+risk_control,703181,acs,,curl_cffi,75,access-restrictions--risk-diverse-074,2705,1,False,True,200,https://www.ticketmaster.com/discover/concerts
+popular_site,108660,acs,,curl_cffi,76,popular-sites--challenge-02,782,1,False,True,200,https://www.jd.com/chanpin/109113.html
+risk_control,0,acs,"All layers exhausted: the page was too slow (curl_cffi:error, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,71,access-restrictions--risk-006,30142,1,False,False,,https://s.weibo.com/top/summary
+popular_site,0,acs,"All layers exhausted: the page was too slow (curl_cffi:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,77,popular-sites--china-homepage-019-taobao-com,30072,1,False,False,,https://taobao.com/
+popular_site,445075,acs,,curl_cffi,78,popular-sites--china-homepage-039-1688-com,18283,1,False,True,200,https://1688.com/
+dynamic_content,36423,acs,,curl_cffi,80,dynamic-content--dynamic-040-gridjs-io-docs,528,1,False,True,200,https://gridjs.io/docs/examples/hello-world
+dynamic_content,363249,acs,,curl_cffi,81,dynamic-content--dynamic-080-es-es-nintendo-switch2-edition-search,546,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?q=2%2BEdition&f=147394-86-126556
+global_homepage,640827,acs,,patchright,79,popular-sites--global-homepage-044-spotify-com,16322,1,False,True,200,https://open.spotify.com/?locale=en_US
+global_homepage,108554,acs,,curl_cffi,83,popular-sites--global-homepage-081-namu-wiki,680,1,False,True,200,https://namu.wiki/
+risk_control,38863,acs,,patchright,82,access-restrictions--risk-diverse-123,15231,1,False,True,200,https://wiki.koha-community.org/
+risk_control,4898,acs,,curl_cffi,85,access-restrictions--risk-diverse-193,1505,1,False,True,200,https://docs.fedoraproject.org/en-US/docs/
+technical_documentation,181888,acs,,curl_cffi,86,webfetch--lexmount-doc,620,1,False,True,200,https://browser.lexmount.com/docs/webfetch/quickstart
+technical_documentation,158264,acs,,curl_cffi,87,webfetch--live-047-push-api,178,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Push_API
+article,190868,acs,,scrapling,84,articles--article-027,12932,1,False,True,200,https://bradleytusk.substack.com/p/how-to-write
+article,102259,acs,,curl_cffi,89,articles--article-013,2016,1,True,True,200,https://sspai.com/post/81705
+risk_control,7321,acs,,curl_cffi,90,access-restrictions--risk-diverse-160,405,1,False,True,200,https://observation.org/
+article,386256,acs,,curl_cffi,91,articles--article-073,813,1,True,True,200,https://stripe.com/blog/rate-limiters?trk=public_post_comment-text
+Dynamic websites,23663,acs,,curl_cffi,92,dynamic-content--replacement-en-syncfusion-sorting,509,1,True,True,200,https://ej2.syncfusion.com/react/demos/grid/sorting/
+dynamic_content,188469,acs,,curl_cffi,93,dynamic-content--dynamic-015-015-testpages-iframe-list,816,1,False,True,200,https://testpages.eviltester.com/pages/embedded-pages/iframes/
+dynamic_content,944436,acs,,curl_cffi,94,dynamic-content--dynamic-030-030-primevue-basic-virtualscroller,1181,1,False,True,200,https://primevue.dev/virtualscroller/
+article,30522,acs,,curl_cffi,95,articles--article-020,2056,1,True,True,200,https://www.cnblogs.com/wuqiuyin/p/15403538.html
+global_homepage,684624,acs,,playwright,96,popular-sites--global-homepage-039-duckduckgo-com,4148,1,False,True,200,https://duckduckgo.com/?kad=en_US&kl=us-en
+Dynamic websites,479716,acs,,curl_cffi,97,dynamic-content--replacement-en-mui-filtering,813,1,True,True,200,https://mui.com/x/react-data-grid/filtering/
+article,211217,acs,,curl_cffi,98,articles--article-072,1373,1,True,True,200,https://pytorch.org/blog/pytorch-2.0-release/
+risk_control,7167,acs,,curl_cffi,99,access-restrictions--risk-diverse-040,861,1,False,True,200,https://source.puri.sm/Librem5/phosh
+popular_site,70307,acs,,playwright,88,popular-sites--china-homepage-078-nga-cn,21700,1,False,True,200,https://nga.cn/
+developer_portal,360314,firecrawl,,,1,webfetch--live-070-navigation-menu,6017,1,True,True,200,https://github.com/reduxjs/redux
+risk_control,63935,firecrawl,,,0,access-restrictions--risk-diverse-159--replacement-zenodo-eu,8987,1,False,True,200,https://zenodo.org/communities/eu/
+dynamic_content,68649,firecrawl,,,2,dynamic-content--dynamic-057-nutui-jd-com-h5,12940,1,False,True,200,https://nutui.jd.com/h5/vue/4x/
+risk_control,7115,firecrawl,,,4,access-restrictions--risk-diverse-158,4336,1,False,True,200,https://www.scribus.net/
+global_homepage,111788,firecrawl,,,5,popular-sites--global-homepage-067-deepseek-com,1273,1,False,True,200,https://www.deepseek.com/en/
+dynamic_content,2979978,firecrawl,,,3,dynamic-content--dynamic-025-025-tabulator-vertical-virtual-dom,20444,1,True,True,200,https://www.tabulator.info/examples/6.x/
+risk_control,32158,firecrawl,,,7,access-restrictions--risk-diverse-211,5746,1,True,True,200,https://wiki.koha-community.org/wiki/Getting_involved
+dynamic_content,54153,firecrawl,,,8,dynamic-content--dynamic-022-en-stable-syncfusion-grid,5697,1,False,True,200,https://ej2.syncfusion.com/react/demos/grid/overview/
+image,1116971,firecrawl,,,9,webfetch--image-earth-main,4698,1,False,True,200,https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg
+risk_control,100,firecrawl,,,10,access-restrictions--risk-diverse-268,1913,1,False,False,403,https://wiki.alpinelinux.org/wiki/Main_Page
+popular_site,400194,firecrawl,,,6,popular-sites--china-homepage-069-3dmgame-com,48406,1,False,True,200,https://3dmgame.com/
+dynamic_content,357017,firecrawl,,,12,dynamic-content--dynamic-087-joyn-filme,6646,1,False,True,200,https://www.joyn.de/filme
+Dynamic websites,48685,firecrawl,,,11,dynamic-content--replacement-fix6-es-mx-lokus-home,32139,1,True,True,200,https://app.gobiernodigitaleinnovacion.com/
+ecommerce_category,42289,firecrawl,,,13,webfetch--live-071-science,2618,1,True,True,200,https://books.toscrape.com/catalogue/category/books/science_22/index.html
+article,842053,firecrawl,,,15,articles--article-088,1655,1,True,True,200,https://distill.pub/2016/augmented-rnns/
+technical_documentation,30326,firecrawl,,,16,webfetch--live-005-python-asyncio-documentation,718,1,True,True,200,https://docs.python.org/3/library/asyncio.html
+global_homepage,220,firecrawl,,,14,popular-sites--global-homepage-036-globo-com,5293,1,False,False,403,https://globo.com/
+risk_control,7133,firecrawl,,,18,access-restrictions--risk-diverse-234,1716,1,False,True,200,https://extensions.typo3.org/about-extension-repository/what-are-extensions
+article,18914,firecrawl,,,17,articles--article-104,2869,1,False,True,200,https://www.xueqiu.com/7736566551/409968041
+risk_control,6872,firecrawl,,,19,access-restrictions--risk-diverse-242,1897,1,False,True,200,https://www.tib.eu/en/
+risk_control,7124,firecrawl,,,20,access-restrictions--risk-diverse-245,2002,1,False,True,200,https://xeno-canto.org/about/xeno-canto
+article,115628,firecrawl,,,21,articles--article-094,1975,1,True,True,200,https://news.mit.edu/2024/llms-develop-own-understanding-of-reality-as-language-abilities-improve-0814
+image,133794,firecrawl,,,22,webfetch--image-02,2573,1,False,True,200,https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_images
+developer_portal,341690,firecrawl,,,23,webfetch--live-069-navigation-menu,7893,1,True,True,200,https://github.com/prettier/prettier
+popular_site,191372,firecrawl,,,24,popular-sites--china-homepage-058-huaban-com,7671,1,False,True,200,https://huaban.com/
+lightmount_render_documentation,200096,firecrawl,,,26,webfetch--stable-rfc-6455-websocket,1588,1,True,True,200,https://www.rfc-editor.org/rfc/rfc6455.html
+risk_control,45034,firecrawl,,,25,access-restrictions--risk-diverse-267,5534,1,False,False,403,https://en.opensuse.org/Main_Page
+popular_site,0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,28,popular-sites--challenge-06,2155,1,False,False,500,https://guide.michelin.com/jp/en/shanghai-municipality/shanghai/restaurants/all-starred
+video,139493,firecrawl,,,27,webfetch--video-bilibili-current,6234,1,False,True,200,https://www.bilibili.com/
+risk_control,7079,firecrawl,,,30,access-restrictions--risk-diverse-101,6526,1,False,False,403,https://azurlane.koumakan.jp/
+article,238590,firecrawl,,,29,articles--article-074,10343,1,True,True,200,https://dropbox.tech/infrastructure/magic-pocket-infrastructure
+risk_control,3733,firecrawl,,,32,access-restrictions--risk-diverse-030,1673,1,False,True,200,https://bugs.winehq.org/
+Dynamic websites,151233,firecrawl,,,33,dynamic-content--replacement-ko-yonhap-sports,18029,1,True,True,200,https://www.yna.co.kr/sports/index
+global_homepage,517226,firecrawl,,,31,popular-sites--global-homepage-037-mail-ru,24709,1,False,True,200,https://mail.ru/
+risk_control,5088,firecrawl,,,34,access-restrictions--risk-diverse-051,2855,1,False,True,200,https://repository.duke.edu/
+developer_portal,276579,firecrawl,,,35,webfetch--live-010-navigation-menu,5623,1,True,True,200,https://github.com/scrapy/scrapy
+dynamic_content,229657,firecrawl,,,36,dynamic-content--dynamic-051-youzan-github-io-vant,9756,1,False,True,200,https://youzan.github.io/vant/v2/
+Dynamic websites,379907,firecrawl,,,37,dynamic-content--replacement-ja-nintendo-zelda,7179,1,False,True,200,https://www.nintendo.com/jp/search/index.html?q=Zelda
+dynamic_content,543267,firecrawl,,,39,dynamic-content--dynamic-068-ja-nintendo-switch2-software,13255,1,True,True,200,https://www.nintendo.com/jp/games/switch2/index.html
+risk_control,301675,firecrawl,,,40,access-restrictions--risk-diverse-241,5683,1,True,True,200,https://www.power-z.cn/blogs/新闻/chargerlab-power-z-测试仪购买方式
+article,23515,firecrawl,,,38,articles--article-098,33879,1,True,True,200,https://book.douban.com/review/1016514/
+risk_control,92857,firecrawl,,,42,access-restrictions--risk-diverse-208,2388,1,True,True,200,https://pluralpedia.org/w/Project:About
+risk_control,71320,firecrawl,,,43,access-restrictions--risk-diverse-199,3507,1,True,True,200,https://wiki.scummvm.org/index.php?title=About
+global_homepage,2763400,firecrawl,,,44,popular-sites--global-homepage-082-shein-com,10230,1,False,True,200,https://us.shein.com/
+article,54710,firecrawl,,,41,articles--article-048,31978,1,True,True,200,https://segmentfault.com/a/1190000041921498
+risk_control,7322,firecrawl,,,46,access-restrictions--risk-diverse-027,1273,1,False,True,200,https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/
+public_institution,393209,firecrawl,,,45,webfetch--live-037-breadcrumb,5582,1,False,True,200,https://www.noaa.gov/climate
+dynamic_content,527748,firecrawl,,,48,dynamic-content--dynamic-078-es-es-nintendo-switch2-search,7277,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?f=147394-87-126555
+dynamic_content,370637,firecrawl,,,47,dynamic-content--dynamic-043-en-stable-grommet-table,8340,1,False,True,200,https://v2.grommet.io/datatable
+risk_control,7124,firecrawl,,,50,access-restrictions--risk-diverse-121,2244,1,False,True,200,https://forums.dolphin-emu.org/
+Dynamic websites,34189,firecrawl,,,49,dynamic-content--replacement-fix3-fr-fr-datapass-stats,6868,1,False,True,200,https://datapass.api.gouv.fr/stats
+dynamic_content,525826,firecrawl,,,51,dynamic-content--dynamic-069-ja-nintendo-search,7853,1,True,True,200,https://www.nintendo.com/jp/search/index.html?q=Nintendo
+dynamic_content,36275,firecrawl,,,53,dynamic-content--dynamic-024-en-stable-gridjs-pagination,3395,1,False,True,200,https://gridjs.io/docs/examples/pagination
+global_homepage,257376,firecrawl,,,52,popular-sites--global-homepage-060-espn-com,9682,1,False,True,200,https://espn.com/
+global_homepage,503390,firecrawl,,,54,popular-sites--global-homepage-015-yahoo-com,8190,1,False,True,200,https://www.yahoo.com/?p=us
+encyclopedia,428287,firecrawl,,,55,webfetch--live-061-version-control,6197,1,True,True,200,https://en.wikipedia.org/wiki/Version_control
+lightmount_render_documentation,76958,firecrawl,,,56,webfetch--lm-node-intro,887,1,True,True,200,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+video,164017,firecrawl,,,57,webfetch--video-06,3135,1,False,True,200,https://videojs.com/
+article,18423,firecrawl,,,58,articles--article-051,3358,1,True,True,200,https://www.postgresql.org/about/press/presskit17/zh/
+risk_control,7125,firecrawl,,,59,access-restrictions--risk-diverse-239,2614,1,False,True,200,https://www.ibiblio.org/about/
+risk_control,77620,firecrawl,,,60,access-restrictions--risk-diverse-038,2608,1,True,True,200,https://wiki.archlinux.org/title/Main_page
+article,205553,firecrawl,,,62,articles--article-061,1654,1,True,True,200,https://www.nga.gov/stories/articles/what-impressionism-4-things-know
+risk_control,29639,firecrawl,,,61,access-restrictions--risk-diverse-057,2480,1,False,True,200,https://xeiaso.net/
+developer_portal,285492,firecrawl,,,64,webfetch--live-017-navigation-menu,6171,1,True,True,200,https://github.com/langchain-ai/langchain
+risk_control,7702,firecrawl,,,65,access-restrictions--risk-diverse-223,3244,1,False,True,200,https://www.noisebridge.net/
+article,141820,firecrawl,,,63,articles--article-085,32825,1,True,True,200,https://www.tmtpost.com/7893079.html
+article,21909,firecrawl,,,67,articles--article-086,1357,1,False,True,200,https://blog.rust-lang.org/2015/05/15/Rust-1.0/
+risk_control,85782,firecrawl,,,68,access-restrictions--risk-diverse-114,2564,1,False,True,200,https://pluralpedia.org/
+article,63152,firecrawl,,,66,articles--article-021,31407,1,True,True,200,https://developer.cloud.tencent.com/article/1927047
+global_homepage,217883,firecrawl,,,70,popular-sites--global-homepage-029-twitch-tv,9983,1,False,True,200,https://www.twitch.tv/?lang=en
+developer_portal,471110,firecrawl,,,69,webfetch--live-058-navigation-menu,14303,1,True,True,200,https://github.com/apache/superset
+technical_documentation,78210,firecrawl,,,72,webfetch--live-048-websocket-api-websockets,3469,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
+risk_control,20922,firecrawl,,,73,access-restrictions--risk-diverse-122,2528,1,True,True,200,https://wiki.freepascal.org/
+encyclopedia,625957,firecrawl,,,74,webfetch--live-060-database,3572,1,True,True,200,https://en.wikipedia.org/wiki/Database
+risk_control,837989,firecrawl,,,75,access-restrictions--risk-diverse-074,15347,1,False,True,200,https://www.ticketmaster.com/discover/concerts
+risk_control,0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,71,access-restrictions--risk-006,40549,1,False,False,500,https://s.weibo.com/top/summary
+popular_site,113968,firecrawl,,,76,popular-sites--challenge-02,19316,1,False,True,200,https://www.jd.com/chanpin/109113.html
+popular_site,0,firecrawl,"All scraping engines failed to retrieve content from this URL. Engines tried: [playwright, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentica",,77,popular-sites--china-homepage-019-taobao-com,17111,1,False,False,500,https://taobao.com/
+global_homepage,234020,firecrawl,,,79,popular-sites--global-homepage-044-spotify-com,23882,1,False,True,200,https://open.spotify.com/?locale=en_US
+dynamic_content,36118,firecrawl,,,80,dynamic-content--dynamic-040-gridjs-io-docs,1739,1,False,True,200,https://gridjs.io/docs/examples/hello-world
+dynamic_content,528059,firecrawl,,,81,dynamic-content--dynamic-080-es-es-nintendo-switch2-edition-search,6944,1,False,True,200,https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?q=2%2BEdition&f=147394-86-126556
+risk_control,24551,firecrawl,,,82,access-restrictions--risk-diverse-123,2250,1,False,True,200,https://wiki.koha-community.org/
+global_homepage,132981,firecrawl,,,83,popular-sites--global-homepage-081-namu-wiki,7980,1,False,True,200,https://namu.wiki/
+article,163168,firecrawl,,,84,articles--article-027,7593,1,True,True,200,https://bradleytusk.substack.com/p/how-to-write
+risk_control,4914,firecrawl,,,85,access-restrictions--risk-diverse-193,2000,1,False,True,200,https://docs.fedoraproject.org/en-US/docs/
+technical_documentation,182332,firecrawl,,,86,webfetch--lexmount-doc,2633,1,False,True,200,https://browser.lexmount.com/docs/webfetch/quickstart
+popular_site,0,firecrawl,ReadTimeout: ,,78,popular-sites--china-homepage-039-1688-com,70006,1,False,False,,https://1688.com/
+technical_documentation,73630,firecrawl,,,87,webfetch--live-047-push-api,3872,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/Push_API
+popular_site,70307,firecrawl,,,88,popular-sites--china-homepage-078-nga-cn,16095,1,False,True,200,https://nga.cn/
+risk_control,7374,firecrawl,,,90,access-restrictions--risk-diverse-160,2098,1,False,True,200,https://observation.org/
+article,364934,firecrawl,,,91,articles--article-073,3351,1,False,True,200,https://stripe.com/blog/rate-limiters?trk=public_post_comment-text
+Dynamic websites,45158,firecrawl,,,92,dynamic-content--replacement-en-syncfusion-sorting,4469,1,True,True,200,https://ej2.syncfusion.com/react/demos/grid/sorting/
+dynamic_content,188236,firecrawl,,,93,dynamic-content--dynamic-015-015-testpages-iframe-list,1663,1,False,True,200,https://testpages.eviltester.com/pages/embedded-pages/iframes/
+article,102139,firecrawl,,,89,articles--article-013,32807,1,True,True,200,https://sspai.com/post/81705
+dynamic_content,1049955,firecrawl,,,94,dynamic-content--dynamic-030-030-primevue-basic-virtualscroller,12102,1,True,True,200,https://primevue.dev/virtualscroller/
+global_homepage,330309,firecrawl,,,96,popular-sites--global-homepage-039-duckduckgo-com,2778,1,False,True,200,https://duckduckgo.com/?kad=en_US&kl=us-en
+Dynamic websites,710259,firecrawl,,,97,dynamic-content--replacement-en-mui-filtering,7954,1,True,True,200,https://mui.com/x/react-data-grid/filtering/
+article,249242,firecrawl,,,98,articles--article-072,9561,1,True,True,200,https://pytorch.org/blog/pytorch-2.0-release/
+risk_control,7052,firecrawl,,,99,access-restrictions--risk-diverse-040,3473,1,False,True,200,https://source.puri.sm/Librem5/phosh
+article,30522,firecrawl,,,95,articles--article-020,32921,1,True,True,200,https://www.cnblogs.com/wuqiuyin/p/15403538.html

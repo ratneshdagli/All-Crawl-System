@@ -6,7 +6,6 @@ Event types: step | step_error | done | error
 import asyncio, base64, json, os, re, time
 from typing import AsyncIterator, Optional
 import httpx
-from playwright.async_api import async_playwright
 
 from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL
 LM_BASE = os.environ.get("LM_STUDIO_URL", "http://localhost:1234/v1")
@@ -195,14 +194,16 @@ async def _run_stream(req) -> AsyncIterator[dict]:
     use_cdp = getattr(req, "use_cdp", False)
     cdp_url = getattr(req, "cdp_url", "http://localhost:9222")
 
+    from playwright.async_api import async_playwright     # optional dependency: the light install has no browser
     async with async_playwright() as pw:
         if use_cdp:
             browser = await pw.chromium.connect_over_cdp(cdp_url, timeout=10000)
             # Bug A: always create a new page — never adopt user's existing tabs
             ctx = browser.contexts[0] if browser.contexts else await browser.new_context()
         else:
+            from acs.utils import egress
             browser = await pw.chromium.launch(
-                headless=True, args=[
+                headless=True, proxy=await egress.for_browser(req), args=[
                     "--disable-blink-features=AutomationControlled",
                     "--disable-http2",
                     "--no-sandbox",

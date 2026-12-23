@@ -1,0 +1,23 @@
+{
+  "trafilatura 2.3.1 (defaults)": {
+    "f1": 0.8614,
+    "precision": 0.8797,
+    "recall": 0.8833,
+    "with": 0.8127,
+    "without": 0.0841
+  },
+  "ACS text": {
+    "f1": 0.8579,
+    "precision": 0.8607,
+    "recall": 0.9043,
+    "with": 0.8425,
+    "without": 0.1195
+  },
+  "ACS markdown": {
+    "f1": 0.8525,
+    "precision": 0.8507,
+    "recall": 0.9107,
+    "with": 0.8477,
+    "without": 0.1337
+  }
+}

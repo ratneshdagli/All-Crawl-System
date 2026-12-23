@@ -1,0 +1,24 @@
+{
+  "suite": "quality",
+  "n": 100,
+  "seed": 11,
+  "concurrency": 2,
+  "cap_s": 90,
+  "date": "2026-12-23",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "cpus": 16,
+  "ram_gb": 15.7,
+  "engines": {
+    "acs": {
+      "peak_mb": 2547,
+      "wall_s": 318,
+      "exit": 0
+    },
+    "scrapling": {
+      "peak_mb": 5119,
+      "wall_s": 609,
+      "exit": 0
+    }
+  }
+}

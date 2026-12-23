@@ -3,8 +3,15 @@ import os as _os
 import sys as _sys
 from pathlib import Path as _Path
 
-# Keys and settings live in <project>/.env (never committed). Real environment variables win.
-_ENV = _Path(__file__).resolve().parent.parent / ".env"
+# Where settings, the database, logs and downloads live: the checkout when run from one, else ~/.acs (pip install,
+# where the folder next to the package is site-packages). ACS_HOME overrides both.
+_CHECKOUT = _Path(__file__).resolve().parent.parent
+HOME = _Path(_os.environ.get("ACS_HOME") or (_CHECKOUT if (_CHECKOUT / "requirements.txt").exists()
+                                             or (_CHECKOUT / "pyproject.toml").exists() else _Path.home() / ".acs"))
+HOME.mkdir(parents=True, exist_ok=True)
+
+# Keys and settings live in HOME/.env (never committed). Real environment variables win.
+_ENV = HOME / ".env"
 if _ENV.exists():
     for _line in _ENV.read_text(encoding="utf-8-sig").splitlines():
         _k, _eq, _v = _line.strip().partition("=")
@@ -13,9 +20,20 @@ if _ENV.exists():
 
 # Optional second site-packages (older installs kept the browser layers in a separate venv).
 # A fresh install puts everything in one environment and needs none of this.
-# Inserted once, first, so a package and its dependencies always come from the same place.
-_EXTRA = _os.environ.get("ACS_EXTRA_SITE") or str(_Path.home() / ".tools" / "crawl4ai" / "Lib" / "site-packages")
-if _os.path.isdir(_EXTRA) and _EXTRA not in _sys.path:
+# Inserted once, first, so a package and its dependencies always come from the same place. The default location is only
+# used from a checkout, and only if that venv was made by this Python version: its compiled packages break any other.
+def _default_extra_site() -> str:
+    venv = _Path.home() / ".tools" / "crawl4ai"
+    try:
+        cfg = (venv / "pyvenv.cfg").read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    same = f"version = {_sys.version_info[0]}.{_sys.version_info[1]}." in cfg
+    return str(venv / "Lib" / "site-packages") if same and (_CHECKOUT / "pyproject.toml").exists() else ""
+
+
+_EXTRA = _os.environ.get("ACS_EXTRA_SITE") or _default_extra_site()
+if _EXTRA and _os.path.isdir(_EXTRA) and _EXTRA not in _sys.path:
     _sys.path.insert(0, _EXTRA)
 
 # Windows: when a client hangs up before its connection is accepted (WinError 64 and friends), Python's

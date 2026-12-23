@@ -96,9 +96,8 @@ def is_low_quality(html: str) -> bool:
     stripped = html.strip()
     if stripped.lower() in _STUB_EXACT:
         return True
-    visible = re.sub(r'<[^>]+>', ' ', stripped)
-    visible = re.sub(r'\s+', ' ', visible).strip()
-    low = stripped.lower()
+    visible = visible_text(stripped)     # script and style source is not text a reader sees
+    low = visible.lower()
     # H8: short-but-real pages (API responses, one-liners) are fine; empty or stub pages are not.
     # Exact match only: substring "ok" would reject every page mentioning "book" or "cookie".
     if not visible or visible.lower() in _STUB_EXACT:
@@ -183,7 +182,7 @@ def content_confidence(html: str) -> str:
     text = visible_text(html)
     n = len(text.replace(" ", ""))
     has_pw = bool(re.search(r'type=["\']?password', html, re.I))
-    if (has_pw and n < 1500) or (len(_LOGIN.findall(text)) >= 2 and n < 1000):
+    if (has_pw and n < 1500) or (len(_LOGIN.findall(text)) >= 2 and n < 400):
         return "login_wall"
     script_chars = sum(len(s) for s in _SCRIPT.findall(html))
     if needs_js(html) or (n < 1000 and script_chars > 10 * max(n, 1)):

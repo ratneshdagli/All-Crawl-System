@@ -12,6 +12,7 @@ except ImportError:
 from acs.models import CrawlRequest, CrawlResult
 from acs.utils.detect import is_bot_challenge
 from acs.utils.netguard import redirect_reason
+from acs.utils import egress
 
 async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
     if not _AVAILABLE:
@@ -20,14 +21,15 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
     try:
         fetch_kwargs = dict(
             headless=True,
-            network_idle=True,
+            # no network_idle: ad-heavy pages never go quiet, so the fetch ran until the time budget was gone
             solve_cloudflare=True,
             timeout=req.timeout * 1000,
             wait=req.wait_ms or 0,
         )
         # C4: honour proxy so the caller's IP is not leaked
-        if req.proxy:
-            fetch_kwargs["proxy"] = req.proxy
+        via = await egress.for_request(req)
+        if via:
+            fetch_kwargs["proxy"] = via
         resp = await StealthyFetcher.async_fetch(req.url, **fetch_kwargs)
         redir = await redirect_reason(req, str(getattr(resp, "url", "") or ""))
         if redir:

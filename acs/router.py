@@ -13,7 +13,7 @@ from cachetools import TTLCache
 
 from acs import offload
 from acs.models import CrawlRequest, CrawlResult, WRITE_ACTIONS
-from acs.utils.detect import _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence
+from acs.utils.detect import _CHROME, _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence
 from acs.utils.metrics import extract_metrics
 from acs.utils.weight import measure_weight
 from acs.utils import captcha, limits, proxy, selfheal, session
@@ -112,6 +112,7 @@ _CB_THRESHOLD = 5
 # Global timeout circuit breaker: skip a layer for 10 min after 3 consecutive timeouts across any domain
 _global_timeouts: Dict[str, int] = {}   # key = layer_name, count
 _global_timeout_until: Dict[str, float] = {}  # key = layer_name, monotonic deadline
+_layer_answered: Dict[str, float] = {}   # key = layer_name, when it last finished a call (any verdict)
 _GLOBAL_TIMEOUT_THRESHOLD = 3
 _GLOBAL_TIMEOUT_COOLDOWN = 600  # 10 minutes
 
@@ -156,7 +157,8 @@ def _classify(result: Optional[CrawlResult], layer_name: str) -> str:
         return "fatal"
     # Other 4xx (not 403 Forbidden or 429 Rate-limit — those are bot walls worth escalating)
     # and 5xx errors are also fatal for the overall request
-    if sc >= 400 and sc not in (403, 429, 503, 999):     # 999 = LinkedIn's bot/auth wall
+    robot_check = sc == 401 and re.search(r"robot|roboter|captcha", visible_text(result.html or "")[:3000], re.I)
+    if sc >= 400 and sc not in (403, 429, 503, 999) and not robot_check:     # 999 = LinkedIn's bot/auth wall
         return "fatal"
     if not result.success:
         return "blocked" if result.html else "error"
@@ -185,7 +187,8 @@ async def _fetch_pdf_text(req: CrawlRequest) -> Optional[CrawlResult]:
         import httpx as _hx, io
         from acs.utils.netguard import httpx_guard
         hooks = {} if req.allow_private else {"request": [httpx_guard]}
-        async with _hx.AsyncClient(timeout=30, follow_redirects=True, proxy=req.proxy,
+        from acs.utils import egress
+        async with _hx.AsyncClient(timeout=30, follow_redirects=True, proxy=await egress.for_request(req),
                                    event_hooks=hooks) as c:
             resp = await c.get(req.url)
         ct = resp.headers.get("content-type", "").lower()
@@ -355,18 +358,43 @@ async def _route(req: CrawlRequest) -> CrawlResult:
 
 
 def _kept_too_little(extracted: str, html: str) -> bool:
-    """Main-content extraction dropped most of a big page (SPA profiles, feeds): say so honestly."""
-    total = len(visible_text(html))
-    return total > 3000 and len(extracted) < 0.35 * total
+    """Main-content extraction dropped most of a big page (SPA profiles, feeds): say so honestly.
+    Measured against the page without its menus and footers, so a short article on a menu-heavy site is not mistaken
+    for a thread. Threshold chosen on the WCXB development split and Scrapinghub's set (benchmarks/extraction.py)."""
+    from acs.utils.detect import llm_text
+    total = len(llm_text(html))
+    return total > 3000 and len(extracted) < 0.20 * total
+
+
+_HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", re.S | re.I)
+
+
+def _keep_headings(html: str) -> str:
+    """trafilatura drops headings from markdown when the content is not inside <article> (documentation sites lose
+    their title and every section name). Hand them over as paragraphs that already carry the markdown marks."""
+    def as_paragraph(m):
+        inner = " ".join(m[2].split())
+        return f"<p>{'#' * int(m[1])} {inner}</p>" if re.sub(r"<[^>]+>", "", inner).strip() else ""
+    return _HEADING.sub(as_paragraph, html)
+
+
+def _with_title(body: str, html: str, mark: str = "") -> str:
+    """Put the page's <h1> back on top when extraction left it out: without it a reader cannot tell what the page is."""
+    m = re.search(r"<h1\b[^>]*>(.*?)</h1\s*>", html, re.S | re.I)
+    title = visible_text(m[1]) if m else ""
+    plain = re.sub(r"\[([^\]]*)\]\([^)]*\)|[*_`]", r"\1", body)
+    if not title or title.lower() in " ".join(plain.split()).lower():
+        return body
+    return f"{mark}{title}\n\n{body}"
 
 
 def _postprocess_text(result: CrawlResult) -> CrawlResult:
     try:
         import trafilatura, re
-        text = trafilatura.extract(result.html, include_links=True, include_images=False,
+        text = trafilatura.extract(result.html, include_links=False, include_images=False,     # links are in markdown and task=links
                                    favor_recall=True, include_tables=True)
         if text:
-            upd = {"html": text, "layer": result.layer + "+trafilatura"}
+            upd = {"html": _with_title(text, result.html), "layer": result.layer + "+trafilatura"}
             if _kept_too_little(text, result.html):
                 # Threads, listings, profiles: "the main article" is only the first post. Return the whole page's
                 # text (menus, headers and footers removed) instead, and say so.
@@ -396,13 +424,23 @@ def _postprocess_markdown(result: CrawlResult) -> CrawlResult:
     try:
         # Main content only (no menus / language lists / footers); whole-page markdownify is the fallback.
         import trafilatura
-        md = trafilatura.extract(result.html, output_format="markdown", include_links=True,
+        md = trafilatura.extract(_keep_headings(result.html), output_format="markdown", include_links=True,
                                  include_images=False, include_tables=True, include_formatting=True,
                                  favor_recall=True, url=result.url)
         if md and len(md) > 200:
-            upd = {"html": md.strip(), "layer": result.layer + "+markdown"}
+            md = re.sub(r"^\\(#{1,6} )", r"\1", md, flags=re.M)      # undo trafilatura's escaping of our heading marks
+            upd = {"html": _with_title(md.strip(), result.html, "# "), "layer": result.layer + "+markdown"}
             if _kept_too_little(md, result.html):
-                upd["content_confidence"] = "low"
+                # A thread or listing: give the whole page as markdown (links kept, menus and footers removed)
+                from markdownify import markdownify
+                full = markdownify(_INVISIBLE.sub(" ", _CHROME.sub(" ", result.html)), heading_style="ATX").strip()
+                if len(full) > len(md):
+                    upd = {"html": full, "layer": result.layer + "+markdownify",
+                           "escalation_log": list(result.escalation_log or []) +
+                           [f"markdown: main-content extraction kept only {len(md):,} of {len(full):,} characters "
+                            f"(a thread or list?); returned the whole page without menus"]}
+                else:
+                    upd["content_confidence"] = "low"
             return result.model_copy(update=upd)
     except Exception:
         pass
@@ -536,7 +574,9 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
             # so short caller timeouts don't disable a layer for all subsequent requests
             if layer_timeout >= 20:
                 _global_timeouts[layer_name] = _global_timeouts.get(layer_name, 0) + 1
-                if _global_timeouts[layer_name] >= _GLOBAL_TIMEOUT_THRESHOLD:
+                # A layer that answered recently is not broken, the sites were just hard: never switch it off for that.
+                answered = time.monotonic() - _layer_answered.get(layer_name, float("-inf")) < _GLOBAL_TIMEOUT_COOLDOWN
+                if _global_timeouts[layer_name] >= _GLOBAL_TIMEOUT_THRESHOLD and not answered:
                     _global_timeout_until[layer_name] = time.monotonic() + _GLOBAL_TIMEOUT_COOLDOWN
                     _global_timeouts[layer_name] = 0
             continue
@@ -546,6 +586,8 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
             escalation_log.append(f"{layer_name}: exception — {str(e)[:300]}")
             continue
 
+        _global_timeouts.pop(layer_name, None)     # it finished: the timeouts were not consecutive
+        _layer_answered[layer_name] = time.monotonic()
         # Bug B: attach content_confidence for HTML results before _classify runs
         if result and result.success and result.html and not result.content_confidence:
             result = result.model_copy(update={"content_confidence": _content_confidence(result.html)})
@@ -589,14 +631,15 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
             challenge_type_seen = challenge_type_seen or challenge_type  # M15: keep first seen type
             if result.html:
                 best_partial = result
-            # A real bot wall (DataDome, Cloudflare...): the user's real Chrome is the layer most likely
-            # to pass, so try it next instead of after the slow layers eat the budget. Moving a later
-            # item to just after the current one is safe while iterating the list.
+            # A real bot wall (DataDome, Cloudflare...): try the layers most likely to pass next, instead of after the
+            # others have eaten the time budget: the user's real Chrome, then Scrapling (it solves Cloudflare).
+            # Moving later items to just after the current one is safe while iterating the list.
             pos = chain.index(layer_name)
-            if "chrome" in chain[pos + 2:]:
-                chain.remove("chrome")
-                chain.insert(pos + 1, "chrome")
-                escalation_log.append("chrome: moved up (bot wall seen)")
+            for stealthy in ("scrapling", "chrome"):     # inserted in turn, so chrome ends up first
+                if stealthy in chain[pos + 2:]:
+                    chain.remove(stealthy)
+                    chain.insert(pos + 1, stealthy)
+                    escalation_log.append(f"{stealthy}: moved up (bot wall seen)")
             continue
 
         # Blocked but not a hard challenge — escalate with reason
@@ -648,7 +691,8 @@ async def _metrics_for(req, html, dm):
     """Page metrics from the fetched HTML plus a measuring browser pass (weight, requests, paint timings).
     Heavy pages that do not finish loading still return what was collected (metrics.partial says so)."""
     dm = dm or {}
-    w = await measure_weight(req.url, timeout=max(15, min(req.timeout if "timeout" in req.model_fields_set else 45, 90)))
+    w = await measure_weight(req.url, timeout=max(15, min(req.timeout if "timeout" in req.model_fields_set else 45, 90)),
+                             allow_private=req.allow_private)
     m = extract_metrics(
         html,
         weight_bytes=w.get("weight_bytes"),
@@ -695,6 +739,7 @@ def _why_failed(req, layers_tried, log, challenge_seen, challenge_type) -> str:
 def reset_cooldowns() -> None:
     """Clear global timeout cooldowns. Called from DELETE /cache."""
     _global_timeouts.clear()
+    _layer_answered.clear()
     _global_timeout_until.clear()
 
 

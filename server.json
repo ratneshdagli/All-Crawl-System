@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ratneshdagli/all-crawl-system",
+  "title": "ACS (All-Crawl-System)",
+  "description": "Web-access router for agents: cheapest way to read a page first, stronger ones when blocked.",
+  "repository": { "url": "https://github.com/ratneshdagli/All-Crawl-System", "source": "github" },
+  "version": "2.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "all-crawl-system",
+      "version": "2.1.0",
+      "packageArguments": [{ "type": "positional", "value": "mcp" }],
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
