@@ -227,18 +227,19 @@ if _MCP_OK:
     @mcp.tool()
     async def run_agent(url: str, task: str = "extract main content",
                         max_steps: int = 20, timeout: int = 120,
-                        ai_backend: str = "gemini", ai_model: str = None,
+                        ai_backend: str = None, ai_model: str = None,
                         use_cdp: bool = False) -> dict:
         """
         LLM-driven browser agent: navigates, clicks, types, scrolls to accomplish a task.
-        ai_backend: gemini | groq | lmstudio
+        ai_backend: claude | gemini | groq | lmstudio (leave out: your API key if set, else your Claude plan)
         use_cdp: connect to the user's real Chrome (preserves logins; bypasses bot detection on travel/social sites)
         Returns steps taken + final extracted result.
         """
         if crawl_router.is_public():
             use_cdp, ai_model = False, None   # never drive the owner's logged-in browser
+        from acs.config import DEFAULT_AI
         req = AgentRequest(url=url, task=task, max_steps=max_steps, timeout=timeout,
-                           ai_backend=ai_backend, ai_model=ai_model, use_cdp=use_cdp)
+                           ai_backend=ai_backend or DEFAULT_AI, ai_model=ai_model, use_cdp=use_cdp)
         steps = []
         result = {}
         success = False
@@ -267,16 +268,18 @@ if _MCP_OK:
     @mcp.tool()
     async def extract(url: str = None, html: str = None,
                       instruction: str = "extract main content as structured JSON",
-                      ai_backend: str = "groq", ai_model: str = None) -> dict:
+                      ai_backend: str = None, ai_model: str = None) -> dict:
         """
         Structured JSON from one page: crawls url (or uses the html/text you pass), then an LLM pulls out
         what instruction asks for, e.g. 'every product name and price as a list'.
         Reads up to 12,000 chars of page text (menus, headers and footers removed first); longer pages get a truncated_note saying so.
         For many pages: crawl_batch, then extract(html=...) per page.
-        ai_backend: gemini | groq | lmstudio
+        ai_backend: claude | gemini | groq | lmstudio (leave out: your API key if set, else your Claude plan)
         """
         if crawl_router.is_public():
             ai_model = None   # it is spliced into the key gateway's URL path ("../" reaches other routes)
+        from acs.config import DEFAULT_AI
+        ai_backend = ai_backend or DEFAULT_AI
         req = ExtractRequest(url=url, html=html, instruction=instruction,
                              ai_backend=ai_backend, ai_model=ai_model)
         # Inline the extraction logic (avoid HTTP round-trip to self)
@@ -299,8 +302,11 @@ if _MCP_OK:
         prompt = (f"Extract from page text: {instruction}\nReturn ONLY valid JSON.\n\nTEXT:\n{truncated}")
 
         from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL
+        from acs.utils import claude_cli
 
         async def _call_llm(content_str: str):
+            if ai_backend == "claude":
+                return await claude_cli.ask(content_str, model=ai_model)
             if ai_backend == "gemini":
                 model = ai_model or "gemini-2.0-flash"
                 async with _hx.AsyncClient(timeout=30) as c:

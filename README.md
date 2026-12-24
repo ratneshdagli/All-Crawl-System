@@ -156,6 +156,10 @@ On the same PC and the same 806 URLs, counting every answer a tool called a succ
 ACS is built on trafilatura and is level with it on mixed page types, behind it on plain articles (it keeps titles and
 headings, which that ground truth leaves out). Thresholds were chosen on WCXB's development pages and the Scrapinghub set.
 
+**Main content of saved pages** ([WebMainBench](https://github.com/opendatalab/WebMainBench), 545 pages, 2026-12-24,
+text match): trafilatura 0.782, ACS `text` 0.741, ACS `markdown` 0.724. ACS is behind: when the main content looks like
+a small part of a big page it returns the whole page, so that threads and lists are not cut without warning.
+
 **Browser control** ([our own 24 tasks](benchmarks/browser/), judged by the test site, no AI model):
 
 | | ACS `browser` | Playwright MCP | Chrome DevTools MCP |
@@ -222,8 +226,9 @@ ACS runs several of these inside it, so their limits are partly its limits.
 - The DNS-rebinding guard does not cover your Chrome, Camoufox, Firecrawl, Jina or yt-dlp ([SECURITY.md](SECURITY.md)).
 - `search` is weak: it has no index of its own, and free engines rate-limit one home address after a burst of queries.
   A SearXNG instance with working engines (`SEARXNG_URL`) helps.
-- `extract`, `run_agent` and `ask_google` need a model, and their accuracy is not benchmarked.
-- It does not solve CAPTCHAs itself. A page that demands one is returned as such, unless you configure a paid solver.
+- `extract` and `run_agent` need a model (an API key, or your Claude Code plan), and their accuracy is not benchmarked.
+- The Scrapling layer tries to pass Cloudflare's "verify you are human" check. Other CAPTCHAs are not solved: the page
+  is returned as such, unless you configure a paid solver.
 - A page that looks unfinished is rendered once; content that appears only after scrolling or clicking can still be missed.
 - Its main-content cleanup drops things some tasks need. Pass `main_content=false` or `task=html` for everything.
 - Not on PyPI or Docker Hub yet; install from GitHub.
@@ -321,6 +326,8 @@ searches, downloads and gets transcripts.
 | Setting | What it turns on |
 |---|---|
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | AI features: cited answers, `extract`, `run_agent`, the Gemini vision layer. Both have free tiers ([Groq](https://console.groq.com), [Google AI Studio](https://aistudio.google.com)) |
+| `ACS_AI_BACKEND`, `ACS_CLAUDE_MODEL` | With neither key, cited answers, `extract` and `run_agent` use the `claude` command of a logged-in [Claude Code](https://claude.com/claude-code), on your plan (model `haiku`; it gets no tools; never used by the public endpoint) |
+| `SEARXNG_EXTRA_ENGINES` | SearXNG engines asked for on top of your instance's own (default `yandex,mwmbl`; queries go to those services; empty to stop) |
 | `ANTHROPIC_API_KEY` | The Claude vision layer (reads a screenshot when the HTML is useless) |
 | `FIRECRAWL_URL` / `FIRECRAWL_CLOUD_KEY` | A self-hosted Firecrawl, or hosted Firecrawl as a last resort for the hardest bot walls (uses credits) |
 | `SEARXNG_URL` | Your SearXNG for search (default `http://127.0.0.1:8080`) |
@@ -374,14 +381,6 @@ checked against private addresses. Details, and what is not covered, are in [SEC
 
 Logs: `logs/ops-server.jsonl` records every tool call with its arguments, timing and result. `logs/errors-server.log`
 records warnings and tracebacks.
-
-## For AI agents setting this up
-
-1. Clone, then run `setup.ps1` (Windows) or `bash setup.sh` (macOS/Linux). Both stop with a clear message if Python is too old.
-2. Start the server in the background: `.venv/bin/python start.py` (Windows: `.venv\Scripts\python.exe start.py`).
-3. Confirm with `GET http://127.0.0.1:8900/health`: `status` should be `ok`; `missing` lists optional layers and their fixes.
-4. Register `http://127.0.0.1:8900/mcp` as an HTTP MCP server, then call the `health` tool.
-5. Run `python -m pytest -q tests`: all tests should pass with no keys and no network services.
 
 ## Tests
 

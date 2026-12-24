@@ -1,8 +1,10 @@
 """Pages ACS dropped on the public benchmark although one of its own layers had fetched them."""
 import asyncio
+from types import SimpleNamespace
 
 from acs import router
-from acs.models import CrawlResult
+from acs.models import CrawlRequest, CrawlResult
+from acs.utils import detect
 from acs.utils.detect import is_bot_challenge
 from acs.utils.netguard import private_host_reason
 
@@ -50,3 +52,32 @@ def test_scrapling_goes_next_after_a_failed_plain_fetch():
     assert chain == ["curl_cffi", "scrapling", "playwright", "patchright"]
     router._scrapling_next(chain, "playwright")     # after a browser the order stays
     assert chain == ["curl_cffi", "scrapling", "playwright", "patchright"]
+
+
+def test_a_wall_with_its_script_inline_is_not_a_page():
+    wall = "<html><script>" + "var a=1;" * 2000 + "</script><body><h1>Access Denied</h1><p>Reference 18.2f</p></body></html>"
+    assert detect.is_bot_challenge(wall, 200)
+    article = "<body>" + "<p>How to fix an access denied error in Windows, step by step.</p>" * 100 + "</body>"
+    assert not detect.is_bot_challenge(article, 200)
+
+
+def test_a_redirect_stub_is_rendered():
+    assert detect.looks_unrendered("<body>Redirecting to www.example.com</body>")
+    assert not detect.looks_unrendered("<body>The museum moved to a new building in 2019.</body>")
+
+
+def test_a_blocked_render_does_not_end_the_chain(monkeypatch):
+    thin = "<html><script src=a.js></script><body>Skyscanner</body></html>"
+    full = "<html><body>" + "<p>Cheap flights from Pune to Delhi, compared across airlines.</p>" * 40 + "</body></html>"
+    pages = {"curl_cffi": (200, thin), "playwright": (403, "<body>Access Denied</body>"), "patchright": (200, full)}
+
+    def layer(name):
+        async def fetch(req):
+            status, html = pages[name]
+            return CrawlResult(url=req.url, task=req.task, success=status == 200, layer=name, html=html, status_code=status)
+        return SimpleNamespace(fetch=fetch)
+
+    monkeypatch.setattr(router, "LAYER_MODULES", {n: layer(n) for n in pages})
+    monkeypatch.setattr(router, "STEALTH_CHAINS", {"auto": list(pages)})
+    got = asyncio.run(router._layer_chain(CrawlRequest(url="https://skyscanner.example/", task="html")))
+    assert got.layer == "patchright" and "Cheap flights" in got.html

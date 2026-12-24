@@ -61,6 +61,11 @@ GROQ_BASE = os.environ.get("GROQ_GATEWAY") or (
     "https://api.groq.com/openai/v1" if _GROQ_KEY else "http://127.0.0.1:8795/groq/acs/openai/v1")
 GROQ_HEADERS = {"Authorization": f"Bearer {_GROQ_KEY or 'dummy'}"}
 GROQ_MODEL = os.environ.get("ACS_GROQ_MODEL", "qwen/qwen3.8-27b")
+
+# Which model the AI tools use when the caller does not say: your API key if you set one, else your Claude Code plan.
+from acs.utils import claude_cli
+DEFAULT_AI = os.environ.get("ACS_AI_BACKEND") or (
+    "groq" if _GROQ_KEY else "gemini" if _GEMINI_KEY else "claude" if claude_cli.available() else "groq")
 GEMINI_BASE = os.environ.get("GEMINI_GATEWAY") or (
     "https://generativelanguage.googleapis.com/v1beta" if _GEMINI_KEY else "http://127.0.0.1:8795/gemini/acs/v1beta")
 GEMINI_HEADERS = {"x-goog-api-key": _GEMINI_KEY} if _GEMINI_KEY else {}

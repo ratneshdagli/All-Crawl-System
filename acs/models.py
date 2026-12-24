@@ -6,6 +6,8 @@ _ACTION_KEYS = {"click", "wait_for", "scroll", "wait", "fill", "submit"}
 WRITE_ACTIONS = {"fill", "submit"}      # change a page (type text, press a submit button): local, owner-only
 
 
+from acs.config import DEFAULT_AI
+
 class CrawlOptions(BaseModel):
     task: Literal["html", "text", "markdown", "visible_text", "screenshot", "metrics", "crawl", "endpoints",
                   "mobile"] = "html"
@@ -114,7 +116,7 @@ class AgentRequest(BaseModel):
     task: str = "extract main content and key information"
     max_steps: int = Field(20, ge=1, le=50)
     timeout: int = Field(120, ge=10, le=300)
-    ai_backend: Literal["gemini", "groq", "lmstudio"] = "gemini"
+    ai_backend: Literal["claude", "gemini", "groq", "lmstudio"] = DEFAULT_AI
     ai_model: Optional[str] = None
     lmstudio_url: str = "http://localhost:1235/v1"
     use_cdp: bool = False               # use user's real Chrome via CDP
@@ -126,7 +128,7 @@ class ExtractRequest(BaseModel):
     html: Optional[str] = None          # use pre-fetched HTML
     instruction: str                    # e.g. "extract all product names and prices as JSON"
     schema_json: Optional[str] = None  # optional JSON Schema for structured output
-    ai_backend: Literal["gemini", "groq", "lmstudio"] = "groq"
+    ai_backend: Literal["claude", "gemini", "groq", "lmstudio"] = DEFAULT_AI
     ai_model: Optional[str] = None
     lmstudio_url: str = "http://localhost:1235/v1"
 

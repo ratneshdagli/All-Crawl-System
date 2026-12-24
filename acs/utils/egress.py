@@ -104,14 +104,15 @@ async def proxy_url() -> Optional[str]:
 
 async def for_request(req) -> Optional[str]:
     """The proxy a layer should use: the request's own, else the guard (unless private addresses were asked for)."""
-    if req.proxy or getattr(req, "allow_private", False):
-        return req.proxy
+    own = getattr(req, "proxy", None)     # not every request type has one (the agent's has none)
+    if own or getattr(req, "allow_private", False):
+        return own
     return await proxy_url()
 
 
 async def for_browser(req=None) -> Optional[dict]:
     """Playwright's `proxy=` for a launch: the request's own proxy, else the guard."""
-    if req is not None and req.proxy:
+    if getattr(req, "proxy", None):
         from acs.utils import proxy
         return proxy.to_playwright(req.proxy)
     if req is not None and getattr(req, "allow_private", False):

@@ -642,8 +642,8 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
         if not req.proxy and result is not None and verdict in ("ok", "blocked"):
             proxy.report(domain, proxy_url, verdict == "ok")
 
-        if thin is not None and layer_name in BROWSER_LAYERS:
-            # one rendered try: whatever it says, the chain ends here with the copy that has more text
+        if thin is not None and layer_name in BROWSER_LAYERS and verdict != "blocked":
+            # one rendered try (a blocked one does not count: the next method gets it): the chain ends here with the copy that has more text
             plain = len(visible_text(thin.html or ""))
             drawn = len(visible_text(result.html or "")) if verdict == "ok" else 0
             # a short page that gained anything was filled in by its script; a long one must gain a fifth

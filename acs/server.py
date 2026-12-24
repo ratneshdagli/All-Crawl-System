@@ -422,8 +422,11 @@ async def extract(req: ExtractRequest) -> dict:
     model = req.ai_model
 
     from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL
+    from acs.utils import claude_cli
 
     async def _call_llm(content_str: str):
+        if req.ai_backend == "claude":
+            return await claude_cli.ask(content_str, model=model), model or "claude"
         if req.ai_backend == "gemini":
             m = model or "gemini-2.0-flash"
             async with _httpx.AsyncClient(timeout=30) as c:

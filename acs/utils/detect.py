@@ -65,7 +65,9 @@ def is_bot_challenge(html: str, status: Optional[int] = None) -> bool:
             return True
         if any(w in cleaned for w in _WEAK):
             return True
-    return False
+    # A wall that carries its code inline is long as HTML minus tags, yet shows a reader only a few lines.
+    seen = visible_text(html).lower()
+    return len(seen) < 3000 and any(w in seen for w in _WEAK)
 
 
 def needs_js(html: str) -> bool:
@@ -110,14 +112,20 @@ def is_low_quality(html: str) -> bool:
     return False
 
 
+_MOVING = re.compile(r"\bredirecting\b|\bpage (?:has )?moved\b", re.I)
+
+
 def looks_unrendered(html: str) -> bool:
     """True when a fetched page is probably a frame that JavaScript still has to fill: it loads a script file (or an
     inline script fetches something) but has little text, or shows raw template tags. Not proof, so the caller keeps
     this copy unless rendering finds more."""
+    seen = visible_text(html)
+    if len(seen) < 300 and _MOVING.search(seen):     # "Redirecting to ...": a browser follows it, a plain fetch cannot
+        return True
     if not (re.search(r'<script\b[^>]*\bsrc=', html, re.I)
             or any(re.search(r'\bfetch\(|XMLHttpRequest', body) for body in _SCRIPT.findall(html))):
         return False
-    text = visible_text(html)
+    text = seen
     return len(text.replace(" ", "")) < 1500 or bool(re.search(r'\{\{\s*\w[\w.]*\s*\}\}|\{template=', text))
 
 

@@ -8,9 +8,11 @@ from typing import AsyncIterator, Optional
 import httpx
 
 from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL
+from acs.utils import claude_cli
 LM_BASE = os.environ.get("LM_STUDIO_URL", "http://localhost:1234/v1")
 
 DEFAULT_MODELS = {
+    "claude": "",             # ACS_CLAUDE_MODEL, default haiku
     "gemini": "gemini-2.0-flash",
     "groq": GROQ_MODEL,
     "lmstudio": "local-model",
@@ -144,6 +146,9 @@ async def _call_with_retry(req, shot: str, url: str, elements: str, history: lis
     for b_name, b_model in backends:
         for attempt in range(3):
             try:
+                if b_name == "claude":
+                    prompt = _build_prompt(req.task, url, elements, history)
+                    return _parse(await claude_cli.ask(prompt, shot or None, b_model or None))
                 if b_name == "gemini":
                     return await _gemini(shot, req.task, url, elements, history, b_model)
                 base = GROQ_BASE if b_name == "groq" else getattr(req, "lmstudio_url", LM_BASE)
