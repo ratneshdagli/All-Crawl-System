@@ -6,6 +6,8 @@ import os
 import logging
 import re
 from html import escape, unescape
+import lxml.etree
+import lxml.html
 from urllib.parse import urljoin
 import time
 import urllib.parse
@@ -465,10 +467,34 @@ def _whole_page(result: CrawlResult, markdown: bool) -> CrawlResult:
     return result.model_copy(update={"html": visible_lines(result.html), "layer": result.layer + "+visible_text"})
 
 
+_CONSENT = re.compile(r"cookie|consent|gdpr|onetrust|cookiebot|cc-window|cmplz", re.I)
+
+
+def _without_consent(html: str) -> str:
+    """Drop cookie and consent banners before main-content extraction, which otherwise can take the banner's long
+    paragraphs for the article. Nothing that holds much of the page is dropped, whatever it is called."""
+    if not _CONSENT.search(html):
+        return html
+    try:
+        tree = lxml.html.document_fromstring(html.encode("utf-8", "replace"),
+                                             parser=lxml.html.HTMLParser(encoding="utf-8"))
+    except (ValueError, lxml.etree.ParserError):
+        return html
+    total, dropped = len(tree.text_content()), False
+    for el in tree.xpath("//*[@id or @class or @aria-label]"):
+        if el.tag in ("html", "body", "head", "main", "article") or el.getparent() is None:
+            continue
+        names = " ".join(filter(None, (el.get("id"), el.get("class"), el.get("aria-label"))))
+        if _CONSENT.search(names) and len(el.text_content()) < 0.4 * total:
+            el.drop_tree()
+            dropped = True
+    return lxml.html.tostring(tree, encoding="unicode") if dropped else html
+
+
 def _postprocess_text(result: CrawlResult, article: bool = False) -> CrawlResult:
     try:
         import trafilatura, re
-        text = trafilatura.extract(result.html, include_links=True, include_images=False,
+        text = trafilatura.extract(_without_consent(result.html), include_links=True, include_images=False,
                                    favor_recall=True, include_tables=True)
         if text:
             upd = {"html": _with_title(text, result.html), "layer": result.layer + "+trafilatura"}
@@ -501,7 +527,7 @@ def _postprocess_markdown(result: CrawlResult, article: bool = False) -> CrawlRe
     try:
         # Main content only (no menus / language lists / footers); whole-page markdownify is the fallback.
         import trafilatura
-        md = trafilatura.extract(_keep_headings(result.html), output_format="markdown", include_links=True,
+        md = trafilatura.extract(_keep_headings(_without_consent(result.html)), output_format="markdown", include_links=True,
                                  include_images=False, include_tables=True, include_formatting=True,
                                  favor_recall=True, url=result.url)
         if md and len(md) > 200:

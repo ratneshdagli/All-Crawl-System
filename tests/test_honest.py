@@ -21,3 +21,10 @@ def test_markdown_links_are_absolute_and_inline_images_dropped():
 
 def test_a_malformed_link_does_not_fail_the_page():
     assert "x" in router._to_markdown('<a href="//[">x</a>', "", "https://example.com/")
+
+
+def test_a_cookie_banner_is_removed_before_extraction_but_the_page_is_not():
+    page = ('<body class="has-cookie-banner"><div id="cookie-notice"><p>We use cookies.</p></div>'
+            '<div class="consent-wrapper"><article><p>' + "The article itself. " * 40 + "</p></article></div></body>")
+    cleaned = router._without_consent(page)
+    assert "We use cookies" not in cleaned and "The article itself" in cleaned
