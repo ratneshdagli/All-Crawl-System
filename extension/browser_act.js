@@ -74,7 +74,8 @@ async function brMove(tabId, st, x, y, buttons = 0) {
       x: Math.max(0, v * v * s.x + 2 * v * u * cx + u * u * x), y: Math.max(0, v * v * s.y + 2 * v * u * cy + u * u * y) }));
     await nap(rnd(6, 22));
   }
-  await Promise.all(sent);
+  // not awaited: Chrome handles input in order, so the press that follows lands after these, and its own reply says so
+  Promise.all(sent).catch(() => {});
   st.mouse = { x, y };
 }
 

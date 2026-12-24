@@ -355,7 +355,7 @@ async function brFrameContext(tabId, frameId) {
   throw new Error(`could not reach frame f${frameId} through the debugger: take a new snapshot and retry`);
 }
 
-// Wait for a load to finish. sawLoading=false: allow 1.2 s for a navigation to start first.
+// Wait for a load to finish. sawLoading=false: allow 0.6 s for a navigation to start first.
 async function brSettle(tabId, ms, sawLoading = false) {
   const t0 = Date.now();
   let navigated = sawLoading;
@@ -363,7 +363,7 @@ async function brSettle(tabId, ms, sawLoading = false) {
     const t = await chrome.tabs.get(tabId).catch(() => null);
     if (!t) return { loaded: false, navigated };
     if (t.status === "loading") navigated = true;
-    else if (navigated || Date.now() - t0 > 1200) return { loaded: true, navigated };
+    else if (navigated || Date.now() - t0 > 600) return { loaded: true, navigated };
     await nap(150);
   }
   return { loaded: false, navigated };

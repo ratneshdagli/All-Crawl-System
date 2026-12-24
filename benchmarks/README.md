@@ -44,10 +44,21 @@ The other tools ran as cloud APIs on other dates, with their own timeouts (60-12
 home PC with a 60 s budget per page (the other suites use 30 s; set `BENCH_TIMEOUT_S`). Compare success and content;
 do not compare latency closely.
 
+## Browser tools on an independent test: browser-benchmark
+
+[browser-benchmark](https://github.com/BeLazy167/browser-benchmark) (MIT, not ours) runs seven tasks on a local site
+with no model; the site's request record decides. `browser/bbench.py` drives ACS through their flow and their checker,
+unchanged. ACS, 10 runs on 2026-12-24: **70/70 tasks passed, 8,142 bytes read per flow, 33 s per flow**.
+
+Their published table (Linux, headless): the tools that pass all seven read 6,000 to 20,000 bytes per flow (agent-browser
+7,929, Chrome DevTools MCP 11,729, Playwright MCP 20,032) and take 2 to 23 s. ACS is much slower: it drives your own
+Chrome in a minimized window, which Chrome draws about once a second, and it moves the mouse like a person. Use a
+headless tool if you do not need your logins and speed matters. The adapter reads the page with `snapshot(mode="all")`;
+ACS's default snapshot lists controls and headings only.
+
 ## Browser tools (our own test)
 
-No public benchmark that we found tests what a browser tool itself can do without an AI model in the loop (the
-published comparisons run a model and count tokens and task success). `benchmarks/browser/` is ours:
+The seven tasks above are basic, so `benchmarks/browser/run.py` is a harder one of our own:
 24 tasks on a local site, each built on something that breaks browser agents (frames from another origin, shadow DOM,
 lazy lists, dialogs, sites that reject scripted clicks, new tabs, uploads). The server decides pass or fail. A script
 finds each element by its visible name in the tool's own snapshot, so the result does not depend on a model.
