@@ -2,9 +2,10 @@
 
     pip install webmainbench resiliparse     # in a throwaway environment: it pins its own versions
     curl -L -o wmb545.jsonl https://huggingface.co/datasets/opendatalab/WebMainBench/resolve/main/WebMainBench_545.jsonl
-    python benchmarks/webmain.py wmb545.jsonl trafilatura acs_text acs
+    python benchmarks/webmain.py wmb545.jsonl trafilatura acs_text acs acs_text_article acs_article
 """
 import json
+import os
 import sys
 import types
 import warnings
@@ -31,10 +32,10 @@ def predict(engine: str, html: str, url: str) -> str:
         return extract(html, url=url, favor_precision=True, favor_recall=True, include_comments=False,
                        include_tables=True, include_images=False, include_links=False, with_metadata=False,
                        output_format="markdown") or ""
-    task = "text" if engine == "acs_text" else "markdown"
+    task = "text" if engine.startswith("acs_text") else "markdown"
     r = CrawlResult(url=url or "https://example.com/", task=task, success=True, layer="curl_cffi", html=html)
     post = router._postprocess_text if task == "text" else router._postprocess_markdown
-    return post(r).html or ""
+    return post(r, engine.endswith("_article")).html or ""
 
 
 def one(args):
@@ -51,7 +52,7 @@ def one(args):
 if __name__ == "__main__":
     lines = open(sys.argv[1], encoding="utf-8").readlines()
     for engine in sys.argv[2:]:
-        with ProcessPoolExecutor(6) as ex:
+        with ProcessPoolExecutor(int(os.environ.get("WMB_WORKERS", "6"))) as ex:
             rows = list(ex.map(one, [(line, engine) for line in lines]))
         print(engine, len(rows), {k: round(sum(r.get(k, 0) for r in rows) / sum(k in r for r in rows), 4)
                                   for k in KEYS if any(k in r for r in rows)}, flush=True)

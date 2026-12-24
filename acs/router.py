@@ -124,7 +124,7 @@ def _cache_key(req: CrawlRequest) -> str:
     # M1: include wait_ms/proxy/timeout so different call options don't share a cache entry
     return hashlib.sha1(
         f"{req.url}|{req.task}|{req.mobile}|{req.stealth}|{req.force_layer or ''}|{req.wait_ms}|{req.proxy or ''}|{req.timeout}"
-        f"|{req.scroll}|{req.actions}|{req.main_content}".encode()
+        f"|{req.scroll}|{req.actions}|{req.main_content}|{req.article}".encode()
     ).hexdigest()
 
 
@@ -344,11 +344,11 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         # (skip only for layers that already return processed text: jina, trafilatura)
         _already_processed = result.layer in ("jina", "trafilatura") or "+trafilatura" in (result.layer or "") or "+markdown" in (result.layer or "")
         if not req.main_content and req.task in ("text", "markdown") and result.html and not _already_processed:
-            result = _whole_page(result, req.task == "markdown")
+            result = await asyncio.to_thread(_whole_page, result, req.task == "markdown")
         elif req.task == "text" and result.html and not _already_processed:
-            result = _postprocess_text(result)
+            result = await asyncio.to_thread(_postprocess_text, result, req.article)
         elif req.task == "markdown" and result.html and not _already_processed:
-            result = _postprocess_markdown(result)
+            result = await asyncio.to_thread(_postprocess_markdown, result, req.article)
         elif req.task == "visible_text" and result.html and "+" not in (result.layer or ""):
             result = result.model_copy(update={"html": visible_lines(result.html),
                                                "layer": result.layer + "+visible_text"})
@@ -413,14 +413,14 @@ def _whole_page(result: CrawlResult, markdown: bool) -> CrawlResult:
     return result.model_copy(update={"html": visible_lines(result.html), "layer": result.layer + "+visible_text"})
 
 
-def _postprocess_text(result: CrawlResult) -> CrawlResult:
+def _postprocess_text(result: CrawlResult, article: bool = False) -> CrawlResult:
     try:
         import trafilatura, re
         text = trafilatura.extract(result.html, include_links=True, include_images=False,
                                    favor_recall=True, include_tables=True)
         if text:
             upd = {"html": _with_title(text, result.html), "layer": result.layer + "+trafilatura"}
-            if _kept_too_little(text, result.html):
+            if not article and _kept_too_little(text, result.html):
                 # Threads, listings, profiles: "the main article" is only the first post. Return the whole page's
                 # text (menus, headers and footers removed) instead, and say so.
                 from acs.utils.detect import llm_text
@@ -445,7 +445,7 @@ def _postprocess_text(result: CrawlResult) -> CrawlResult:
     return result
 
 
-def _postprocess_markdown(result: CrawlResult) -> CrawlResult:
+def _postprocess_markdown(result: CrawlResult, article: bool = False) -> CrawlResult:
     try:
         # Main content only (no menus / language lists / footers); whole-page markdownify is the fallback.
         import trafilatura
@@ -455,7 +455,7 @@ def _postprocess_markdown(result: CrawlResult) -> CrawlResult:
         if md and len(md) > 200:
             md = re.sub(r"^\\(#{1,6} )", r"\1", md, flags=re.M)      # undo trafilatura's escaping of our heading marks
             upd = {"html": _with_title(md.strip(), result.html, "# "), "layer": result.layer + "+markdown"}
-            if _kept_too_little(md, result.html):
+            if not article and _kept_too_little(md, result.html):
                 # A thread or listing: give the whole page as markdown (links kept, menus and footers removed)
                 from markdownify import markdownify
                 full = markdownify(_INVISIBLE.sub(" ", _CHROME.sub(" ", result.html)), heading_style="ATX").strip()

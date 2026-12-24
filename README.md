@@ -158,7 +158,8 @@ headings, which that ground truth leaves out). Thresholds were chosen on WCXB's 
 
 **Main content of saved pages** ([WebMainBench](https://github.com/opendatalab/WebMainBench), 545 pages, 2026-12-24,
 text match): trafilatura 0.782, ACS `text` 0.741, ACS `markdown` 0.724. ACS is behind: when the main content looks like
-a small part of a big page it returns the whole page, so that threads and lists are not cut without warning.
+a small part of a big page it returns the whole page, so that threads and lists are not cut without warning. With
+`article=true` that fallback is off: 0.752 and 0.745.
 
 **Browser control** ([our own 24 tasks](benchmarks/browser/), judged by the test site, no AI model):
 
@@ -177,7 +178,7 @@ Chrome DevTools MCP's: 11,729). It is much slower than the headless tools: 33 s 
 2026-12-24): ACS 0.827, level with edgeparse (0.837) and opendataloader (0.831), behind docling (0.882).
 
 **[scrapingbench](https://github.com/opencoredev/scraping-bench)** (2026-12-24; ACS was fixed against these tasks, so
-not blind): scrape 39/40 (best published 38), map 15/15 (14), crawl 12/12 (12), **search 9/27 at best (25)**. Search is
+not blind): scrape 39/40 (best published 38), map 15/15 (14), crawl 12/12 (12), **search 14/27 at best (25)**. Search is
 ACS's weakest tool: it has no index of its own and free engines rate-limit a home address.
 
 **Indian websites** (our own list, [48 public pages](benchmarks/india.csv): government, finance, shopping, travel, news,
@@ -230,7 +231,8 @@ ACS runs several of these inside it, so their limits are partly its limits.
 - The Scrapling layer tries to pass Cloudflare's "verify you are human" check. Other CAPTCHAs are not solved: the page
   is returned as such, unless you configure a paid solver.
 - A page that looks unfinished is rendered once; content that appears only after scrolling or clicking can still be missed.
-- Its main-content cleanup drops things some tasks need. Pass `main_content=false` or `task=html` for everything.
+- Its main-content cleanup drops things some tasks need. Pass `main_content=false` or `task=html` for everything,
+  or `article=true` for only the main article, even on a thread or listing page.
 - Not on PyPI or Docker Hub yet; install from GitHub.
 
 ## What it can do

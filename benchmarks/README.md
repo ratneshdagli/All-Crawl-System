@@ -68,10 +68,13 @@ Markdown, its own metric code (`webmain.py`), 2026-12-24.
 | trafilatura, as the benchmark configures it | **0.782** | 0.563 |
 | ACS `text` (the default) | 0.741 | 0.532 |
 | ACS `markdown` | 0.724 | 0.529 |
+| ACS `text`, `article=true` | 0.752 | 0.542 |
+| ACS `markdown`, `article=true` | 0.745 | 0.544 |
 
 **ACS is behind plain trafilatura here.** Every page it lost badly came out too long, none too short: when the main
 content looks like a small part of a big page, ACS returns the whole page so threads and listings are not cut
-silently. We keep that and do not tune it to this set. `text_edit` for trafilatura matches the published 0.783;
+silently. We keep that as the default. `article=true` turns the whole-page fallback off: it helps here, and costs
+recall on WCXB (dev split F1 0.833 to 0.822), so it is a choice for the caller. `text_edit` for trafilatura matches the published 0.783;
 `overall` does not (published 0.401), probably because their run adds a language-model step for formulas. Do not
 compare these `overall` numbers with their leaderboard.
 
@@ -85,12 +88,14 @@ compare these `overall` numbers with their leaderboard.
 | scrape | 39/40 | 38/40 |
 | map | 15/15 | 14/15 |
 | crawl | 12/12 | 12/12 |
-| search (`search`) | 3/27 | 25/27 |
-| search (`research`) | 9/27 | 25/27 |
+| search (`search`) | 12/27 (was 3/27) | 25/27 |
+| search (`research`) | 14/27 (was 9/27) | 25/27 |
 
-**Search is where ACS fails.** It has no search index: it asks SearXNG, DuckDuckGo and Bing, which rate-limit or serve
-filler to one home address after a burst of queries. The services that lead run their own index or buy one. (These
-runs were made before ACS began rejecting unrelated Bing results, which makes failures honest but does not add hits.)
+**Search is still where ACS is far behind.** It has no search index: it asks a SearXNG you run, then DuckDuckGo and
+Bing, and free engines rate-limit a busy address. The gain came from asking SearXNG for more engines (Yandex and
+Mwmbl by default, `SEARXNG_EXTRA_ENGINES`) and putting the relevant hits first. These numbers depend on the hour:
+`research` scored 7/27 when it ran straight after the `search` queries, with several engines blocking, and 14/27
+run alone with 45 s between queries. The services that lead run their own index or buy one.
 
 ## The other tools (our own test)
 

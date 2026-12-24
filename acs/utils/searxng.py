@@ -16,6 +16,12 @@ async def search(query: str, engines=None, language: str = "en",
     params = {"q": query, "format": "json", "language": language}
     if engines:
         params["engines"] = ",".join(engines) if isinstance(engines, list) else engines
+    else:
+        # The usual general engines plus ones SearXNG ships switched off that still answered when the usual ones were
+        # blocked (2026-12-24). Set SEARXNG_EXTRA_ENGINES to change them, or to "" for your instance's defaults only.
+        extra = os.environ.get("SEARXNG_EXTRA_ENGINES", "yandex,mwmbl")
+        if extra:
+            params.update(categories="general", engines=extra)
     try:
         async with httpx.AsyncClient(timeout=15) as c:
             r = await c.get(f"{_BASE}/search", params=params)

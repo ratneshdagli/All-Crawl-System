@@ -64,15 +64,17 @@ def acs_extractors():
     from acs import router
     from acs.models import CrawlResult
 
-    def run(process, html, url):
+    def run(process, html, url, *article):
         page = CrawlResult(url=url, task="text", success=True, layer="httpx", html=html)
-        return process(page).html or ""
+        return process(page, *article).html or ""
 
     def unmarked(md):   # markdown to words. score.strip_markdown alone would delete code blocks, which are content here
         return score.strip_markdown(re.sub(r"^```.*$", "", md, flags=re.M).replace("`", ""))
 
     return {"ACS text": lambda h, u: unlinked(run(router._postprocess_text, h, u)),
-            "ACS markdown": lambda h, u: unmarked(run(router._postprocess_markdown, h, u))}
+            "ACS markdown": lambda h, u: unmarked(run(router._postprocess_markdown, h, u)),
+            "ACS text, article=true": lambda h, u: unlinked(run(router._postprocess_text, h, u, True)),
+            "ACS markdown, article=true": lambda h, u: unmarked(run(router._postprocess_markdown, h, u, True))}
 
 
 def fetch_wcxb() -> Path:

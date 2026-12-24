@@ -8,6 +8,8 @@ import html as _html
 import re
 from urllib.parse import parse_qs, quote_plus, unquote, urlparse
 
+from cachetools import TTLCache
+
 from acs import router as crawl_router
 from acs.models import CrawlRequest
 from acs.utils import searxng
@@ -29,7 +31,7 @@ async def _get(url: str) -> str:
 
 
 async def _duckduckgo(query: str, language: str, n: int) -> list[dict]:
-    page = await _get(f"https://html.duckduckgo.com/html/?q={quote_plus(query)}&kl={language}-{language}")
+    page = await _get(f"https://html.duckduckgo.com/html/?q={quote_plus(query)}&kl={'us-en' if language == 'en' else 'wt-wt'}")
     out = []
     for m in re.finditer(r'class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>(.*?)(?=class="result__a"|$)',
                          page, re.S):
@@ -127,32 +129,46 @@ def _relevant(query: str, hit: dict) -> bool:
     return sum(w in text for w in words) >= (len(words) + 1) // 2
 
 
+_found: TTLCache = TTLCache(maxsize=256, ttl=600)     # a repeated query must not spend the engines' patience again
+
+
 async def search(query: str, language: str = "en", max_results: int = 10, engines=None) -> dict:
     """SearXNG first (many engines at once); DuckDuckGo, then Bing, when it is down or empty."""
     if not query or not query.strip():
         raise ValueError("query must not be empty")
-    errors = []
+    key = (query, language, max_results, str(engines))
+    if key in _found:
+        return _found[key]
+    errors, hits, sources = [], [], []
     for name, fn in (("searxng", lambda: searxng.search(query, engines=engines, language=language,
-                                                       max_results=max_results)),
+                                                       max_results=max_results * 3)),
                      ("duckduckgo", lambda: _duckduckgo(query, language, max_results)),
                      ("bing", lambda: _bing(query, language, max_results))):
         try:
-            hits = [h for h in await fn() if h["url"].startswith(("http://", "https://"))]
+            found = [h for h in await fn() if h["url"].startswith(("http://", "https://"))]
             if name != "searxng":
-                hits = [h for h in hits if _relevant(query, h)]
+                found = [h for h in found if _relevant(query, h)]
         except Exception as e:
             errors.append(f"{name}: {str(e)[:150] or type(e).__name__}")
             continue
-        if hits:
-            seen, uniq = set(), []
-            for h in hits:
-                key = h["url"].split("#")[0].rstrip("/")
-                if key not in seen:
-                    seen.add(key)
-                    uniq.append(h)
-            return {"query": query, "source": name, "results": uniq[:max_results],
-                    "total": len(uniq[:max_results]), "errors": errors}
-        errors.append(f"{name}: no results")
+        if found:
+            hits += found
+            sources.append(name)
+        else:
+            errors.append(f"{name}: no results")
+        # only a thin SearXNG answer is worth topping up: the scraped fallbacks are already filtered
+        if hits and (name != "searxng" or sum(_relevant(query, h) for h in hits) >= min(3, max_results)):
+            break
+    if hits:
+        seen, uniq = set(), []
+        for h in sorted(hits, key=lambda h: not _relevant(query, h)):    # relevant first, nothing dropped
+            url = h["url"].split("#")[0].rstrip("/")
+            if url not in seen:
+                seen.add(url)
+                uniq.append(h)
+        _found[key] = {"query": query, "source": "+".join(sources), "results": uniq[:max_results],
+                       "total": len(uniq[:max_results]), "errors": errors}
+        return _found[key]
     errors.append("no engine answered; they rate-limit a busy address: wait a few minutes, or set SEARXNG_URL "
                   "to a SearXNG instance with more working engines")
     return {"query": query, "source": None, "results": [], "total": 0, "errors": errors}
@@ -162,7 +178,14 @@ async def _llm(prompt: str) -> tuple[str, str]:
     """Groq, then Gemini (your keys in .env, or a local key gateway: see acs.config)."""
     import httpx
     from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL
+    from acs.config import DEFAULT_AI
+    from acs.utils import claude_cli
     errs = []
+    if DEFAULT_AI == "claude":
+        try:
+            return await claude_cli.ask(prompt), "claude"
+        except Exception as e:
+            errs.append(f"claude: {str(e)[:120]}")
     async with httpx.AsyncClient(timeout=60) as c:
         try:
             r = await c.post(f"{GROQ_BASE}/chat/completions", headers=GROQ_HEADERS,

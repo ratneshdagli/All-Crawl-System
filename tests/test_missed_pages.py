@@ -81,3 +81,43 @@ def test_a_blocked_render_does_not_end_the_chain(monkeypatch):
     monkeypatch.setattr(router, "STEALTH_CHAINS", {"auto": list(pages)})
     got = asyncio.run(router._layer_chain(CrawlRequest(url="https://skyscanner.example/", task="html")))
     assert got.layer == "patchright" and "Cheap flights" in got.html
+
+
+def test_article_true_skips_the_whole_page_fallback():
+    from acs import router
+    from acs.models import CrawlResult
+    post = "".join(f"<p>Opening post, short line {i} of the thread, with a few more words.</p>" for i in range(6))
+    replies = "".join(f"<div class='comment'><span>reply number {i} here</span></div>" for i in range(200))
+    page = CrawlResult(url="http://example.com/t", task="text", success=True, layer="httpx",
+                       html=f"<html><body><article>{post}</article><section id='comments'>{replies}</section></body></html>")
+    assert "reply number 150" in router._postprocess_text(page).html
+    assert "reply number 150" not in router._postprocess_text(page, article=True).html
+
+
+def test_slow_text_cleanup_does_not_stall_other_requests(monkeypatch):
+    """A heavy page's cleanup runs in a thread: the server keeps answering and timeouts can fire."""
+    import asyncio
+    import time
+
+    from acs import router
+    from acs.models import CrawlRequest, CrawlResult
+
+    async def fetched(req):
+        return CrawlResult(url=req.url, task=req.task, success=True, layer="httpx", html="<p>x</p>")
+
+    def slow(result, article=False):
+        time.sleep(1)
+        return result
+
+    monkeypatch.setattr(router, "_layer_chain", fetched)
+    monkeypatch.setattr(router, "_postprocess_text", slow)
+
+    async def go():
+        job = asyncio.create_task(router.run(CrawlRequest(url="http://example.com/slow-cleanup", task="text", force_layer="httpx")))
+        t = time.monotonic()
+        await asyncio.sleep(0.2)
+        waited = time.monotonic() - t
+        await job
+        return waited
+
+    assert asyncio.run(go()) < 0.7

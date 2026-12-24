@@ -93,10 +93,11 @@ async def main(bench, out, tracks):
         core = {c["id"] for c in json.loads((bench / f"results/campaign-v2/core-{name}.json").read_text(encoding="utf-8"))}
         fn = {"scrape": scrape, "search": search, "research": research_, "map": map_, "crawl": crawl}[track]
         for t in [t for t in tasks if t["id"] in core]:
+            await asyncio.sleep(float(os.environ.get("BENCH_PAUSE_S", "0")))    # free search engines block bursts
             t0 = time.monotonic()
             try:
                 data, error = await asyncio.wait_for(fn(t["input"]), 300 if track == "crawl" else 90), None
-            except Exception as e:
+            except (Exception, asyncio.CancelledError) as e:     # a cancelled fetch must not end the whole run
                 data, error = None, f"{type(e).__name__}: {e}"[:300]
             ms = int((time.monotonic() - t0) * 1000)
             results.append({"task": t, "data": data, "error": error, "ms": ms})
