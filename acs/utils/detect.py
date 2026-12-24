@@ -39,6 +39,10 @@ _WEAK = [
     "request blocked", "unusual traffic", "are you a robot",
 ]
 
+# Too ordinary to judge a longer page by: a wall only when the page says next to nothing else
+_WALL_ONLY = ["making sure you're not a bot", "security verification", "ip address blocked",
+              "ip address has been blocked"]
+
 _JS_INDICATORS = [
     "__next", "__nuxt", "react-root", "vue-app", "angular", "app-root",
     "ember", "data-reactroot", "window.__INITIAL_STATE__",
@@ -57,7 +61,8 @@ def is_bot_challenge(html: str, status: Optional[int] = None) -> bool:
         return True
     # Anubis proof-of-work check (a real browser passes it by itself). Its page is mostly inline style and JSON,
     # so it is judged on the text a reader sees: an article about Anubis has plenty of that.
-    if ".within.website/x/cmd/anubis" in cleaned and len(visible_text(cleaned)) < 3000:
+    # Its "click the circle" page carries inline images that push the script path past what is read here.
+    if ".within.website/x/" in cleaned and len(visible_text(cleaned)) < 3000:
         return True
     shown = re.sub(r'<[^>]+>', '', cleaned).strip()
     if len(shown) < 5000:
@@ -67,6 +72,8 @@ def is_bot_challenge(html: str, status: Optional[int] = None) -> bool:
             return True
     # A wall that carries its code inline is long as HTML minus tags, yet shows a reader only a few lines.
     seen = visible_text(html).lower()
+    if len(seen) < 600 and any(w in seen for w in _WALL_ONLY):
+        return True
     return len(seen) < 3000 and any(w in seen for w in _WEAK)
 
 

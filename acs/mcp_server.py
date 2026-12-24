@@ -134,8 +134,9 @@ if _MCP_OK:
             return {**d, "saved_to": str(out), "chars": len(result.html), "html_truncated_from": None}
         d = _trim(result, max_html_chars)
         if d.get("content_confidence") == "low" and task in ("text", "markdown"):
-            d["confidence_note"] = ("The main-content extractor kept only a small part of this page's text. "
-                                    "Call again with task='visible_text' to get all visible text in page order.")
+            d["confidence_note"] = ("This answer may be incomplete: very little text, or only a small part of the page's. "
+                                    "Call again with task='visible_text' for all visible text, or force_layer='playwright' "
+                                    "to render it in a browser.")
         return d
 
     @mcp.tool()

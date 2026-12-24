@@ -6,6 +6,7 @@ import os
 import logging
 import re
 from html import escape, unescape
+from urllib.parse import urljoin
 import time
 import urllib.parse
 from typing import Dict, List, Optional
@@ -48,6 +49,7 @@ LAYER_MODULES = {
 }
 
 # Full escalation chain: fastest → stealthiest
+THIN_ANSWER = 200          # characters: a shorter answer is flagged (on 806 pages: 10 wrong ones caught, 4 good flagged)
 RENDER_WAIT_MS = 2500      # only for the one re-render of a thin page
 
 STEALTH_CHAINS = {
@@ -352,6 +354,10 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         elif req.task == "visible_text" and result.html and "+" not in (result.layer or ""):
             result = result.model_copy(update={"html": visible_lines(result.html),
                                                "layer": result.layer + "+visible_text"})
+        if req.task in ("text", "markdown", "visible_text") and len(result.html or "") < THIN_ANSWER:
+            result = result.model_copy(update={"content_confidence": "low", "escalation_log": list(
+                result.escalation_log or []) + [f"{req.task}: only {len(result.html or ''):,} characters came back; "
+                "the page may be empty, blocked or still loading"]})
         _page_cache[key] = result
         # H5: don't pin domain to a forced or CDP layer — that biases future unforced requests
         if domain and not req.force_layer and result.layer != "cdp":
@@ -427,11 +433,34 @@ def _with_title(body: str, html: str, mark: str = "") -> str:
     return f"{mark}{title}\n\n{body}"
 
 
+_DATA_IMAGE = re.compile(r"!\[[^\]]*\]\(data:[^)]*\)")
+_RELATIVE_LINK = re.compile(r"\]\((?![a-z][a-z0-9+.-]*:|#)([^)\s]+)", re.I)
+_BASE = re.compile(r"""<base\b[^>]*\bhref=["']([^"']+)""", re.I)
+
+
+def _to_markdown(source: str, html: str, url: str) -> str:
+    """markdownify, then make links absolute (a reader of the answer cannot resolve "/about") and drop images that
+    are inline data: tens of thousands of characters that say nothing."""
+    from markdownify import markdownify
+    md = markdownify(_INVISIBLE.sub(" ", source), heading_style="ATX")
+    base = _BASE.search(html)
+    try:
+        base = urljoin(url, base[1]) if base else url
+    except ValueError:
+        base = url
+    md = _DATA_IMAGE.sub("", md)
+    def absolute(m):
+        try:
+            return "](" + urljoin(base, m[1])
+        except ValueError:      # a malformed link on the page ("http://[") stays as written
+            return m[0]
+    return _RELATIVE_LINK.sub(absolute, md).strip()
+
+
 def _whole_page(result: CrawlResult, markdown: bool) -> CrawlResult:
     """main_content=False: everything a reader can see, menus and footers included."""
     if markdown:
-        from markdownify import markdownify
-        return result.model_copy(update={"html": markdownify(_INVISIBLE.sub(" ", result.html), heading_style="ATX").strip(),
+        return result.model_copy(update={"html": _to_markdown(result.html, result.html, result.url),
                                          "layer": result.layer + "+markdownify"})
     return result.model_copy(update={"html": visible_lines(result.html), "layer": result.layer + "+visible_text"})
 
@@ -480,8 +509,7 @@ def _postprocess_markdown(result: CrawlResult, article: bool = False) -> CrawlRe
             upd = {"html": _with_title(md.strip(), result.html, "# "), "layer": result.layer + "+markdown"}
             if not article and _kept_too_little(md, result.html):
                 # A thread or listing: give the whole page as markdown (links kept, menus and footers removed)
-                from markdownify import markdownify
-                full = markdownify(_INVISIBLE.sub(" ", _CHROME.sub(" ", result.html)), heading_style="ATX").strip()
+                full = _to_markdown(_CHROME.sub(" ", result.html), result.html, result.url)
                 if len(full) > len(md):
                     upd = {"html": full, "layer": result.layer + "+markdownify",
                            "escalation_log": list(result.escalation_log or []) +
@@ -494,10 +522,9 @@ def _postprocess_markdown(result: CrawlResult, article: bool = False) -> CrawlRe
         pass
     try:
         # markdownify's strip= drops the tag but keeps its text, so remove script/style blocks first
-        from markdownify import markdownify
-        md = markdownify(_INVISIBLE.sub(" ", result.html), heading_style="ATX")
-        if md.strip():
-            return result.model_copy(update={"html": md.strip(), "layer": result.layer + "+markdownify"})
+        md = _to_markdown(result.html, result.html, result.url)
+        if md:
+            return result.model_copy(update={"html": md, "layer": result.layer + "+markdownify"})
     except Exception:     # markdownify missing or failed: plain visible text beats failing a good fetch
         pass
     return result.model_copy(update={"html": visible_lines(result.html), "layer": result.layer + "+visible_text"})
