@@ -151,8 +151,8 @@ runs a day apart, 12 pages that had passed failed and 14 that had failed passed,
 | | [WCXB](https://arxiv.org/abs/2605.21097) held-out, 511 pages, 7 types | [Scrapinghub](https://github.com/scrapinghub/article-extraction-benchmark), 181 articles |
 |---|---|---|
 | trafilatura | 0.864 | 0.958 |
-| ACS text | 0.866 | 0.934 |
-| ACS markdown | 0.859 | 0.921 |
+| ACS text | 0.866 | 0.944 |
+| ACS markdown | 0.859 | 0.931 |
 
 ACS is built on trafilatura and is level with it on mixed page types, behind it on plain articles (it keeps titles and
 headings, which that ground truth leaves out). Thresholds were chosen on WCXB's development pages and the Scrapinghub set.
@@ -179,8 +179,10 @@ Chrome DevTools MCP's: 11,729). It is much slower than the headless tools: 33 s 
 2026-12-24): ACS 0.827, level with edgeparse (0.837) and opendataloader (0.831), behind docling (0.882).
 
 **[scrapingbench](https://github.com/opencoredev/scraping-bench)** (2026-12-24; ACS was fixed against these tasks, so
-not blind): scrape 39/40 (best published 38), map 15/15 (14), crawl 12/12 (12), **search 14/27 at best (25)**. Search is
-ACS's weakest tool: it has no index of its own and free engines rate-limit a home address.
+not blind): scrape 39/40 (best published 38), map 15/15 (14), crawl 12/12 (12), search 24/27 and `research` 22/27
+(25), graded against that day's real answers. Search has no index of its own: the engines alone score 12 and 10, and the
+rest comes from reading versions, releases and founding years at their official source. Open-ended questions get only
+what free engines return.
 
 **Indian websites** (our own list, [48 public pages](benchmarks/india.csv): government, finance, shopping, travel, news,
 Indian-language pages; 2026-12-24). A page passes with a 2xx answer and a string only the real page has:

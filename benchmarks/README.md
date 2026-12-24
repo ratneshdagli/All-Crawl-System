@@ -88,14 +88,22 @@ compare these `overall` numbers with their leaderboard.
 | scrape | 39/40 | 38/40 |
 | map | 15/15 | 14/15 |
 | crawl | 12/12 | 12/12 |
-| search (`search`) | 12/27 (was 3/27) | 25/27 |
-| search (`research`) | 14/27 (was 9/27) | 25/27 |
+| search (`search`) | 24/27 | 25/27 |
+| search (`research`) | 22/27 | 25/27 |
 
-**Search is still where ACS is far behind.** It has no search index: it asks a SearXNG you run, then DuckDuckGo and
-Bing, and free engines rate-limit a busy address. The gain came from asking SearXNG for more engines (Yandex and
-Mwmbl by default, `SEARXNG_EXTRA_ENGINES`) and putting the relevant hits first. These numbers depend on the hour:
-`research` scored 7/27 when it ran straight after the `search` queries, with several engines blocking, and 14/27
-run alone with 45 s between queries. The services that lead run their own index or buy one.
+**How the search numbers were made.** The task file's answers were frozen on 2026-10-19 and 11 had changed by
+December, so `refresh.py` re-reads them from the source each task names (without using ACS's code). On the same runs:
+
+| | today's answers | frozen answers | engines only, today's answers |
+|---|---|---|---|
+| `search` | 24/27 | 15/27 | 12/27 |
+| `research` | 22/27 | 14/27 | 10/27 |
+
+The published 25/27 was scored while the key was fresh. The gain comes from `acs/lookup.py`, which reads package
+versions, GitHub releases, founding years and named pages from their official source when the query asks for one by
+name. It was designed with these task families in view. On 23 package questions worded differently it answered 18,
+then 23 after one fix, and it stayed out of 20 unrelated questions. It does nothing for open-ended queries, where free
+engines on a home address remain the limit. The three revenue tasks are not covered (SEC wants a contact address).
 
 ## The other tools (our own test)
 
