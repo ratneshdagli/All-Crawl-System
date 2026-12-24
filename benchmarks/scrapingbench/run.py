@@ -26,7 +26,7 @@ for name, chain in router.STEALTH_CHAINS.items():
 
 
 def markdown(res):
-    if res.layer == "pdfplumber":
+    if res.layer == "pdf":
         return res.html or ""
     return router._postprocess_markdown(res.model_copy(update={"task": "markdown"})).html or ""
 

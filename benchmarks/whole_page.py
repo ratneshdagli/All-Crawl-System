@@ -23,7 +23,7 @@ def main(run: Path) -> None:
             continue
         with gzip.open(src / f"{r['i']}.json.gz", "rt", encoding="utf-8") as f:
             page = json.load(f)
-        if page["html"] and r.get("final_layer") not in (None, "pdfplumber"):     # PDFs are text already
+        if page["html"] and r.get("final_layer") not in (None, "pdf", "pdfplumber"):     # PDFs are text already
             page["markdown"] = router._whole_page(
                 CrawlResult(url=r["url"], task="markdown", success=True, layer="x", html=page["html"]), True).html
         with gzip.open(dst / f"{r['i']}.json.gz", "wt", encoding="utf-8", errors="replace") as f:

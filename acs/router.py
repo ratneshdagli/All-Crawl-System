@@ -186,7 +186,7 @@ async def _fetch_pdf_text(req: CrawlRequest) -> Optional[CrawlResult]:
     try:
         import pdfplumber
     except ImportError:
-        return CrawlResult(url=req.url, task=req.task, success=False, layer="pdfplumber",
+        return CrawlResult(url=req.url, task=req.task, success=False, layer="pdf",
                            error="pdfplumber not installed; run: pip install pdfplumber")
     try:
         import httpx as _hx, io
@@ -203,9 +203,9 @@ async def _fetch_pdf_text(req: CrawlRequest) -> Optional[CrawlResult]:
         text = pdf_to_text(resp.content) or ""
         if text:
             return CrawlResult(url=req.url, task=req.task, success=True,
-                               layer="pdfplumber", html=text, status_code=resp.status_code)
+                               layer="pdf", html=text, status_code=resp.status_code)
     except Exception as e:
-        return CrawlResult(url=req.url, task=req.task, success=False, layer="pdfplumber",
+        return CrawlResult(url=req.url, task=req.task, success=False, layer="pdf",
                            error=f"PDF extraction failed: {e}")
     return None
 
@@ -364,6 +364,9 @@ async def _route(req: CrawlRequest) -> CrawlResult:
     return result
 
 
+_CJK = re.compile("[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
+
+
 def _kept_too_little(extracted: str, html: str) -> bool:
     """Main-content extraction dropped most of a big page (SPA profiles, feeds): say so honestly."""
     total = len(visible_text(html))
@@ -372,8 +375,11 @@ def _kept_too_little(extracted: str, html: str) -> bool:
         return False
     # Paragraphs mean the article was found and the rest of the page is menus and comments. A thread, listing or feed
     # that lost most of itself leaves short lines. Without this check 36 of 181 articles came back as the whole page.
-    prose = sum(len(line) for line in words.splitlines() if len(line) >= 200)
-    return prose < 0.3 * len(words)
+    # Chinese, Japanese and Korean say in one character what English says in about three: measured in plain characters
+    # their paragraphs never reach 200, and short articles came back as the whole page, menus and all.
+    lines = [(len(line), len(line) + 2 * len(_CJK.findall(line))) for line in words.splitlines()]
+    prose = sum(n for n, weight in lines if weight >= 200)
+    return prose < 0.3 * sum(n for n, _ in lines)
 
 
 _HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", re.S | re.I)

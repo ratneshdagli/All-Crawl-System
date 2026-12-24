@@ -37,6 +37,13 @@ def test_an_article_in_paragraphs_does_not_come_back_as_the_whole_page():
     assert router._kept_too_little("\n".join(["Listing item"] * 40), page)
 
 
+def test_a_short_chinese_article_is_not_taken_for_a_listing():
+    page = "<nav>" + "<a>首页预报预警雷达云图</a>" * 300 + "</nav><p>正文</p>"
+    article = "\n".join(["6月以来，江南华南降雨持续，多地累计雨量超过常年同期，气象部门提醒公众注意防范山洪和城市内涝等次生灾害。" * 2] * 4)
+    assert not router._kept_too_little(article, page)
+    assert router._kept_too_little("\n".join(["降雨高温最新消息"] * 40), page)
+
+
 def test_scrapling_goes_next_after_a_failed_plain_fetch():
     chain = ["curl_cffi", "playwright", "patchright", "scrapling"]
     router._scrapling_next(chain, "curl_cffi")

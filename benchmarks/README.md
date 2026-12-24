@@ -58,6 +58,23 @@ and falls back to pdfplumber. Their published table: docling-based hybrid 0.907,
 edgeparse 0.837, opendataloader 0.831, pymupdf4llm 0.732, markitdown 0.589. ACS is level with the light local parsers
 and behind the ones that run layout models.
 
+## Main-content extraction: WebMainBench (not ours)
+
+[WebMainBench](https://github.com/opendatalab/WebMainBench), 545 saved pages (English and Chinese) with hand-made
+Markdown, its own metric code (`webmain.py`), 2026-12-24.
+
+| Output | text_edit | overall |
+|---|---|---|
+| trafilatura, as the benchmark configures it | **0.782** | 0.563 |
+| ACS `text` (the default) | 0.741 | 0.532 |
+| ACS `markdown` | 0.724 | 0.529 |
+
+**ACS is behind plain trafilatura here.** Every page it lost badly came out too long, none too short: when the main
+content looks like a small part of a big page, ACS returns the whole page so threads and listings are not cut
+silently. We keep that and do not tune it to this set. `text_edit` for trafilatura matches the published 0.783;
+`overall` does not (published 0.401), probably because their run adds a language-model step for formulas. Do not
+compare these `overall` numbers with their leaderboard.
+
 ## scrapingbench (not ours)
 
 [scrapingbench](https://github.com/opencoredev/scraping-bench), 2026-12-24, its model-free "answer was returned" score.

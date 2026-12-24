@@ -123,6 +123,8 @@ dateparser==1.5.1
     # via htmldate
 defusedxml==0.7.1
     # via nltk
+edgeparse==0.3.2
+    # via all-crawl-system (pyproject.toml)
 editor==2.0.1
     # via inquirer
 fake-useragent==2.2.0

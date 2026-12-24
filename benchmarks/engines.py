@@ -128,7 +128,7 @@ def _acs(only=None, main_content=True):
             res = await router.run(CrawlRequest(url=url, task="html", timeout=TIMEOUT_S, use_cookies=False,
                                                 force_layer=only, wait_ms=WAIT_MS))
             md = None
-            if res.success and res.layer == "pdfplumber":
+            if res.success and res.layer == "pdf":
                 md = res.html                                   # already text
             elif res.success and res.html:
                 page = res.model_copy(update={"task": "markdown"})
