@@ -13,11 +13,11 @@
 | 7 | news_please | 0.948 ± 0.008 | 0.964 | 0.933 |
 | 8 | readability_js | 0.947 ± 0.005 | 0.914 | 0.982 |
 | 9 | go_readability_fork | 0.947 ± 0.005 | 0.914 | 0.982 |
-| 10 | go_readability | 0.934 ± 0.009 | 0.900 | 0.971 |
-| 11 | **ACS text** | 0.934 ± 0.007 | 0.890 | 0.982 |
-| 12 | go_domdistiller | 0.927 ± 0.007 | 0.901 | 0.956 |
-| 13 | readability | 0.922 ± 0.013 | 0.913 | 0.931 |
-| 14 | **ACS markdown** | 0.921 ± 0.008 | 0.873 | 0.974 |
+| 10 | **ACS text** | 0.944 ± 0.006 | 0.910 | 0.981 |
+| 11 | go_readability | 0.934 ± 0.009 | 0.900 | 0.971 |
+| 12 | **ACS markdown** | 0.931 ± 0.007 | 0.893 | 0.973 |
+| 13 | go_domdistiller | 0.927 ± 0.007 | 0.901 | 0.956 |
+| 14 | readability | 0.922 ± 0.013 | 0.913 | 0.931 |
 | 15 | dragnet | 0.907 ± 0.014 | 0.925 | 0.889 |
 | 16 | goose3 | 0.896 ± 0.015 | 0.940 | 0.856 |
 | 17 | readable_readability | 0.884 ± 0.016 | 0.886 | 0.881 |
@@ -41,4 +41,4 @@
 | 35 | htmd | 0.184 ± 0.013 | 0.102 | 0.970 |
 | 36 | html2md_rs | 0.150 ± 0.021 | 0.142 | 0.160 |
 
-ACS time per page: ACS text 43 ms, ACS markdown 48 ms.
+ACS time per page: ACS text 55 ms, ACS markdown 59 ms.

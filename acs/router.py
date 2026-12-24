@@ -5,7 +5,7 @@ import hashlib
 import os
 import logging
 import re
-from html import escape
+from html import escape, unescape
 import time
 import urllib.parse
 from typing import Dict, List, Optional
@@ -379,7 +379,30 @@ def _kept_too_little(extracted: str, html: str) -> bool:
     # their paragraphs never reach 200, and short articles came back as the whole page, menus and all.
     lines = [(len(line), len(line) + 2 * len(_CJK.findall(line))) for line in words.splitlines()]
     prose = sum(n for n, weight in lines if weight >= 200)
-    return prose < 0.3 * sum(n for n, _ in lines)
+    return prose < 0.3 * sum(n for n, _ in lines) and not _declared_article_found(html, words)
+
+
+_ARTICLE_MARK = re.compile(r"""property=["']og:type["'][^>]*content=["']article|content=["']article["'][^>]*property=["']og:type"""
+                           r"""|"@type"\s*:\s*"(?:News|Blog|Tech|Scholarly)?(?:Article|BlogPosting)\"""", re.I)
+_SUMMARY = re.compile(r"""<meta\b[^>]*(?:property|name)=["'](?:og:)?description["'][^>]*>""", re.I)
+
+
+def _declared_article_found(html: str, extracted: str) -> bool:
+    """The page calls itself an article and what was extracted holds its own description: that is the article, so
+    short lines (poetry, short paragraphs) are no reason to hand back the menus too. Both are needed: listings and
+    home pages often carry the article label."""
+    if not _ARTICLE_MARK.search(html):
+        return False
+    meta = _SUMMARY.search(html)
+    value = meta and re.search(r"""content=(["'])(.*?)\1""", meta[0], re.S)
+    if not value:
+        return False
+
+    def plain(t):
+        return re.sub(r"[\W_]+", "", unescape(t).lower())
+    said, got = plain(value[2]), plain(extracted)
+    pieces = [said[i:i + 10] for i in range(0, len(said) - 9, 5)]
+    return len(pieces) >= 6 and sum(x in got for x in pieces) >= 0.6 * len(pieces)
 
 
 _HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", re.S | re.I)
