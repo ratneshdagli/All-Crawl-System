@@ -288,13 +288,19 @@ def ai_mode_answer(page_text: str) -> dict:
             end = i
             break
     cards = {l.strip() for l in lines[end:]}            # a source's name also sits inside the answer as a chip
-    body = []
+    body, glue = [], False
     for l in (x.strip() for x in lines[start:end]):
-        if (not l or l == "Export to Sheets" or l.startswith(("[Highlight", "AI Mode reply for"))
+        if l.startswith("[Highlight"):                  # a highlight splits one sentence over several lines
+            glue = True
+            continue
+        if (not l or l == "Export to Sheets" or l.startswith("AI Mode reply for")
                 or re.fullmatch(r"\+\d+|\u00b7", l) or (len(l) < 40 and "\t" not in l and l in cards)):
             continue
         if body and re.fullmatch(r"[.,;:]", l):         # punctuation left on its own line after a highlight
             body[-1] += l
+        elif glue and body:
+            body[-1] += " " + l
         else:
             body.append(l)
+        glue = False
     return {"answer": "\n".join(body), "raw_chars": len(page_text)}

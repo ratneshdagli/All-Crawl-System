@@ -128,34 +128,34 @@ def test_google_ai_mode_page_is_reduced_to_the_reply():
     page = "\n".join(["History", "AI Mode reply for q?", "HTTPS is HTTP ", "[Highlight start]", "with encryption",
                       "[Highlight end]", ".", "GeeksforGeeks", "Port\t443", "AI Mode reply for q?", "Export to Sheets",
                       "Want more?", "Try without personalization", "GeeksforGeeks", "HTTP vs HTTPS"])
-    assert ai_mode_answer(page)["answer"] == "HTTPS is HTTP\nwith encryption.\nPort\t443\nWant more?"
+    assert ai_mode_answer(page)["answer"] == "HTTPS is HTTP with encryption.\nPort\t443\nWant more?"
 
 
-def test_google_questions_are_paced_and_stop_at_the_human_check(monkeypatch):
+def test_google_questions_run_side_by_side_and_stop_at_the_human_check(monkeypatch):
     import asyncio
 
     from acs import server
 
     monkeypatch.setenv("ACS_GOOGLE_GAP_S", "0.3")
-    monkeypatch.setattr(server, "_google_starts", [])
+    monkeypatch.setattr(server, "_google_next", 0.0)
     monkeypatch.setattr(server, "_google_stop_until", 0.0)
-    sent = []
+    began, ended = [], []
 
     async def answer():
-        sent.append(server.time.monotonic())
-        await asyncio.sleep(0.05)
+        began.append(server.time.monotonic())
+        await asyncio.sleep(0.6)
+        ended.append(server.time.monotonic())
         return {"ok": True}
 
     async def check():
         return {"ok": False, "blocked": True}
 
     async def go():
-        first, second = await asyncio.gather(server._google_paced(answer), server._google_paced(answer))
-        assert first["ok"] and "one at a time" in second["error"]
-        await server._google_paced(answer)
-        assert sent[1] - sent[0] >= 0.29
+        both = await asyncio.gather(server._google_paced(answer), server._google_paced(answer))
+        assert all(r["ok"] for r in both)
+        assert 0.14 <= began[1] - began[0] < ended[0] - began[0]      # spaced, and overlapping
         await server._google_paced(check)
         assert "human check" in (await server._google_paced(answer))["error"]
-        assert len(sent) == 2
+        assert len(began) == 2
 
     asyncio.run(go())

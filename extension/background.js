@@ -189,7 +189,7 @@ async function realScroll(send, tabId, arg) {
   return "ok (real input)";
 }
 
-async function realClick(send, tabId, selector, forText = false) {
+async function realClick(send, tabId, selector, forText = false, noAck = false) {
   const t = await inPage(tabId, (sel, forText) => {
     const el = ([...document.querySelectorAll(sel)].find((e) => e.getBoundingClientRect().width) || document.querySelector(sel));
     if (!el) return { err: "failed (no element matches)" };
@@ -210,8 +210,11 @@ async function realClick(send, tabId, selector, forText = false) {
   const n = Math.floor(rnd(12, 22));
   for (let i = 1; i <= n; i++) {
     const u = i / n, v = 1 - u;
-    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: v * v * sx + 2 * v * u * cx + u * u * x, y: v * v * sy + 2 * v * u * cy + u * u * y });
-    await nap(rnd(6, 22));
+    const move = send("Input.dispatchMouseEvent", { type: "mouseMoved", x: v * v * sx + 2 * v * u * cx + u * u * x, y: v * v * sy + 2 * v * u * cy + u * u * y });
+    // A background tab next to a busy one confirms each move about a second late (14 s for one click): with noAck the
+    // same path goes out at the same pace without waiting for each one.
+    if (noAck) move.catch(() => {}); else await move;
+    await nap(noAck ? rnd(20, 45) : rnd(6, 22))   /* unconfirmed moves: about half a second for the whole path, like a hand */;
   }
   await nap(rnd(120, 420));                        // hover, then press
   await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", buttons: 1, clickCount: 1 });
@@ -371,7 +374,7 @@ async function askGoogle({ query, timeout = 90 }) {
       new Promise((_, rej) => setTimeout(() => rej(new Error("debugger command timed out: " + m)), 5000))]);
     await wake(target, 1084, 700);
     const box = 'textarea, input[name="q"], [role="textbox"], [contenteditable="true"]';
-    const c = await realClick(send, tab.id, box, true);
+    const c = await realClick(send, tab.id, box, true, true);
     if (!String(c).startsWith("ok")) return { ok: false, error: "AI Mode input box not found: " + c };
     await nap(rnd(300, 800));
     const q = String(query).trim();
