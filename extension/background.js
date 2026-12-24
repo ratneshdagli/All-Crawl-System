@@ -362,6 +362,10 @@ async function askGoogle({ query, timeout = 90 }) {
   try {
     await waitForLoad(tab.id, 20000);
     await nap(1500);
+    // Google's "unusual traffic" page: never touched. ACS stops asking for a while (server.py).
+    const stopped = async () => /\/sorry\//.test((await chrome.tabs.get(tab.id)).url || "");
+    const refused = { ok: false, blocked: true, error: "Google showed its unusual-traffic check; ACS does not solve it. Use research(query, mode='answer') instead." };
+    if (await stopped()) return refused;
     await chrome.debugger.attach(target, "1.3"); attached = true;
     const send = (m, p) => Promise.race([chrome.debugger.sendCommand(target, m, p),
       new Promise((_, rej) => setTimeout(() => rej(new Error("debugger command timed out: " + m)), 5000))]);
@@ -388,6 +392,7 @@ async function askGoogle({ query, timeout = 90 }) {
       if (text.length === last && text.length > 300) { if (++still >= 4) break; } else { still = 0; last = text.length; }
       await nap(1500);
     }
+    if (await stopped()) return refused;
     const page = await inPage(tab.id, () => ({ url: location.href, title: document.title }));
     const links = await inPage(tab.id, () => {
       const seen = new Set(), out = [];

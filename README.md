@@ -329,6 +329,7 @@ searches, downloads and gets transcripts.
 |---|---|
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | AI features: cited answers, `extract`, `run_agent`, the Gemini vision layer. Both have free tiers ([Groq](https://console.groq.com), [Google AI Studio](https://aistudio.google.com)) |
 | `ACS_AI_BACKEND`, `ACS_CLAUDE_MODEL` | With neither key, cited answers, `extract` and `run_agent` use the `claude` command of a logged-in [Claude Code](https://claude.com/claude-code), on your plan (model `haiku`; it gets no tools; never used by the public endpoint) |
+| `ACS_GOOGLE_GAP_S`, `ACS_GOOGLE_PER_HOUR` | `ask_google` pacing: seconds between questions (20, plus jitter) and questions an hour (30), so your Google account does not look like a bot. One at a time; after Google's unusual-traffic page it stops for 30 minutes and never tries to solve it |
 | `SEARXNG_EXTRA_ENGINES` | SearXNG engines asked for on top of your instance's own (default `yandex,mwmbl`; queries go to those services; empty to stop) |
 | `ANTHROPIC_API_KEY` | The Claude vision layer (reads a screenshot when the HTML is useless) |
 | `FIRECRAWL_URL` / `FIRECRAWL_CLOUD_KEY` | A self-hosted Firecrawl, or hosted Firecrawl as a last resort for the hardest bot walls (uses credits) |

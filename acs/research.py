@@ -281,12 +281,20 @@ def ai_mode_answer(page_text: str) -> dict:
     lines = page_text.replace("\u2060", "").splitlines()
     start = next((i + 1 for i, l in enumerate(lines) if l.startswith("AI Mode reply for")), 0)
     end = next((i for i, l in enumerate(lines) if i > start and l.strip() in
-                ("Skip to previous prompt", "AI Mode response is ready", "Show all")), len(lines))
+                ("Try without personalization", "Skip to previous prompt", "AI Mode response is ready", "Show all")), len(lines))
     date_card = re.compile(r"^(\w+ \d{1,2}, \d{4}|\d{1,2} \w+ \d{4}) \u2014")   # "November 30, 2026 - snippet"
     for i in range(start, end):                       # source cards start at the "+N" line before the first dated card
         if re.fullmatch(r"\+\d+", lines[i].strip()) and any(date_card.match(x.strip()) for x in lines[i + 1:i + 5]):
             end = i
             break
-    body = [l.strip() for l in lines[start:end]
-            if l.strip() and not l.startswith("[Highlight") and not re.fullmatch(r"\+\d+|\u00b7", l.strip())]
+    cards = {l.strip() for l in lines[end:]}            # a source's name also sits inside the answer as a chip
+    body = []
+    for l in (x.strip() for x in lines[start:end]):
+        if (not l or l == "Export to Sheets" or l.startswith(("[Highlight", "AI Mode reply for"))
+                or re.fullmatch(r"\+\d+|\u00b7", l) or (len(l) < 40 and "\t" not in l and l in cards)):
+            continue
+        if body and re.fullmatch(r"[.,;:]", l):         # punctuation left on its own line after a highlight
+            body[-1] += l
+        else:
+            body.append(l)
     return {"answer": "\n".join(body), "raw_chars": len(page_text)}

@@ -12,6 +12,7 @@ import httpx
 import json
 import logging
 import os
+import random
 import time
 from pathlib import Path
 
@@ -307,13 +308,46 @@ async def ext_fetch(body: dict, x_acs_token: str = Header("")) -> dict:
         return {"ok": False, "error": str(e) or "timed out"}
 
 
+# Google must never see bot-like traffic from the owner's account. Every question goes through this endpoint.
+_google_lock = asyncio.Lock()
+_google_starts: list[float] = []
+_google_stop_until = 0.0
+
+
+async def _google_paced(ask) -> dict:
+    """One question at a time, ACS_GOOGLE_GAP_S apart (plus jitter), ACS_GOOGLE_PER_HOUR at most, and a 30 minute
+    stop after Google's unusual-traffic page."""
+    global _google_stop_until
+    instead = "Use research(query, mode='answer') or search(query) instead."
+    if _google_lock.locked():
+        return {"ok": False, "error": f"another Google question is running; ask again in a minute, one at a time. {instead}"}
+    async with _google_lock:
+        now = time.monotonic()
+        _google_starts[:] = [t for t in _google_starts if now - t < 3600]
+        if now < _google_stop_until:
+            return {"ok": False, "error": f"Google asked for a human check, so questions are stopped for "
+                                          f"{(_google_stop_until - now) / 60:.0f} more minutes. {instead}"}
+        limit = int(os.environ.get("ACS_GOOGLE_PER_HOUR", "30"))
+        if len(_google_starts) >= limit:
+            return {"ok": False, "error": f"{limit} Google questions in the last hour is the limit (ACS_GOOGLE_PER_HOUR). {instead}"}
+        if _google_starts:
+            gap = float(os.environ.get("ACS_GOOGLE_GAP_S", "20")) * random.uniform(1, 1.6)
+            await asyncio.sleep(max(0.0, _google_starts[-1] + gap - now))
+        _google_starts.append(time.monotonic())
+        r = await ask()
+        if r.get("blocked"):
+            _google_stop_until = time.monotonic() + 1800
+        return r
+
+
 @app.post("/ext/ask_google")
 async def ext_ask_google(body: dict, x_acs_token: str = Header("")) -> dict:
     """Ask Google AI Mode in a new tab of the user's Chrome (typed with real input). Token-only, never public."""
     _ext_auth(x_acs_token)
     timeout = min(max(int(body.get("timeout", 90)), 20), 180)
     try:
-        return await _chrome.bridge.call("ask_google", timeout + 40, query=str(body.get("query", "")), timeout=timeout)
+        return await _google_paced(lambda: _chrome.bridge.call(
+            "ask_google", timeout + 40, query=str(body.get("query", "")), timeout=timeout))
     except (ConnectionError, asyncio.TimeoutError) as e:
         return {"ok": False, "error": str(e) or "timed out"}
 
