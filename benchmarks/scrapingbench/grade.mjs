@@ -8,6 +8,8 @@ const [bench, file] = process.argv.slice(2).map((p) => resolve(p));
 const { gradeRetrieval } = await import(pathToFileURL(join(bench, "measure/retrieval.ts")));
 const tracks = {};
 for (const { task, data, error, ms } of JSON.parse(readFileSync(file, "utf8"))) {
+  // WEB_ONLY=1 drops the official-source lookups, to report what the search engines alone returned
+  if (process.env.WEB_ONLY && data?.hits) data.hits = data.hits.filter((h) => !h.lookup);
   const g = gradeRetrieval(task, data ? [{ kind: "ok", data, ms }] : [{ kind: "error" }]);
   const t = (tracks[task.input.track] ??= { pass: 0, graded: 0, ms: [], failed: [] });
   t.ms.push(ms);

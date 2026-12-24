@@ -6,7 +6,7 @@
 
 FROM python:3.11-slim AS lite
 WORKDIR /app
-ENV PYTHONUNBUFFERED=1 ACS_HOME=/app
+ENV PYTHONUNBUFFERED=1 ACS_HOME=/app PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=10
 COPY pyproject.toml requirements.lock README.md LICENSE ./
 COPY acs ./acs
 COPY config.yaml .env.example ./

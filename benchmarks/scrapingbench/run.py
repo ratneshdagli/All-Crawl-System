@@ -47,7 +47,7 @@ async def search(inp):
     if not out["results"]:
         raise RuntimeError("; ".join(out["errors"]))
     return {"track": "search", "source": out["source"], "hits": [
-        {"url": h["url"], "title": h.get("title", ""), "snippet": h.get("content", "")} for h in out["results"]]}
+        {"url": h["url"], "title": h.get("title", ""), "snippet": h.get("content", ""), "lookup": "source" in h} for h in out["results"]]}
 
 
 async def research_(inp):
@@ -56,7 +56,8 @@ async def research_(inp):
     if not out["results"]:
         raise RuntimeError("; ".join(out.get("search_errors") or ["no results"]))
     return {"track": "search", "source": out["search_source"], "hits": [
-        {"url": h["url"], "title": h.get("title", ""), "snippet": "", "content": h.get("content", "")} for h in out["results"]]}
+        {"url": h["url"], "title": h.get("title", ""), "snippet": "", "content": h.get("content", ""),
+         "lookup": str(h.get("source", "")).startswith("lookup:")} for h in out["results"]]}
 
 
 async def map_(inp):

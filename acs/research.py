@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, quote_plus, unquote, urlparse
 
 from cachetools import TTLCache
 
+from acs import lookup as official
 from acs import router as crawl_router
 from acs.models import CrawlRequest
 from acs.utils import searxng
@@ -140,6 +141,7 @@ async def search(query: str, language: str = "en", max_results: int = 10, engine
     if key in _found:
         return _found[key]
     errors, hits, sources = [], [], []
+    looked_up = asyncio.ensure_future(official.lookup(query))     # the official source, beside the engines
     for name, fn in (("searxng", lambda: searxng.search(query, engines=engines, language=language,
                                                        max_results=max_results * 3)),
                      ("duckduckgo", lambda: _duckduckgo(query, language, max_results)),
@@ -159,9 +161,13 @@ async def search(query: str, language: str = "en", max_results: int = 10, engine
         # only a thin SearXNG answer is worth topping up: the scraped fallbacks are already filtered
         if hits and (name != "searxng" or sum(_relevant(query, h) for h in hits) >= min(3, max_results)):
             break
-    if hits:
+    official_hits = await looked_up
+    if official_hits:
+        sources.append(official_hits[0]["source"])
+    if hits or official_hits:
         seen, uniq = set(), []
-        for h in sorted(hits, key=lambda h: not _relevant(query, h)):    # relevant first, nothing dropped
+        # the official source first, then relevant before the rest; nothing dropped
+        for h in official_hits + sorted(hits, key=lambda h: not _relevant(query, h)):
             url = h["url"].split("#")[0].rstrip("/")
             if url not in seen:
                 seen.add(url)
@@ -233,8 +239,10 @@ async def research(query: str, language: str = "en", max_results: int = 5, task:
             failed.append({**h, "crawled": False, "content": h.get("content", ""), "layer": None, "error": err})
             continue
         content = cr.html[:per_page_chars] if per_page_chars else cr.html
+        if str(h.get("source", "")).startswith("lookup:"):     # the fact first: a package page may bury it
+            content = h["content"] + "\n\n" + content
         row = {**h, "crawled": True, "content": content, "layer": cr.layer, "error": None}
-        if len(content) < len(cr.html):
+        if per_page_chars and len(cr.html) > per_page_chars:
             row["truncated_note"] = (f"CUT OFF: {len(content):,} of {len(cr.html):,} characters. For the whole page "
                                      f"call crawl(url='{h['url']}', max_html_chars=0).")
         ok.append(row)
