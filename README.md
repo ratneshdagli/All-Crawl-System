@@ -10,7 +10,7 @@ site pushes back, up to your own Chrome.**
 ![MCP](https://img.shields.io/badge/MCP-15%20tools-6E56CF)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-<img src="docs/assets/router.gif" alt="ACS trying one method after another until the page comes through" width="760">
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/router.gif" alt="ACS trying one method after another until the page comes through" width="760">
 
 </div>
 

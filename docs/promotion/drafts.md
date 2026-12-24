@@ -17,10 +17,11 @@ to tell which had happened. There are good tools for each case (curl_cffi, Playw
 Firecrawl). ACS is the layer that picks between them: cheapest first, check the result is real content, escalate if
 not, and as a last resort use your own Chrome.
 
-I benchmarked it against the tools it wraps, with other people's datasets and scoring code. The short version: it is not
-a magic unblocker. On bot-protected pages Scrapling alone does better, and on one task benchmark ACS
-came last. Fix that before launching, or lead with it. The write-up and every raw record are in the repo,
-including the bugs the benchmark found in my router.
+I benchmarked it against the tools it wraps, mostly with other people's datasets and scoring code. The short version:
+it leads on a live task benchmark when asked for the whole page (56% against Crawl4AI's 39%), ties Scrapling on
+bot-protected pages (39 against 38, on a set I also debugged against), is behind plain trafilatura on article
+extraction, behind the paid cloud services on success, and weak at web search. The write-up is in the repo, including
+the bugs the benchmarks found in my router.
 
 MIT, runs locally, Python. I would like URLs where it fails.
 
@@ -38,7 +39,7 @@ the "what still does not work" list, the install line. Ask: "Which page does you
 **Title:** ACS: self-hosted web search, crawl and extract for your agents (Docker, MIT)
 
 **Text:** Lead with what runs where: everything on your machine; SearXNG and Firecrawl optional in the compose file; no
-keys needed; API bound to localhost, no login, do not expose it.
+keys needed to crawl; API bound to localhost, no login, do not expose it.
 
 ## Article (Dev.to or your blog)
 
