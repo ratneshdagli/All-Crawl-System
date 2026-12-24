@@ -137,13 +137,14 @@ own networks; ACS ran at home:
 | WebCrawlerAPI | 88.0 % | 0.623 | 8.5 s |
 | Jina | 86.8 % | 0.184 | 5.5 s |
 | Spider | 84.0 % | 0.520 | 5.4 s |
-| **ACS** | **81.4 %** | 0.603 | 2.2 s |
+| **ACS** (2026-12-24) | **81.0 %** | 0.603 | 2.2 s |
 | Crawlbase | 70.0 % | 0.493 | 10.1 s |
 
 ACS loses to the cloud services on success: most of its misses are bot checks that a home connection does not get past.
-On the same PC and the same 806 URLs, counting every answer a tool called a success: ACS whole page 83.4 %, Scrapling
-83.3 %, ACS default 81.4 %, Crawl4AI 74.4 %. Without error pages counted as success: ACS whole page 83.3 %, ACS default
-81.3 %, Scrapling 78.2 %, Crawl4AI 73.0 %.
+On the same PC and the same 806 URLs, counting every answer a tool called a success: Scrapling 83.3 %, ACS whole page
+83.0 %, ACS default 81.0 %, Crawl4AI 74.4 %. Without error pages counted as success: ACS whole page 82.9 %, ACS default
+80.9 %, Scrapling 78.2 %, Crawl4AI 73.0 %. ACS was run on 2026-12-24, the other two on 2026-12-23; between two ACS
+runs a day apart, 12 pages that had passed failed and 14 that had failed passed, mostly bot checks.
 
 **Text from saved pages**, no network (higher F1 is better):
 

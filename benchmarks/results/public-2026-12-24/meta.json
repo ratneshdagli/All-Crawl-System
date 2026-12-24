@@ -1,0 +1,24 @@
+{
+  "suite": "public",
+  "n": 1000,
+  "seed": 7,
+  "concurrency": 3,
+  "cap_s": 90,
+  "date": "2026-12-24",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "cpus": 16,
+  "ram_gb": 15.7,
+  "engines": {
+    "acs": {
+      "peak_mb": 4132,
+      "wall_s": 3685,
+      "exit": 0
+    },
+    "acs_full": {
+      "peak_mb": 4132,
+      "wall_s": 3685,
+      "exit": 0
+    }
+  }
+}
