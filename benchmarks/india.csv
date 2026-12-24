@@ -1,0 +1,49 @@
+id,url,expected
+gov-portal,https://www.india.gov.in/,National Portal of India
+rbi,https://www.rbi.org.in/,Monetary Policy
+uidai,https://uidai.gov.in/en/,Aadhaar
+incometax,https://www.incometax.gov.in/iec/foportal/,e-Verify
+isro,https://www.isro.gov.in/,Gaganyaan
+pib,https://www.pib.gov.in/indexd.aspx,Press Information Bureau
+sebi,https://www.sebi.gov.in/,Investor
+cbse,https://www.cbse.gov.in/cbsenew/cbse.html,Central Board of Secondary Education
+lic,https://licindia.in/,Life Insurance Corporation
+indiapost,https://www.indiapost.gov.in/,Speed Post
+irctc,https://www.irctc.co.in/nget/train-search,Book Ticket
+indianrail,https://www.indianrail.gov.in/enquiry/StaticPages/StaticEnquiry.jsp,PNR
+nse,https://www.nseindia.com/,NIFTY
+bse,https://www.bseindia.com/,SENSEX
+screener,https://www.screener.in/company/RELIANCE/,Stock P/E
+moneycontrol,https://www.moneycontrol.com/india/stockpricequote/refineries/relianceindustries/RI,Market Cap
+zerodha,https://zerodha.com/charges/,Securities Transaction Tax
+flipkart,https://www.flipkart.com/search?q=laptop,₹
+amazon-in,https://www.amazon.in/s?k=laptop,₹
+snapdeal,https://www.snapdeal.com/search?keyword=shoes,Rs.
+myntra,https://www.myntra.com/men-tshirts,Rs.
+ajio,https://www.ajio.com/s/men-tshirts,₹
+nykaa,https://www.nykaa.com/search/result/?q=lipstick,₹
+croma,https://www.croma.com/searchB?q=laptop,₹
+jiomart,https://www.jiomart.com/search/atta,₹
+zomato,https://www.zomato.com/mumbai,Delivery
+swiggy,https://www.swiggy.com/city/mumbai,Restaurants
+makemytrip,https://www.makemytrip.com/flights/,Round Trip
+redbus,https://www.redbus.in/,Bus Tickets
+goibibo,https://www.goibibo.com/flights/,Round
+naukri,https://www.naukri.com/python-developer-jobs,Yrs
+internshala,https://internshala.com/internships/,Stipend
+99acres,https://www.99acres.com/property-for-sale-in-mumbai-ffid,₹
+magicbricks,https://www.magicbricks.com/property-for-sale/residential-real-estate?cityName=Mumbai,₹
+cardekho,https://www.cardekho.com/maruti-cars,Lakh
+thehindu,https://www.thehindu.com/news/national/,Subscribe
+indianexpress,https://indianexpress.com/section/india/,Written by
+ndtv,https://www.ndtv.com/india,Updated
+bbc-hindi,https://www.bbc.com/hindi,समाचार
+jagran,https://www.jagran.com/,समाचार
+dinamalar,https://www.dinamalar.com/,செய்தி
+loksatta,https://www.loksatta.com/,महाराष्ट्र
+wiki-hi,https://hi.wikipedia.org/wiki/भारत,नई दिल्ली
+wiki-ta,https://ta.wikipedia.org/wiki/இந்தியா,புது தில்லி
+wiki-bn,https://bn.wikipedia.org/wiki/ভারত,নতুন দিল্লি
+wiki-te,https://te.wikipedia.org/wiki/భారతదేశం,న్యూ ఢిల్లీ
+nptel,https://nptel.ac.in/courses,Discipline
+iitb,https://www.iitb.ac.in/,Indian Institute of Technology

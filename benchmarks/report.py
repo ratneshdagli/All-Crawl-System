@@ -32,6 +32,8 @@ def grade(out: Path, meta: dict, rows: list, rec: dict) -> dict:
         with gzip.open(path, "rt", encoding="utf-8") as f:
             page = json.load(f)
     row = rows[rec["i"]]
+    if meta["suite"] == "india":
+        return score.protected(row["expected"], rec["status"], score.html_to_text(page["html"]))
     if meta["suite"] == "protected":
         return score.protected(row["expected"], rec["status"], page["html"])
     g = score.quality(row, rec["status"], rec["error"], page["html"], score.html_to_text(page["html"]))

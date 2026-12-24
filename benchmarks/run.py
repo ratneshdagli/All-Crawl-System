@@ -73,6 +73,9 @@ def load_rows(suite: str, n: int, seed: int) -> list:
         csv.field_size_limit(10 ** 8)
         with path.open(encoding="utf-8") as f:
             return [r for r in list(csv.DictReader(f))[:n or 1000] if not (r.get("error") or "").strip()]
+    elif suite == "india":   # our own list of public Indian sites (india.csv), scored like "protected" on visible text
+        with (HERE / "india.csv").open(encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
     elif suite == "lexbench":
         cases = json.loads(_download(LEXBENCH_URL, HERE / "data" / "lexbench-v5.json").read_text(encoding="utf-8"))["cases"]
         rows = [{"id": c["id"], "url": c["url"]} for c in cases]
@@ -146,7 +149,7 @@ def tree_mb(proc) -> float:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--suite", choices=["quality", "protected", "lexbench", "public"], default="quality")
+    ap.add_argument("--suite", choices=["quality", "protected", "lexbench", "public", "india"], default="quality")
     ap.add_argument("--engines", default="httpx,curl_cffi,playwright,acs")
     ap.add_argument("--n", type=int, default=100, help="URLs to sample (0 = all; public: first rows)")
     ap.add_argument("--seed", type=int, default=7)

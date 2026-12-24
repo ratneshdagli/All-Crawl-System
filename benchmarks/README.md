@@ -44,6 +44,43 @@ The other tools ran as cloud APIs on other dates, with their own timeouts (60-12
 home PC with a 60 s budget per page (the other suites use 30 s; set `BENCH_TIMEOUT_S`). Compare success and content;
 do not compare latency closely.
 
+## PDF to Markdown: opendataloader-bench (not ours)
+
+[opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench), 200 PDFs, deterministic scores.
+Its own evaluator on ACS's `pdf_to_text`, 2026-12-24: **0.827 overall** (reading order 0.889, tables 0.605, headings
+0.716). It was 0.564 with plain pdfplumber text; ACS now uses [edgeparse](https://github.com/raphaelmansuy/edgeparse)
+and falls back to pdfplumber. Their published table: docling-based hybrid 0.907, nutrient 0.885, docling 0.882,
+edgeparse 0.837, opendataloader 0.831, pymupdf4llm 0.732, markitdown 0.589. ACS is level with the light local parsers
+and behind the ones that run layout models.
+
+## scrapingbench (not ours)
+
+[scrapingbench](https://github.com/opencoredev/scraping-bench), 2026-12-24, its model-free "answer was returned" score.
+**ACS was fixed against failures found on these tasks, so these are not blind results.**
+
+| Track | ACS | best published |
+|---|---|---|
+| scrape | 39/40 | 38/40 |
+| map | 15/15 | 14/15 |
+| crawl | 12/12 | 12/12 |
+| search (`search`) | 3/27 | 25/27 |
+| search (`research`) | 9/27 | 25/27 |
+
+**Search is where ACS fails.** It has no search index: it asks SearXNG, DuckDuckGo and Bing, which rate-limit or serve
+filler to one home address after a burst of queries. The services that lead run their own index or buy one. (These
+runs were made before ACS began rejecting unrelated Bing results, which makes failures honest but does not add hits.)
+
+## The other tools (our own test)
+
+No public benchmark that we found covers `download`, `screenshot`, `page_metrics`, `discover_endpoints` or `social`.
+`services.py` calls each MCP tool and checks it against something that is not ACS (PyPI's checksums, the GitHub API,
+YouTube oEmbed, a second HTML parse), including that private addresses are refused. 2026-12-24: **23/23**. We wrote it
+and it is small: it shows the tools work, not that they beat anyone.
+
+```bash
+python benchmarks/services.py
+```
+
 ## Browser tools on an independent test: browser-benchmark
 
 [browser-benchmark](https://github.com/BeLazy167/browser-benchmark) (MIT, not ours) runs seven tasks on a local site
