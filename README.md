@@ -94,7 +94,7 @@ curl -s -X POST http://127.0.0.1:8900/crawl -H "Content-Type: application/json" 
 ## Benchmarks
 
 **ACS wins some of these and loses others.** Everything run here used one home PC (16 threads, 16 GB) on 2026-12-23,
-with other people's data and scoring code unless it says otherwise. How to rerun each one, and who made each dataset:
+with other people's data and scoring code unless it says otherwise (newer suites are dated). How to rerun each one, and who made each dataset:
 [benchmarks/README.md](benchmarks/README.md).
 
 **Task success on [LexBench-Web-Fetch](https://arxiv.org/abs/2612.28703)** (made by Lexmount, who sell a fetch tool),
@@ -140,7 +140,10 @@ own networks; ACS ran at home:
 | **ACS** | **81.4 %** | 0.603 | 2.2 s |
 | Crawlbase | 70.0 % | 0.493 | 10.1 s |
 
-ACS loses on success: most of its misses are bot checks that a home connection does not get past.
+ACS loses to the cloud services on success: most of its misses are bot checks that a home connection does not get past.
+On the same PC and the same 806 URLs, counting every answer a tool called a success: ACS whole page 83.4 %, Scrapling
+83.3 %, ACS default 81.4 %, Crawl4AI 74.4 %. Without error pages counted as success: ACS whole page 83.3 %, ACS default
+81.3 %, Scrapling 78.2 %, Crawl4AI 73.0 %.
 
 **Text from saved pages**, no network (higher F1 is better):
 
@@ -162,9 +165,21 @@ headings, which that ground truth leaves out). Thresholds were chosen on WCXB's 
 
 ACS drives your real, logged-in Chrome in a minimized window; the other two ran headless. We wrote this test.
 
+**Browser control on an independent test** ([browser-benchmark](https://github.com/BeLazy167/browser-benchmark),
+2026-12-24, 10 runs): ACS passed 70 of 70 tasks reading 8,142 bytes per run (Playwright MCP's published figure: 20,032,
+Chrome DevTools MCP's: 11,729). It is much slower than the headless tools: 33 s per run against their 2 to 23 s.
+
+**PDF to Markdown** ([opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench), 200 PDFs,
+2026-12-24): ACS 0.827, level with edgeparse (0.837) and opendataloader (0.831), behind docling (0.882).
+
+**[scrapingbench](https://github.com/opencoredev/scraping-bench)** (2026-12-24; ACS was fixed against these tasks, so
+not blind): scrape 39/40 (best published 38), map 15/15 (14), crawl 12/12 (12), **search 9/27 at best (25)**. Search is
+ACS's weakest tool: it has no index of its own and free engines rate-limit a home address.
+
 **What benchmarking fixed:** pages with a log-in box thrown away entirely; real pages flagged as bot checks; a circuit
 breaker that switched the best method off for every site; articles returned with all their menus; 20-second clicks;
-lost titles and headings.
+lost titles and headings; crawls that stopped after two pages; PDFs without headings or tables; unrelated pages
+returned as search results.
 
 ## Which tool should you use?
 
@@ -195,6 +210,9 @@ ACS runs several of these inside it, so their limits are partly its limits.
 - One machine (plus an optional second). It is not a mass crawler.
 - Browsers need a lot of RAM; on a small machine, slow sites can run out of the time budget before the strongest layer.
 - The DNS-rebinding guard does not cover your Chrome, Camoufox, Firecrawl, Jina or yt-dlp ([SECURITY.md](SECURITY.md)).
+- `search` is weak: it has no index of its own, and free engines rate-limit one home address after a burst of queries.
+  A SearXNG instance with working engines (`SEARXNG_URL`) helps.
+- `extract`, `run_agent` and `ask_google` need a model, and their accuracy is not benchmarked.
 - It does not solve CAPTCHAs itself. A page that demands one is returned as such, unless you configure a paid solver.
 - A page that looks unfinished is rendered once; content that appears only after scrolling or clicking can still be missed.
 - Its main-content cleanup drops things some tasks need. Pass `main_content=false` or `task=html` for everything.
