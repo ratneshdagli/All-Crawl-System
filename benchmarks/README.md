@@ -78,6 +78,21 @@ recall on WCXB (dev split F1 0.833 to 0.822), so it is a choice for the caller. 
 `overall` does not (published 0.401), probably because their run adds a language-model step for formulas. Do not
 compare these `overall` numbers with their leaderboard.
 
+## Product fields without a model: product-extraction-benchmark (not ours)
+
+[product-extraction-benchmark](https://github.com/scrapinghub/product-extraction-benchmark) by Zyte, 140 saved product
+pages, its own matching. `extract` now returns what a page declares about itself (`acs/structured.py`), no model call.
+`python benchmarks/products.py <clone>`. Rules were written looking at one half (by hash of the page id) only; these
+are F1 on the other half, 69 pages, 2026-12-25:
+
+| Field | ACS, no model | extruct baseline | Diffbot | Zyte |
+|---|---|---|---|---|
+| price | 0.719 | 0.661 | 0.824 | 0.879 |
+| sku | 0.650 | 0.524 | 0.760 | 0.846 |
+| availability | 0.752 | 0.596 | 0.928 | 0.957 |
+
+Diffbot and Zyte are paid services that use models; their rows are the outputs that repository publishes.
+
 ## scrapingbench (not ours)
 
 [scrapingbench](https://github.com/opencoredev/scraping-bench), 2026-12-24, its model-free "answer was returned" score.

@@ -4,6 +4,7 @@ Uses mcp v2 MCPServer API over stdio (Claude Code launches it via .mcp.json).
 Run: python -m acs.mcp_server
 Never print() to stdout here: stdout is the JSON-RPC channel.
 """
+import asyncio
 import re
 import sys
 
@@ -275,6 +276,8 @@ if _MCP_OK:
         """
         Structured JSON from one page: crawls url (or uses the html/text you pass), then an LLM pulls out
         what instruction asks for, e.g. 'every product name and price as a list'.
+        On product pages the answer also has structured_data (price, currency, sku, availability, brand) read from the
+        page's own markup without a model, with the source of each value: trust it over result when they disagree.
         Reads up to 12,000 chars of page text (menus, headers and footers removed first); longer pages get a truncated_note saying so.
         For many pages: crawl_batch, then extract(html=...) per page.
         ai_backend: claude | gemini | groq | lmstudio (leave out: your API key if set, else your Claude plan)
@@ -295,7 +298,11 @@ if _MCP_OK:
             crawl_html = cr.html
         if not crawl_html:
             return {"error": "provide url or html"}
+        from acs import structured
         from acs.utils.detect import llm_text
+        # what a product page declares about itself costs no model call, and is there even when the model is not
+        declared = await asyncio.to_thread(structured.product, crawl_html)
+        extra = {"structured_data": declared} if declared else {}
         cleaned_html = llm_text(crawl_html)     # no menus/footers: the window goes to the page's own content
         max_chars = 12000
         truncated = cleaned_html[:max_chars]
@@ -350,7 +357,7 @@ if _MCP_OK:
             parsed = _j.loads(raw)
             # Bug 15: warn about null/missing fields so callers know the extraction was partial
             null_fields = [k for k, v in parsed.items() if v is None] if isinstance(parsed, dict) else []
-            resp = {"result": parsed}
+            resp = {"result": parsed, **extra}
             if cut_note:
                 resp["truncated_note"] = cut_note
             if isinstance(parsed, dict) and parsed and all(v in (None, "", [], {}) for v in parsed.values()):
@@ -363,7 +370,7 @@ if _MCP_OK:
         except Exception as e:
             # M9: ensure error is non-empty so caller knows extraction failed
             err = str(e) or f"LLM extraction failed (backend={ai_backend}, no detail)"
-            return {"error": err}
+            return {"error": err, **extra}
 
     @mcp.tool()
     async def search(query: str, engines: list[str] = None, language: str = "en",
