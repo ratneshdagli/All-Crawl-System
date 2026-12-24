@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "suite": "india",
+    "n": 0,
+    "seed": 7,
+    "concurrency": 2,
+    "cap_s": 90,
+    "date": "2026-12-24",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.1",
+    "cpus": 16,
+    "ram_gb": 15.7,
+    "engines": {
+      "curl_cffi": {
+        "peak_mb": 63,
+        "wall_s": 16,
+        "exit": 0
+      },
+      "playwright": {
+        "peak_mb": 948,
+        "wall_s": 69,
+        "exit": 0
+      },
+      "crawl4ai": {
+        "peak_mb": 2107,
+        "wall_s": 94,
+        "exit": 0
+      },
+      "scrapling": {
+        "peak_mb": 4299,
+        "wall_s": 240,
+        "exit": 0
+      },
+      "acs": {
+        "peak_mb": 2123,
+        "wall_s": 127,
+        "exit": 0
+      }
+    }
+  },
+  "engines": {
+    "curl_cffi": {
+      "n": 48,
+      "expected_n": 48,
+      "p50_s": 0.198,
+      "p95_s": 1.169,
+      "mean_s": 0.51,
+      "peak_mb": 63,
+      "pass": 39
+    },
+    "playwright": {
+      "n": 48,
+      "expected_n": 48,
+      "p50_s": 2.737,
+      "p95_s": 4.438,
+      "mean_s": 2.69,
+      "peak_mb": 948,
+      "pass": 26
+    },
+    "crawl4ai": {
+      "n": 48,
+      "expected_n": 48,
+      "p50_s": 2.443,
+      "p95_s": 8.778,
+      "mean_s": 3.47,
+      "peak_mb": 2107,
+      "pass": 38
+    },
+    "scrapling": {
+      "n": 48,
+      "expected_n": 48,
+      "p50_s": 8.476,
+      "p95_s": 13.863,
+      "mean_s": 9.62,
+      "peak_mb": 4299,
+      "pass": 44
+    },
+    "acs": {
+      "n": 48,
+      "expected_n": 48,
+      "p50_s": 1.41,
+      "p95_s": 20.702,
+      "mean_s": 4.93,
+      "peak_mb": 2123,
+      "pass": 44,
+      "layers": {
+        "curl_cffi": 40,
+        "scrapling": 6,
+        "playwright": 1
+      },
+      "first_layer_failed": 12,
+      "recovered": 11
+    }
+  }
+}

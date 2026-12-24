@@ -16,6 +16,11 @@ other people's scoring rules**, run every engine on one machine, and keep the ra
 The licences of the two copied evaluators are next to them in `third_party/`. Datasets are downloaded at pinned versions
 (except the protected list, which follows its repository's main branch) into `benchmarks/data/`, which is not committed.
 
+`run.py --suite india` uses `india.csv`, our own list of public Indian sites (no public benchmark covers them), scored
+like the protected suite on visible text. We picked the sites and the expected strings, and seven strings were corrected
+after the first run because every tool had fetched the page. Bot walls depend heavily on the country and network you
+run it from.
+
 ## Run them
 
 ```bash

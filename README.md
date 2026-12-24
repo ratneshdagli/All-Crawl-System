@@ -176,6 +176,16 @@ Chrome DevTools MCP's: 11,729). It is much slower than the headless tools: 33 s 
 not blind): scrape 39/40 (best published 38), map 15/15 (14), crawl 12/12 (12), **search 9/27 at best (25)**. Search is
 ACS's weakest tool: it has no index of its own and free engines rate-limit a home address.
 
+**Indian websites** (our own list, [48 public pages](benchmarks/india.csv): government, finance, shopping, travel, news,
+Indian-language pages; 2026-12-24). A page passes with a 2xx answer and a string only the real page has:
+
+| ACS | Scrapling | curl_cffi | Crawl4AI | Playwright |
+|---|---|---|---|---|
+| **44** | **44** | 39 | 38 | 26 |
+
+A tie on count; ACS's median was 1.4 s against Scrapling's 8.5 s, with half the peak memory (2.1 GB, 4.3 GB). Seven
+expected strings were wrong on the first run (every tool got the page) and were corrected before this scoring.
+
 **What benchmarking fixed:** pages with a log-in box thrown away entirely; real pages flagged as bot checks; a circuit
 breaker that switched the best method off for every site; articles returned with all their menus; 20-second clicks;
 lost titles and headings; crawls that stopped after two pages; PDFs without headings or tables; unrelated pages

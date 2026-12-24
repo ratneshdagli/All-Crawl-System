@@ -15,7 +15,7 @@ nse,https://www.nseindia.com/,NIFTY
 bse,https://www.bseindia.com/,SENSEX
 screener,https://www.screener.in/company/RELIANCE/,Stock P/E
 moneycontrol,https://www.moneycontrol.com/india/stockpricequote/refineries/relianceindustries/RI,Market Cap
-zerodha,https://zerodha.com/charges/,Securities Transaction Tax
+zerodha,https://zerodha.com/charges/,STT/CTT
 flipkart,https://www.flipkart.com/search?q=laptop,₹
 amazon-in,https://www.amazon.in/s?k=laptop,₹
 snapdeal,https://www.snapdeal.com/search?keyword=shoes,Rs.
@@ -26,7 +26,7 @@ croma,https://www.croma.com/searchB?q=laptop,₹
 jiomart,https://www.jiomart.com/search/atta,₹
 zomato,https://www.zomato.com/mumbai,Delivery
 swiggy,https://www.swiggy.com/city/mumbai,Restaurants
-makemytrip,https://www.makemytrip.com/flights/,Round Trip
+makemytrip,https://www.makemytrip.com/flights/,Travellers
 redbus,https://www.redbus.in/,Bus Tickets
 goibibo,https://www.goibibo.com/flights/,Round
 naukri,https://www.naukri.com/python-developer-jobs,Yrs
@@ -35,15 +35,15 @@ internshala,https://internshala.com/internships/,Stipend
 magicbricks,https://www.magicbricks.com/property-for-sale/residential-real-estate?cityName=Mumbai,₹
 cardekho,https://www.cardekho.com/maruti-cars,Lakh
 thehindu,https://www.thehindu.com/news/national/,Subscribe
-indianexpress,https://indianexpress.com/section/india/,Written by
-ndtv,https://www.ndtv.com/india,Updated
+indianexpress,https://indianexpress.com/section/india/,UPSC
+ndtv,https://www.ndtv.com/india,Cities
 bbc-hindi,https://www.bbc.com/hindi,समाचार
-jagran,https://www.jagran.com/,समाचार
+jagran,https://www.jagran.com/,राशिफल
 dinamalar,https://www.dinamalar.com/,செய்தி
 loksatta,https://www.loksatta.com/,महाराष्ट्र
 wiki-hi,https://hi.wikipedia.org/wiki/भारत,नई दिल्ली
 wiki-ta,https://ta.wikipedia.org/wiki/இந்தியா,புது தில்லி
-wiki-bn,https://bn.wikipedia.org/wiki/ভারত,নতুন দিল্লি
-wiki-te,https://te.wikipedia.org/wiki/భారతదేశం,న్యూ ఢిల్లీ
+wiki-bn,https://bn.wikipedia.org/wiki/ভারত,নয়াদিল্লি
+wiki-te,https://te.wikipedia.org/wiki/భారతదేశం,రాజధాని
 nptel,https://nptel.ac.in/courses,Discipline
 iitb,https://www.iitb.ac.in/,Indian Institute of Technology

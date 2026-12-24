@@ -1,0 +1,281 @@
+content_length,engine,error,final_layer,i,id,latency_ms,pass,passed,status,url
+571152,curl_cffi,,,0,jagran,140,1,True,200,https://www.jagran.com/
+267296,curl_cffi,,,2,screener,84,1,True,200,https://www.screener.in/company/RELIANCE/
+1222632,curl_cffi,,,1,magicbricks,498,1,True,200,https://www.magicbricks.com/property-for-sale/residential-real-estate?cityName=Mumbai
+547,curl_cffi,,,4,irctc,91,1,False,403,https://www.irctc.co.in/nget/train-search
+746808,curl_cffi,,,5,nptel,74,1,True,200,https://nptel.ac.in/courses
+1393086,curl_cffi,,,3,moneycontrol,441,1,True,200,https://www.moneycontrol.com/india/stockpricequote/refineries/relianceindustries/RI
+14130,curl_cffi,,,6,indianrail,176,1,True,200,https://www.indianrail.gov.in/enquiry/StaticPages/StaticEnquiry.jsp
+55284,curl_cffi,,,7,zerodha,198,1,True,200,https://zerodha.com/charges/
+982238,curl_cffi,,,9,indianexpress,61,1,True,200,https://indianexpress.com/section/india/
+490677,curl_cffi,,,8,internshala,432,1,True,200,https://internshala.com/internships/
+1196669,curl_cffi,,,11,wiki-hi,428,1,True,200,https://hi.wikipedia.org/wiki/भारत
+994902,curl_cffi,,,10,dinamalar,1169,1,True,200,https://www.dinamalar.com/
+369380,curl_cffi,,,13,lic,58,1,True,200,https://licindia.in/
+498439,curl_cffi,,,12,redbus,302,1,True,200,https://www.redbus.in/
+126712,curl_cffi,,,14,gov-portal,312,1,True,200,https://www.india.gov.in/
+746839,curl_cffi,,,15,nykaa,663,1,True,200,https://www.nykaa.com/search/result/?q=lipstick
+597313,curl_cffi,,,16,snapdeal,491,1,True,200,https://www.snapdeal.com/search?keyword=shoes
+173105,curl_cffi,,,17,nse,192,1,False,200,https://www.nseindia.com/
+663770,curl_cffi,,,18,wiki-te,379,1,True,200,https://te.wikipedia.org/wiki/భారతదేశం
+537,curl_cffi,,,20,ajio,88,1,False,403,https://www.ajio.com/s/men-tshirts
+332492,curl_cffi,,,21,iitb,101,1,True,200,https://www.iitb.ac.in/
+0,curl_cffi,"HTTPError: Failed to perform, curl: (92) HTTP/2 stream 1 reset by server (error 0x2 INTERNAL_ERROR). See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",,22,goibibo,88,1,False,,https://www.goibibo.com/flights/
+654454,curl_cffi,,,23,bbc-hindi,122,1,True,200,https://www.bbc.com/hindi
+2228,curl_cffi,,,24,amazon-in,75,1,False,200,https://www.amazon.in/s?k=laptop
+155011,curl_cffi,,,25,rbi,920,1,True,200,https://www.rbi.org.in/
+220842,curl_cffi,,,26,thehindu,390,1,True,200,https://www.thehindu.com/news/national/
+796704,curl_cffi,,,27,flipkart,458,1,True,200,https://www.flipkart.com/search?q=laptop
+39151,curl_cffi,,,28,naukri,100,1,False,200,https://www.naukri.com/python-developer-jobs
+203241,curl_cffi,,,29,cbse,72,1,True,200,https://www.cbse.gov.in/cbsenew/cbse.html
+1295651,curl_cffi,,,30,wiki-bn,444,1,True,200,https://bn.wikipedia.org/wiki/ভারত
+2424,curl_cffi,,,31,swiggy,61,1,False,202,https://www.swiggy.com/city/mumbai
+444306,curl_cffi,,,32,makemytrip,320,1,True,200,https://www.makemytrip.com/flights/
+272705,curl_cffi,,,33,pib,124,1,True,200,https://www.pib.gov.in/indexd.aspx
+557433,curl_cffi,,,34,uidai,339,1,True,200,https://uidai.gov.in/en/
+16806,curl_cffi,,,35,bse,135,1,True,200,https://www.bseindia.com/
+1385652,curl_cffi,,,36,99acres,1382,1,True,200,https://www.99acres.com/property-for-sale-in-mumbai-ffid
+2574414,curl_cffi,,,37,wiki-ta,511,1,True,200,https://ta.wikipedia.org/wiki/இந்தியா
+846483,curl_cffi,,,38,ndtv,156,1,True,200,https://www.ndtv.com/india
+770275,curl_cffi,,,19,jiomart,8728,1,False,200,https://www.jiomart.com/search/atta
+424879,curl_cffi,,,39,croma,403,1,False,200,https://www.croma.com/searchB?q=laptop
+981828,curl_cffi,,,41,cardekho,102,1,True,200,https://www.cardekho.com/maruti-cars
+55677,curl_cffi,,,40,sebi,283,1,True,200,https://www.sebi.gov.in/
+185812,curl_cffi,,,43,incometax,50,1,True,200,https://www.incometax.gov.in/iec/foportal/
+381340,curl_cffi,,,42,isro,112,1,True,200,https://www.isro.gov.in/
+1087561,curl_cffi,,,44,loksatta,95,1,True,200,https://www.loksatta.com/
+441288,curl_cffi,,,46,indiapost,321,1,True,200,https://www.indiapost.gov.in/
+387826,curl_cffi,,,45,zomato,950,1,True,200,https://www.zomato.com/mumbai
+1123342,curl_cffi,,,47,myntra,1136,1,True,200,https://www.myntra.com/men-tshirts
+339,playwright,,,1,magicbricks,2453,1,False,403,https://www.magicbricks.com/property-for-sale/residential-real-estate?cityName=Mumbai
+634206,playwright,,,0,jagran,3153,1,True,200,https://www.jagran.com/
+350,playwright,,,3,moneycontrol,2305,1,False,403,https://www.moneycontrol.com/india/stockpricequote/refineries/relianceindustries/RI
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.irctc.co.in/nget/train-search
+Call log:
+  - navigating to ""https://www.irctc.co.in/nget/train-search"", waiting until ""domcontentloaded""
+",,4,irctc,201,1,False,,https://www.irctc.co.in/nget/train-search
+256634,playwright,,,2,screener,3763,1,True,200,https://www.screener.in/company/RELIANCE/
+744422,playwright,,,5,nptel,2861,1,True,200,https://nptel.ac.in/courses
+62079,playwright,,,6,indianrail,2943,1,True,200,https://www.indianrail.gov.in/enquiry/StaticPages/StaticEnquiry.jsp
+55186,playwright,,,7,zerodha,2604,1,True,200,https://zerodha.com/charges/
+497224,playwright,,,8,internshala,3528,1,True,200,https://internshala.com/internships/
+1007148,playwright,,,9,indianexpress,3068,1,True,200,https://indianexpress.com/section/india/
+1196471,playwright,,,10,dinamalar,4438,1,True,200,https://www.dinamalar.com/
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.redbus.in/
+Call log:
+  - navigating to ""https://www.redbus.in/"", waiting until ""domcontentloaded""
+",,12,redbus,197,1,False,,https://www.redbus.in/
+1462572,playwright,,,11,wiki-hi,4314,1,True,200,https://hi.wikipedia.org/wiki/भारत
+394212,playwright,,,13,lic,3403,1,True,200,https://licindia.in/
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.nykaa.com/search/result/?q=lipstick
+Call log:
+  - navigating to ""https://www.nykaa.com/search/result/?q=lipstick"", waiting until ""domcontentloaded""
+",,15,nykaa,231,1,False,,https://www.nykaa.com/search/result/?q=lipstick
+127066,playwright,,,14,gov-portal,2737,1,True,200,https://www.india.gov.in/
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.nseindia.com/
+Call log:
+  - navigating to ""https://www.nseindia.com/"", waiting until ""domcontentloaded""
+",,17,nse,296,1,False,,https://www.nseindia.com/
+1123064,playwright,,,16,snapdeal,4234,1,True,200,https://www.snapdeal.com/search?keyword=shoes
+850368,playwright,,,18,wiki-te,4416,1,True,200,https://te.wikipedia.org/wiki/భారతదేశం
+302,playwright,,,19,jiomart,2185,1,False,403,https://www.jiomart.com/search/atta
+301,playwright,,,20,ajio,2238,1,False,403,https://www.ajio.com/s/men-tshirts
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.goibibo.com/flights/
+Call log:
+  - navigating to ""https://www.goibibo.com/flights/"", waiting until ""domcontentloaded""
+",,22,goibibo,201,1,False,,https://www.goibibo.com/flights/
+558636,playwright,,,21,iitb,3586,1,True,200,https://www.iitb.ac.in/
+579549,playwright,,,23,bbc-hindi,3711,1,True,200,https://www.bbc.com/hindi
+1019554,playwright,,,24,amazon-in,3961,1,True,200,https://www.amazon.in/s?k=laptop
+153719,playwright,,,25,rbi,2875,1,True,200,https://www.rbi.org.in/
+256967,playwright,,,26,thehindu,3491,1,True,200,https://www.thehindu.com/news/national/
+332825,playwright,,,27,flipkart,4161,1,True,200,https://www.flipkart.com/search?q=laptop
+313,playwright,,,28,naukri,2229,1,False,403,https://www.naukri.com/python-developer-jobs
+308,playwright,,,29,cbse,2273,1,False,403,https://www.cbse.gov.in/cbsenew/cbse.html
+39,playwright,,,31,swiggy,2264,1,False,403,https://www.swiggy.com/city/mumbai
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.makemytrip.com/flights/
+Call log:
+  - navigating to ""https://www.makemytrip.com/flights/"", waiting until ""domcontentloaded""
+",,32,makemytrip,192,1,False,,https://www.makemytrip.com/flights/
+1585994,playwright,,,30,wiki-bn,4778,1,True,200,https://bn.wikipedia.org/wiki/ভারত
+301,playwright,,,33,pib,2252,1,False,403,https://www.pib.gov.in/indexd.aspx
+39105,playwright,,,34,uidai,2349,1,False,500,https://uidai.gov.in/en/
+294,playwright,,,35,bse,2275,1,False,403,https://www.bseindia.com/
+323,playwright,,,36,99acres,2241,1,False,403,https://www.99acres.com/property-for-sale-in-mumbai-ffid
+293,playwright,,,38,ndtv,2243,1,False,403,https://www.ndtv.com/india
+3089090,playwright,,,37,wiki-ta,5205,1,True,200,https://ta.wikipedia.org/wiki/இந்தியா
+299,playwright,,,39,croma,2726,1,False,403,https://www.croma.com/searchB?q=laptop
+1094399,playwright,,,41,cardekho,2854,1,True,200,https://www.cardekho.com/maruti-cars
+200372,playwright,,,40,sebi,3648,1,True,200,https://www.sebi.gov.in/
+429372,playwright,,,42,isro,3427,1,True,200,https://www.isro.gov.in/
+256001,playwright,,,43,incometax,4198,1,True,200,https://www.incometax.gov.in/iec/foportal/
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.zomato.com/mumbai
+Call log:
+  - navigating to ""https://www.zomato.com/mumbai"", waiting until ""domcontentloaded""
+",,45,zomato,200,1,False,,https://www.zomato.com/mumbai
+1104456,playwright,,,44,loksatta,3488,1,True,200,https://www.loksatta.com/
+0,playwright,"Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.myntra.com/men-tshirts
+Call log:
+  - navigating to ""https://www.myntra.com/men-tshirts"", waiting until ""domcontentloaded""
+",,47,myntra,157,1,False,,https://www.myntra.com/men-tshirts
+188,playwright,,,46,indiapost,2391,1,False,403,https://www.indiapost.gov.in/
+605045,crawl4ai,,,0,jagran,2176,1,True,200,https://www.jagran.com/
+1239178,crawl4ai,,,1,magicbricks,3363,1,True,200,https://www.magicbricks.com/property-for-sale/residential-real-estate?cityName=Mumbai
+256680,crawl4ai,,,2,screener,3714,1,True,200,https://www.screener.in/company/RELIANCE/
+310,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,4,irctc,523,1,False,403,https://www.irctc.co.in/nget/train-search
+744426,crawl4ai,,,5,nptel,1746,1,True,200,https://nptel.ac.in/courses
+23601,crawl4ai,,,6,indianrail,1769,1,True,200,https://www.indianrail.gov.in/enquiry/StaticPages/StaticEnquiry.jsp
+55357,crawl4ai,,,7,zerodha,1128,1,True,200,https://zerodha.com/charges/
+525266,crawl4ai,,,8,internshala,3385,1,True,200,https://internshala.com/internships/
+985298,crawl4ai,,,9,indianexpress,2258,1,True,200,https://indianexpress.com/section/india/
+2318647,crawl4ai,,,3,moneycontrol,19236,1,True,200,https://www.moneycontrol.com/india/stockpricequote/refineries/relianceindustries/RI
+1253765,crawl4ai,,,10,dinamalar,7111,1,True,200,https://www.dinamalar.com/
+1462601,crawl4ai,,,11,wiki-hi,5147,1,True,200,https://hi.wikipedia.org/wiki/भारत
+665280,crawl4ai,,,12,redbus,4917,1,True,200,https://www.redbus.in/
+127116,crawl4ai,,,14,gov-portal,869,1,True,200,https://www.india.gov.in/
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:\Users\dagli\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.nykaa.com/search/result/?q=lipstick
+Call log:
+  - navigating t",,15,nykaa,374,1,False,500,https://www.nykaa.com/search/result/?q=lipstick
+391734,crawl4ai,,,13,lic,2833,1,True,200,https://licindia.in/
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:\Users\dagli\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.nseindia.com/
+Call log:
+  - navigating to ""https://www.nseindi",,17,nse,324,1,False,500,https://www.nseindia.com/
+1061211,crawl4ai,,,16,snapdeal,3625,1,True,200,https://www.snapdeal.com/search?keyword=shoes
+850397,crawl4ai,,,18,wiki-te,3895,1,True,200,https://te.wikipedia.org/wiki/భారతదేశం
+301,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,20,ajio,359,1,False,403,https://www.ajio.com/s/men-tshirts
+558626,crawl4ai,,,21,iitb,2443,1,True,200,https://www.iitb.ac.in/
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:\Users\dagli\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.goibibo.com/flights/
+Call log:
+  - navigating to ""https://www.",,22,goibibo,225,1,False,500,https://www.goibibo.com/flights/
+482272,crawl4ai,,,23,bbc-hindi,2419,1,True,200,https://www.bbc.com/hindi
+771190,crawl4ai,,,19,jiomart,8095,1,False,200,https://www.jiomart.com/search/atta
+155388,crawl4ai,,,25,rbi,1567,1,True,200,https://www.rbi.org.in/
+222160,crawl4ai,,,26,thehindu,2147,1,True,200,https://www.thehindu.com/news/national/
+1771016,crawl4ai,,,24,amazon-in,8931,1,True,200,https://www.amazon.in/s?k=laptop
+333318,crawl4ai,,,27,flipkart,5100,1,True,200,https://www.flipkart.com/search?q=laptop
+39413,crawl4ai,"Blocked by anti-bot protection: Structural: minimal_text, no_content_elements, script_heavy_shell (39413 bytes, 0 chars visible)",,28,naukri,1304,1,False,200,https://www.naukri.com/python-developer-jobs
+223416,crawl4ai,,,29,cbse,1584,1,True,200,https://www.cbse.gov.in/cbsenew/cbse.html
+1586024,crawl4ai,,,30,wiki-bn,5021,1,True,200,https://bn.wikipedia.org/wiki/ভারত
+510633,crawl4ai,,,31,swiggy,5546,1,True,202,https://www.swiggy.com/city/mumbai
+302,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,33,pib,471,1,False,403,https://www.pib.gov.in/indexd.aspx
+446667,crawl4ai,,,32,makemytrip,2292,1,True,200,https://www.makemytrip.com/flights/
+557069,crawl4ai,,,34,uidai,2238,1,True,200,https://uidai.gov.in/en/
+277064,crawl4ai,,,35,bse,3756,1,True,200,https://www.bseindia.com/
+1222473,crawl4ai,,,36,99acres,3728,1,True,200,https://www.99acres.com/property-for-sale-in-mumbai-ffid
+843728,crawl4ai,,,38,ndtv,2325,1,True,200,https://www.ndtv.com/india
+3089197,crawl4ai,,,37,wiki-ta,8778,1,True,200,https://ta.wikipedia.org/wiki/இந்தியா
+474106,crawl4ai,,,39,croma,6940,1,False,200,https://www.croma.com/searchB?q=laptop
+1094253,crawl4ai,,,41,cardekho,1934,1,True,200,https://www.cardekho.com/maruti-cars
+200669,crawl4ai,,,40,sebi,3947,1,True,200,https://www.sebi.gov.in/
+428405,crawl4ai,,,42,isro,2510,1,True,200,https://www.isro.gov.in/
+235214,crawl4ai,,,43,incometax,2362,1,True,200,https://www.incometax.gov.in/iec/foportal/
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:\Users\dagli\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.zomato.com/mumbai
+Call log:
+  - navigating to ""https://www.zom",,45,zomato,345,1,False,500,https://www.zomato.com/mumbai
+1092038,crawl4ai,,,44,loksatta,3755,1,True,200,https://www.loksatta.com/
+491171,crawl4ai,,,46,indiapost,3039,1,True,200,https://www.indiapost.gov.in/
+1263849,crawl4ai,,,47,myntra,4991,1,True,200,https://www.myntra.com/men-tshirts
+1229129,scrapling,,,1,magicbricks,7122,1,True,200,https://www.magicbricks.com/property-for-sale/residential-real-estate?cityName=Mumbai
+637852,scrapling,,,0,jagran,10657,1,True,200,https://www.jagran.com/
+248144,scrapling,,,2,screener,7177,1,True,200,https://www.screener.in/company/RELIANCE/
+2457,scrapling,,,4,irctc,6059,1,False,200,https://www.irctc.co.in/nget/train-search
+743749,scrapling,,,5,nptel,7062,1,True,200,https://nptel.ac.in/courses
+2295043,scrapling,,,3,moneycontrol,29566,1,True,200,https://www.moneycontrol.com/india/stockpricequote/refineries/relianceindustries/RI
+62014,scrapling,,,6,indianrail,12987,1,True,200,https://www.indianrail.gov.in/enquiry/StaticPages/StaticEnquiry.jsp
+48754,scrapling,,,7,zerodha,6543,1,True,200,https://zerodha.com/charges/
+550248,scrapling,,,8,internshala,9459,1,True,200,https://internshala.com/internships/
+1197859,scrapling,,,10,dinamalar,11050,1,True,200,https://www.dinamalar.com/
+1546729,scrapling,,,11,wiki-hi,7301,1,True,200,https://hi.wikipedia.org/wiki/भारत
+664533,scrapling,,,12,redbus,5651,1,True,200,https://www.redbus.in/
+1032477,scrapling,,,9,indianexpress,37448,1,True,200,https://indianexpress.com/section/india/
+382142,scrapling,,,13,lic,10811,1,True,200,https://licindia.in/
+126438,scrapling,,,14,gov-portal,5770,1,True,200,https://www.india.gov.in/
+1647545,scrapling,,,15,nykaa,9211,1,True,200,https://www.nykaa.com/search/result/?q=lipstick
+1077989,scrapling,,,16,snapdeal,9196,1,True,200,https://www.snapdeal.com/search?keyword=shoes
+359459,scrapling,,,17,nse,7246,1,True,200,https://www.nseindia.com/
+900156,scrapling,,,18,wiki-te,6956,1,True,200,https://te.wikipedia.org/wiki/భారతదేశం
+878663,scrapling,,,19,jiomart,10166,1,False,200,https://www.jiomart.com/search/atta
+724402,scrapling,,,20,ajio,11862,1,True,200,https://www.ajio.com/s/men-tshirts
+555175,scrapling,,,21,iitb,7135,1,True,200,https://www.iitb.ac.in/
+329606,scrapling,,,22,goibibo,9781,1,True,200,https://www.goibibo.com/flights/
+641102,scrapling,,,23,bbc-hindi,8770,1,True,200,https://www.bbc.com/hindi
+150670,scrapling,,,25,rbi,6847,1,True,200,https://www.rbi.org.in/
+1742422,scrapling,,,24,amazon-in,13863,1,True,200,https://www.amazon.in/s?k=laptop
+281933,scrapling,,,26,thehindu,11343,1,True,200,https://www.thehindu.com/news/national/
+331651,scrapling,,,27,flipkart,8898,1,True,200,https://www.flipkart.com/search?q=laptop
+360004,scrapling,,,28,naukri,6633,1,True,200,https://www.naukri.com/python-developer-jobs
+191459,scrapling,,,29,cbse,6560,1,True,200,https://www.cbse.gov.in/cbsenew/cbse.html
+1699395,scrapling,,,30,wiki-bn,8141,1,True,200,https://bn.wikipedia.org/wiki/ভারত
+504895,scrapling,,,31,swiggy,7010,1,True,200,https://www.swiggy.com/city/mumbai
+892082,scrapling,,,32,makemytrip,9327,1,True,200,https://www.makemytrip.com/flights/
+290012,scrapling,,,33,pib,9654,1,True,200,https://www.pib.gov.in/indexd.aspx
+563378,scrapling,,,34,uidai,6871,1,True,200,https://uidai.gov.in/en/
+2365,scrapling,,,35,bse,6252,1,False,200,https://www.bseindia.com/
+1497540,scrapling,,,36,99acres,10105,1,True,200,https://www.99acres.com/property-for-sale-in-mumbai-ffid
+3095909,scrapling,,,37,wiki-ta,10804,1,True,200,https://ta.wikipedia.org/wiki/இந்தியா
+797776,scrapling,,,38,ndtv,7524,1,True,200,https://www.ndtv.com/india
+475561,scrapling,,,39,croma,9032,1,False,200,https://www.croma.com/searchB?q=laptop
+198556,scrapling,,,40,sebi,8476,1,True,200,https://www.sebi.gov.in/
+1234806,scrapling,,,41,cardekho,7142,1,True,200,https://www.cardekho.com/maruti-cars
+421781,scrapling,,,42,isro,7825,1,True,200,https://www.isro.gov.in/
+242125,scrapling,,,43,incometax,7265,1,True,200,https://www.incometax.gov.in/iec/foportal/
+1155124,scrapling,,,44,loksatta,8839,1,True,200,https://www.loksatta.com/
+347556,scrapling,,,45,zomato,10789,1,True,200,https://www.zomato.com/mumbai
+477297,scrapling,,,46,indiapost,6733,1,True,200,https://www.indiapost.gov.in/
+1245694,scrapling,,,47,myntra,10664,1,True,200,https://www.myntra.com/men-tshirts
+571100,acs,,curl_cffi,0,jagran,693,1,True,200,https://www.jagran.com/
+1222632,acs,,curl_cffi,1,magicbricks,1452,1,True,200,https://www.magicbricks.com/property-for-sale/residential-real-estate?cityName=Mumbai
+267296,acs,,curl_cffi,2,screener,1035,1,True,200,https://www.screener.in/company/RELIANCE/
+1393086,acs,,curl_cffi,3,moneycontrol,1659,1,True,200,https://www.moneycontrol.com/india/stockpricequote/refineries/relianceindustries/RI
+746808,acs,,curl_cffi,5,nptel,537,1,True,200,https://nptel.ac.in/courses
+154215,acs,,playwright,6,indianrail,5688,1,True,200,https://www.indianrail.gov.in/enquiry/StaticPages/StaticEnquiry.jsp
+55284,acs,,curl_cffi,7,zerodha,239,1,True,200,https://zerodha.com/charges/
+490675,acs,,curl_cffi,8,internshala,1410,1,True,200,https://internshala.com/internships/
+982360,acs,,curl_cffi,9,indianexpress,562,1,True,200,https://indianexpress.com/section/india/
+995958,acs,,curl_cffi,10,dinamalar,1564,1,True,200,https://www.dinamalar.com/
+1196669,acs,,curl_cffi,11,wiki-hi,1850,1,True,200,https://hi.wikipedia.org/wiki/भारत
+498439,acs,,curl_cffi,12,redbus,439,1,True,200,https://www.redbus.in/
+369380,acs,,curl_cffi,13,lic,753,1,True,200,https://licindia.in/
+126712,acs,,curl_cffi,14,gov-portal,302,1,True,200,https://www.india.gov.in/
+699360,acs,,curl_cffi,15,nykaa,1144,1,True,200,https://www.nykaa.com/search/result/?q=lipstick
+597980,acs,,curl_cffi,16,snapdeal,2284,1,True,200,https://www.snapdeal.com/search?keyword=shoes
+173105,acs,,curl_cffi,17,nse,393,1,False,200,https://www.nseindia.com/
+663770,acs,,curl_cffi,18,wiki-te,1021,1,True,200,https://te.wikipedia.org/wiki/భారతదేశం
+770281,acs,,curl_cffi,19,jiomart,12303,1,False,200,https://www.jiomart.com/search/atta
+308,acs,"All layers exhausted: the site showed a bot check (bot_wall) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:timeout). Next: crawl(url='https://www.irctc.co.in/nget/train-search', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot chec",,4,irctc,45126,1,False,403,https://www.irctc.co.in/nget/train-search
+332492,acs,,curl_cffi,21,iitb,949,1,True,200,https://www.iitb.ac.in/
+724503,acs,,scrapling,20,ajio,16062,1,True,200,https://www.ajio.com/s/men-tshirts
+654267,acs,,curl_cffi,23,bbc-hindi,466,1,True,200,https://www.bbc.com/hindi
+1691588,acs,,curl_cffi,24,amazon-in,4891,1,True,200,https://www.amazon.in/s?k=laptop
+155017,acs,,curl_cffi,25,rbi,1481,1,True,200,https://www.rbi.org.in/
+220828,acs,,curl_cffi,26,thehindu,592,1,True,200,https://www.thehindu.com/news/national/
+670084,acs,,curl_cffi,27,flipkart,1552,1,True,200,https://www.flipkart.com/search?q=laptop
+329613,acs,,scrapling,22,goibibo,14587,1,True,200,https://www.goibibo.com/flights/
+203241,acs,,curl_cffi,29,cbse,303,1,True,200,https://www.cbse.gov.in/cbsenew/cbse.html
+1295651,acs,,curl_cffi,30,wiki-bn,9334,1,True,200,https://bn.wikipedia.org/wiki/ভারত
+418647,acs,,scrapling,28,naukri,12887,1,True,200,https://www.naukri.com/python-developer-jobs
+444307,acs,,curl_cffi,32,makemytrip,757,1,True,200,https://www.makemytrip.com/flights/
+272705,acs,,curl_cffi,33,pib,459,1,True,200,https://www.pib.gov.in/indexd.aspx
+557433,acs,,curl_cffi,34,uidai,455,1,True,200,https://uidai.gov.in/en/
+509055,acs,,scrapling,31,swiggy,12838,1,True,200,https://www.swiggy.com/city/mumbai
+1163646,acs,,curl_cffi,36,99acres,1975,1,True,200,https://www.99acres.com/property-for-sale-in-mumbai-ffid
+402372,acs,,scrapling,35,bse,20702,1,True,200,https://www.bseindia.com/
+2574414,acs,,curl_cffi,37,wiki-ta,11967,1,True,200,https://ta.wikipedia.org/wiki/இந்தியா
+846036,acs,,curl_cffi,38,ndtv,13090,1,True,200,https://www.ndtv.com/india
+55677,acs,,curl_cffi,40,sebi,351,1,True,200,https://www.sebi.gov.in/
+981843,acs,,curl_cffi,41,cardekho,635,1,True,200,https://www.cardekho.com/maruti-cars
+381340,acs,,curl_cffi,42,isro,1411,1,True,200,https://www.isro.gov.in/
+185812,acs,,curl_cffi,43,incometax,354,1,True,200,https://www.incometax.gov.in/iec/foportal/
+1087559,acs,,curl_cffi,44,loksatta,942,1,True,200,https://www.loksatta.com/
+388659,acs,,curl_cffi,45,zomato,2507,1,True,200,https://www.zomato.com/mumbai
+441661,acs,,curl_cffi,46,indiapost,747,1,True,200,https://www.indiapost.gov.in/
+1113272,acs,,curl_cffi,47,myntra,1503,1,True,200,https://www.myntra.com/men-tshirts
+477314,acs,,scrapling,39,croma,22535,1,False,200,https://www.croma.com/searchB?q=laptop
