@@ -1,5 +1,7 @@
 """Non-HTML responses: a 200 with text/plain, JSON, PDF or binary is the real answer, never a bot wall."""
 import io
+import tempfile
+from pathlib import Path
 import re
 from typing import Optional
 
@@ -15,7 +17,23 @@ def is_html_type(ct: Optional[str]) -> bool:
     return not ct or "html" in ct
 
 
+def _edgeparse(data: bytes) -> Optional[str]:
+    """PDF to Markdown with headings and tables (edgeparse, Apache-2.0). None when it is missing or fails."""
+    try:
+        from edgeparse import convert
+        with tempfile.TemporaryDirectory() as d:        # it reads a path, not bytes
+            f = Path(d) / "in.pdf"
+            f.write_bytes(data)
+            return convert(str(f), format="markdown", raster_table_ocr=False).strip() or None   # its OCR pass: 13x slower, same benchmark score
+    except Exception:
+        return None
+
+
 def pdf_to_text(data: bytes) -> Optional[str]:
+    """Markdown when edgeparse can read the file; otherwise pdfplumber's plain text."""
+    md = _edgeparse(data)
+    if md:
+        return md
     try:
         import pdfplumber
     except ImportError:

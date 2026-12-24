@@ -110,6 +110,23 @@ async def video_search(query: str, max_results: int = 10) -> dict:
             "note": "YouTube's own search failed, so these are web-search hits for youtube.com: no channel or length shown"}
 
 
+# words that appear on any page or in any query: sharing one of them says nothing about relevance
+_FILLER = {"http", "https", "html", "what", "when", "where", "which", "with", "from", "about", "latest", "stable",
+           "version", "release", "install", "download", "page", "first", "main", "docs", "documentation", "year",
+           "date", "tag", "official", "total", "heading"}
+
+
+def _relevant(query: str, hit: dict) -> bool:
+    """For scraped engines, which serve unrelated filler to clients they take for bots: a hit must contain at least
+    half of the query's distinctive words.
+    ponytail: word overlap, not ranking; a query made only of filler words is not filtered."""
+    words = {w for w in re.findall(r"\w{3,}", query.lower())} - _FILLER
+    if not words:
+        return True
+    text = f"{hit['title']} {hit['content']} {hit['url']}".lower()
+    return sum(w in text for w in words) >= (len(words) + 1) // 2
+
+
 async def search(query: str, language: str = "en", max_results: int = 10, engines=None) -> dict:
     """SearXNG first (many engines at once); DuckDuckGo, then Bing, when it is down or empty."""
     if not query or not query.strip():
@@ -121,11 +138,8 @@ async def search(query: str, language: str = "en", max_results: int = 10, engine
                      ("bing", lambda: _bing(query, language, max_results))):
         try:
             hits = [h for h in await fn() if h["url"].startswith(("http://", "https://"))]
-            if name != "searxng":   # scraped engines sometimes serve unrelated filler to bots
-                words = {w for w in re.findall(r"\w{4,}", query.lower())}
-                if words:
-                    hits = [h for h in hits
-                            if words & set(re.findall(r"\w{4,}", f"{h['title']} {h['content']} {h['url']}".lower()))]
+            if name != "searxng":
+                hits = [h for h in hits if _relevant(query, h)]
         except Exception as e:
             errors.append(f"{name}: {str(e)[:150] or type(e).__name__}")
             continue
@@ -139,6 +153,8 @@ async def search(query: str, language: str = "en", max_results: int = 10, engine
             return {"query": query, "source": name, "results": uniq[:max_results],
                     "total": len(uniq[:max_results]), "errors": errors}
         errors.append(f"{name}: no results")
+    errors.append("no engine answered; they rate-limit a busy address: wait a few minutes, or set SEARXNG_URL "
+                  "to a SearXNG instance with more working engines")
     return {"query": query, "source": None, "results": [], "total": 0, "errors": errors}
 
 

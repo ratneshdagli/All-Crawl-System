@@ -44,6 +44,7 @@ full = [
   "camoufox[geoip]>=0.5",
   "yt-dlp>=2025.1",
   "pdfplumber>=0.11",
+  "edgeparse>=0.3.2",
   "pillow>=10",
 ]
 test = ["pytest>=8", "pytest-asyncio>=1.1"]
