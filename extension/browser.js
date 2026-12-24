@@ -373,7 +373,9 @@ async function brSettle(tabId, ms, sawLoading = false) {
 // Focus emulation (brEnable) is what lets input and screenshots work there.
 async function brOpenTab(url, active) {
   brWin = await acsWindow();   // the same parked, minimized window the other ACS jobs use
-  return chrome.tabs.create({ windowId: brWin, url, active });
+  const tab = await chrome.tabs.create({ windowId: brWin, url, active });
+  await own(tab.id);
+  return tab;
 }
 
 async function brWithWindow(tabId, fn) {

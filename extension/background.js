@@ -71,26 +71,59 @@ async function quietWindow(url) {
 // ONE window for everything ACS opens, kept (minimized, holding a blank tab) between jobs: creating a window is the
 // only thing that still put ACS on screen. The blank tab is how it is found again after the worker restarts.
 const PARK = "about:blank#acs";
+const isPark = (t) => (t.url || t.pendingUrl) === PARK;
+// The tabs ACS opened itself (and their popups), kept across worker restarts. Everything else is the owner's, whichever
+// window it is in: Chrome opens their links in the window used last, which can be ACS's.
+let acsOwned = null;
+async function owned() {
+  return acsOwned ||= new Set((await chrome.storage.session.get("acsOwned").catch(() => ({}))).acsOwned || []);
+}
+async function own(tabId, yes = true) {
+  const s = await owned();
+  if (yes) s.add(tabId); else if (!s.delete(tabId)) return;
+  await chrome.storage.session.set({ acsOwned: [...s] }).catch(() => {});
+}
 let acsWindowFinding = null;
 function acsWindow() {
   return acsWindowFinding ||= (async () => {
-    const parked = (await chrome.tabs.query({})).find((t) => (t.url || t.pendingUrl) === PARK);
-    return parked ? parked.windowId : (await quietWindow(PARK)).id;
+    const mine = await owned();
+    for (const park of (await chrome.tabs.query({})).filter(isPark)) {
+      const tabs = await chrome.tabs.query({ windowId: park.windowId });
+      if (tabs.every((t) => isPark(t) || mine.has(t.id))) return park.windowId;
+      await chrome.tabs.remove(park.id).catch(() => {});   // it holds tabs of the owner's: it is their window now
+    }
+    return (await quietWindow(PARK)).id;
   })().finally(() => { acsWindowFinding = null; });
+}
+
+// A tab of the owner's that landed in ACS's minimized window (a link clicked in another app): move it to theirs.
+async function handBack(tabId) {
+  await nap(700);   // a tab ACS is creating is in the list by now
+  const t = await chrome.tabs.get(tabId).catch(() => null);
+  if (!t || (await owned()).has(tabId) || isPark(t)) return;
+  const all = await chrome.windows.getAll({ populate: true, windowTypes: ["normal"] });
+  if (!all.some((w) => w.id === t.windowId && w.tabs.some(isPark))) return;   // not ACS's window
+  const theirs = all.find((w) => w.id !== t.windowId && !w.incognito && !w.tabs.some(isPark));
+  if (!theirs) return chrome.windows.create({ tabId, focused: true });
+  await chrome.tabs.move(tabId, { windowId: theirs.id, index: -1 });
+  await chrome.tabs.update(tabId, { active: true });
+  await chrome.windows.update(theirs.id, { focused: true, ...(theirs.state === "minimized" ? { state: "normal" } : {}) });
 }
 
 async function openTab(url) {
   acsWindowId = await acsWindow();
-  return chrome.tabs.create({ windowId: acsWindowId, url, active: false });
+  const tab = await chrome.tabs.create({ windowId: acsWindowId, url, active: false });
+  await own(tab.id);
+  return tab;
 }
 
 // A page ACS is working on can open popups or new tabs: Chrome shows those in a new window that takes focus and stays.
 // They are minimized at once and remembered, so the job that caused them closes them.
 const acsSpawned = new Map();   // tab id -> the tab that opened it
 chrome.tabs.onCreated.addListener(async (t) => {
-  if (t.openerTabId == null) return;
-  const o = await chrome.tabs.get(t.openerTabId).catch(() => null);
-  if (!o || !(o.windowId === acsWindowId || o.windowId === brWin || acsSpawned.has(o.id))) return;   // yours: leave it
+  const o = t.openerTabId == null ? null : await chrome.tabs.get(t.openerTabId).catch(() => null);
+  if (!o || !((await owned()).has(o.id) || acsSpawned.has(o.id))) return handBack(t.id).catch(() => {});   // the owner's
+  await own(t.id);
   acsSpawned.set(t.id, o.id);
   if (t.windowId !== o.windowId) {
     const tabs = await chrome.tabs.query({ windowId: t.windowId }).catch(() => []);
@@ -100,7 +133,7 @@ chrome.tabs.onCreated.addListener(async (t) => {
   for (const ms of [0, 60, 200, 600])
     setTimeout(() => chrome.windows.update(t.windowId, { state: "minimized" }).catch(() => {}), ms);
 });
-chrome.tabs.onRemoved.addListener((id) => acsSpawned.delete(id));
+chrome.tabs.onRemoved.addListener((id) => { acsSpawned.delete(id); own(id, false); });
 
 function waitForLoad(tabId, ms) {
   return new Promise((resolve) => {
