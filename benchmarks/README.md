@@ -137,6 +137,10 @@ identical saved pages (live reruns differ by more than the change does), on ques
 | First 4,000 characters | 118 | 63% |
 | Matching passages | 146 (149 is the most possible) | 73% |
 
+The same harness on 100 FRAMES questions, which need several facts chained together, with one search each (2026-12-25):
+`search` 7 % correct (70 % when it answered), `research` 8 % (73 %). One search is not enough for these; the figure
+measures a single call, not an agent that searches again.
+
 ## Instructions hidden in pages: BrowseSafe-Bench (not ours)
 
 A page can carry text meant for the agent reading it, not for people. `crawl` and `research` now add `agent_warning`

@@ -9,7 +9,7 @@ Every MCP tool, what tests it, and whether anyone outside this project wrote tha
 | `crawl_batch` | scrapingbench crawl | | throughput against crawler frameworks |
 | `crawl`, `research` (`agent_warning`) | BrowseSafe-Bench (hidden instructions) | | |
 | `discover_endpoints` | scrapingbench map | `services.py` | quality of the hidden API list |
-| `search`, `research` | cloro SimpleQA (67% / 73%, see README); scrapingbench search (we do badly) | | |
+| `search`, `research` | cloro SimpleQA (67% / 73%) and FRAMES (7% / 8%, one search; see README); scrapingbench search (we do badly) | | |
 | `browser` | browser-benchmark (BeLazy167) | `browser/run.py`, 24 tasks | agent tasks that need a model |
 | `screenshot`, `page_metrics`, `download`, `social` | none found | `services.py` | |
 | `health`, `clear_cookies` | none | unit tests | |
