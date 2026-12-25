@@ -155,16 +155,18 @@ runs a day apart, 12 pages that had passed failed and 14 that had failed passed,
 | | [WCXB](https://arxiv.org/abs/2605.21097) held-out, 511 pages, 7 types | [Scrapinghub](https://github.com/scrapinghub/article-extraction-benchmark), 181 articles |
 |---|---|---|
 | trafilatura | 0.864 | 0.958 |
-| ACS text | 0.866 | 0.944 |
-| ACS markdown | 0.859 | 0.931 |
+| ACS text | 0.895 | 0.942 |
+| ACS markdown | 0.893 | 0.929 |
 
-ACS is built on trafilatura and is level with it on mixed page types, behind it on plain articles (it keeps titles and
-headings, which that ground truth leaves out). Thresholds were chosen on WCXB's development pages and the Scrapinghub set.
+For pages that are not articles (forums, products, category and service pages), ACS uses its own reader: a small model
+that scores every block of the page, plain Python, no model call ([how it was tested](benchmarks/README.md)). Articles
+stay on trafilatura. The best published figure on the WCXB test pages is rs-trafilatura's 0.903, so ACS is close to it,
+not ahead. On the 309 test pages from sites the model never saw in training, the gain over ACS without the reader is
+smaller: 0.881 to 0.892.
 
-**Main content of saved pages** ([WebMainBench](https://github.com/opendatalab/WebMainBench), 545 pages, 2026-12-24,
-text match): trafilatura 0.782, ACS `text` 0.741, ACS `markdown` 0.724. ACS is behind: when the main content looks like
-a small part of a big page it returns the whole page, so that threads and lists are not cut without warning. With
-`article=true` that fallback is off: 0.752 and 0.745.
+**Main content of saved pages** ([WebMainBench](https://github.com/opendatalab/WebMainBench), 545 pages, 2026-12-25,
+text match): trafilatura 0.782, ACS `text` 0.742, ACS `markdown` 0.738. ACS is behind: when the main content looks like
+a small part of a big article page it returns the whole page, so that nothing is cut without warning.
 
 **Browser control** ([our own 24 tasks](benchmarks/browser/), judged by the test site, no AI model):
 

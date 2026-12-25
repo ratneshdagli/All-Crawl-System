@@ -66,17 +66,41 @@ Markdown, its own metric code (`webmain.py`), 2026-12-24.
 | Output | text_edit | overall |
 |---|---|---|
 | trafilatura, as the benchmark configures it | **0.782** | 0.563 |
-| ACS `text` (the default) | 0.741 | 0.532 |
-| ACS `markdown` | 0.724 | 0.529 |
+| ACS `text` (the default) | 0.742 | 0.601 |
+| ACS `markdown` | 0.738 | 0.589 |
 | ACS `text`, `article=true` | 0.752 | 0.542 |
 | ACS `markdown`, `article=true` | 0.745 | 0.544 |
 
-**ACS is behind plain trafilatura here.** Every page it lost badly came out too long, none too short: when the main
-content looks like a small part of a big page, ACS returns the whole page so threads and listings are not cut
-silently. We keep that as the default. `article=true` turns the whole-page fallback off: it helps here, and costs
-recall on WCXB (dev split F1 0.833 to 0.822), so it is a choice for the caller. `text_edit` for trafilatura matches the published 0.783;
-`overall` does not (published 0.401), probably because their run adds a language-model step for formulas. Do not
-compare these `overall` numbers with their leaderboard.
+The first two rows are 2026-12-25, with the reader below; `overall` rose from 0.532 and 0.529 mostly on tables and code
+blocks. **ACS is still behind plain trafilatura on text.** Every page it lost badly came out too long, none too short:
+when the main content of an article looks like a small part of a big page, ACS returns the whole page so nothing is cut
+silently. `article=true` turns that off. `text_edit` for trafilatura matches the published 0.783; `overall` does not
+(published 0.401), probably because their run adds a language-model step for formulas. Do not compare these `overall`
+numbers with their leaderboard.
+
+## The reader: which blocks of a page are its content
+
+`acs/reader.py` cuts a page into blocks and a small model (300 trees and a word table, 336 KB, 9 MB in memory) scores
+each; `text` and `markdown` are cut out of the page's own tree from the blocks chosen. Pages it rates as articles stay
+on trafilatura. `python benchmarks/train_reader.py` rebuilds the model from WCXB's development pages (CC BY 4.0,
+Murrough Foley) and prints its score with no site in both training and scoring: F1 0.834 to 0.864 over all 1,497 pages,
+0.720 to 0.773 on non-articles.
+
+The pass marks were written down before the test pages were opened:
+
+| Set | Mark | First run | Shipped |
+|---|---|---|---|
+| WCXB test, 511 pages, `text` | F1 up 0.015 or more | +0.038 | +0.029 (0.866 to 0.895) |
+| WCXB test, `markdown` | up 0.010 or more | +0.044 | +0.034 (0.859 to 0.893) |
+| Scrapinghub, 181 articles | falls 0.005 at most | **failed: -0.018** | -0.002 |
+| WebMainBench, 545 pages, `markdown` text_edit | falls 0.010 at most | +0.002 | +0.009 |
+| Median time per page | 20 ms more at most | **failed: +82 ms** | **failed: about +70 ms** (p95 450 ms) |
+| Confidence shown to the caller | each band within 0.07 | **failed** | no number is shown |
+
+The first run sent every page to the reader. The rule for a Scrapinghub fall was fixed in advance (articles go back to
+the old path), so the shipped column is a second look at the same pages, not an untouched test. The speed mark is
+missed and shipped anyway: a smaller model would not close the gap. 202 of the 511 test pages come from sites that
+also have pages in the development set; there the gain is +0.056, on the other 309 it is +0.011.
 
 ## Product fields without a model: product-extraction-benchmark (not ours)
 
