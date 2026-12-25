@@ -1,4 +1,5 @@
 ﻿"""Layer 0: Plain HTTP fetch. No JS. Fastest path."""
+import asyncio
 import time
 from typing import Optional
 import httpx
@@ -35,7 +36,7 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
                                    error=redir_err, latency_ms=ms)
             ct = r.headers.get("content-type", "")
             if not is_html_type(ct):
-                return non_html_result(req, "httpx", r.status_code, ct, r.content, ms)
+                return await asyncio.to_thread(non_html_result, req, "httpx", r.status_code, ct, r.content, ms)
             html = r.text
             if is_bot_challenge(html, r.status_code):
                 return CrawlResult(url=req.url, task=req.task, success=False, layer="httpx",

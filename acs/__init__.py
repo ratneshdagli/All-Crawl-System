@@ -36,6 +36,15 @@ _EXTRA = _os.environ.get("ACS_EXTRA_SITE") or _default_extra_site()
 if _EXTRA and _os.path.isdir(_EXTRA) and _EXTRA not in _sys.path:
     _sys.path.insert(0, _EXTRA)
 
+# Loading the certificate store takes 1-2 s on Windows, and httpx does it for every new client, on the event loop:
+# each search and fetch paid it, and every other request waited. Load it once per setting.
+try:
+    import functools as _functools
+    from httpx._transports import default as _transport
+    _transport.create_ssl_context = _functools.lru_cache(maxsize=8)(_transport.create_ssl_context)
+except (ImportError, AttributeError):    # httpx moved it: clients are slow again, nothing breaks
+    pass
+
 # Windows: when a client hangs up before its connection is accepted (WinError 64 and friends), Python's
 # proactor loop closes the LISTENING socket, so the server process lives on but takes no more connections
 # (ACS 8900 went dark this way on 2026-12-04 23:06 and 2026-12-05 00:20). Drop that one connection, keep listening.

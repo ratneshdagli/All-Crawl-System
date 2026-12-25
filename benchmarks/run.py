@@ -93,6 +93,8 @@ async def worker(args) -> None:
     """Child process: one engine over all rows, one line of JSON per URL, pages kept gzipped for re-scoring."""
     import acs  # noqa: F401  (same .env and packages as the live server, for every engine)
     import engines
+    from acs.layers import chrome_layer
+    chrome_layer.REST = "http://127.0.0.1:9"   # never the owner's own Chrome: a run must not open tabs on their screen or score with their logins
     rows = load_rows(args.suite, args.n, args.seed)
     out = Path(args.out)
     log = out / f"{args.engine.replace(':', '-')}.jsonl"

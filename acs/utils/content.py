@@ -1,8 +1,11 @@
 """Non-HTML responses: a 200 with text/plain, JSON, PDF or binary is the real answer, never a bot wall."""
 import io
+import os
 import tempfile
 from pathlib import Path
 import re
+import subprocess
+import sys
 from typing import Optional
 
 from acs.models import CrawlResult
@@ -11,20 +14,33 @@ _TEXTUAL = ("text/", "application/json", "application/xml", "application/javascr
             "application/ld+json", "application/rss+xml", "application/atom+xml")
 
 
+# A page or document larger than this is not read into memory (the download tool saves big files to disk).
+MAX_PAGE_BYTES = int(os.environ.get("ACS_MAX_PAGE_MB", "50")) * 1024 * 1024
+TOO_LARGE = (f"file too large: over {MAX_PAGE_BYTES // 2**20} MB, so it was not read. "
+             f"Use download(url) to save it to disk instead.")
+
+
 def is_html_type(ct: Optional[str]) -> bool:
     """Empty/unknown Content-Type counts as HTML (old behaviour)."""
     ct = (ct or "").lower()
     return not ct or "html" in ct
 
 
+_CONVERT = ("import sys; from edgeparse import convert; "       # raster_table_ocr: 13x slower, same benchmark score
+            "sys.stdout.buffer.write(convert(sys.argv[1], format='markdown', raster_table_ocr=False).encode())")
+
+
 def _edgeparse(data: bytes) -> Optional[str]:
-    """PDF to Markdown with headings and tables (edgeparse, Apache-2.0). None when it is missing or fails."""
+    """PDF to Markdown with headings and tables (edgeparse, Apache-2.0). None when it is missing or fails.
+    It runs in its own process: it holds Python's lock for seconds, which in a thread still stalls every other
+    request, and a file that crashes or hangs it must not take the server along."""
     try:
-        from edgeparse import convert
         with tempfile.TemporaryDirectory() as d:        # it reads a path, not bytes
             f = Path(d) / "in.pdf"
             f.write_bytes(data)
-            return convert(str(f), format="markdown", raster_table_ocr=False).strip() or None   # its OCR pass: 13x slower, same benchmark score
+            done = subprocess.run([sys.executable, "-c", _CONVERT, str(f)], cwd=d, capture_output=True, timeout=120,
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return done.stdout.decode("utf-8", "replace").strip() or None if done.returncode == 0 else None
     except Exception:
         return None
 

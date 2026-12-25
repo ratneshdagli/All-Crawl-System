@@ -14,6 +14,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import acs  # noqa: E402,F401
 from acs import research  # noqa: E402
+from acs.layers import chrome_layer  # noqa: E402
+
+chrome_layer.REST = "http://127.0.0.1:9"   # never the owner's own Chrome: a run must not open tabs on their screen or score with their logins
 
 
 def main() -> None:

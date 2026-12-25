@@ -1,5 +1,6 @@
 ﻿"""Layer T0: curl-cffi — TLS/JA3/HTTP2 fingerprint impersonation. No browser needed.
 Faster than any browser-based approach. Beats most Cloudflare checks at network layer."""
+import asyncio
 import time
 from typing import Optional
 from urllib.parse import urljoin, urlparse
@@ -7,11 +8,12 @@ from urllib.parse import urljoin, urlparse
 from acs.models import CrawlRequest, CrawlResult
 from acs.utils.detect import is_bot_challenge
 from acs.utils import session
-from acs.utils.content import is_html_type, non_html_result
+from acs.utils.content import MAX_PAGE_BYTES, TOO_LARGE, is_html_type, non_html_result
 from acs.utils.netguard import redirect_reason as _redirect_reason
 from acs.utils import egress
 
 try:
+    from curl_cffi import CurlOpt
     from curl_cffi.requests import AsyncSession
     _AVAILABLE = True
 except ImportError:
@@ -19,6 +21,17 @@ except ImportError:
 
 # Impersonate browser fingerprints — chrome131 matches Chrome 131
 _IMPERSONATE = "chrome131"
+_MAX_WAIT_S = 30     # a longer Retry-After is not worth holding the caller for
+
+
+def _slow_down(r) -> float | None:
+    """Seconds to wait if this 429 means "fewer requests, please". None for a 429 that is really a browser check
+    (Vercel and Cloudflare mark those, or the page itself does): a browser gets through those, waiting does not."""
+    if r.status_code != 429 or r.headers.get("x-vercel-mitigated") or r.headers.get("cf-mitigated") \
+            or is_bot_challenge(r.text):
+        return None
+    after = str(r.headers.get("retry-after") or "").strip()
+    return float(after) if after.isdigit() else 5.0
 
 
 async def _get(s, req, kwargs):
@@ -59,16 +72,28 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
                     "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
                                   "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
                 }
-            async with AsyncSession(impersonate=_IMPERSONATE) as s:
+            async with AsyncSession(impersonate=_IMPERSONATE,
+                                    curl_options={CurlOpt.MAXFILESIZE_LARGE: MAX_PAGE_BYTES}) as s:
                 r, redir_err = await _get(s, req, kwargs)
+                wait = None if redir_err else _slow_down(r)
+                if wait is not None and wait <= min(_MAX_WAIT_S, req.timeout / 2):
+                    await asyncio.sleep(wait)
+                    r, redir_err = await _get(s, req, kwargs)
+                    wait = None if redir_err else _slow_down(r)
             ms = int((time.monotonic() - t0) * 1000)
             if redir_err:
                 return CrawlResult(url=req.url, task=req.task, success=False, layer="curl_cffi",
                                    error=redir_err, latency_ms=ms)
             ct = r.headers.get("content-type", "")
             if not is_html_type(ct):
-                return non_html_result(req, "curl_cffi", r.status_code, ct, r.content, ms)
+                return await asyncio.to_thread(non_html_result, req, "curl_cffi", r.status_code, ct, r.content, ms)
             html = r.text
+            if wait is not None:     # still refused: say so and stop, instead of asking five other ways
+                return CrawlResult(
+                    url=req.url, task=req.task, success=False, layer="curl_cffi", html=html, status_code=429,
+                    error=f"rate limited: the site asks for fewer requests (HTTP 429). Try again in "
+                          f"{max(int(wait), 60)} seconds; other methods were not tried, so as not to add load.",
+                    latency_ms=ms)
             if is_bot_challenge(html, r.status_code):
                 return CrawlResult(url=req.url, task=req.task, success=False, layer="curl_cffi",
                                    html=html, status_code=r.status_code, error="bot challenge",
@@ -79,6 +104,8 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
             )
         except Exception as e:
             err_str = str(e)
+            if "curl: (63)" in err_str:     # over the size cap
+                err_str = TOO_LARGE
             if http2 and ("HTTP_2" in err_str or "INTERNAL_ERROR" in err_str or "GOAWAY" in err_str):
                 continue  # retry without HTTP/2
             return CrawlResult(

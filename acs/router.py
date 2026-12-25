@@ -18,6 +18,7 @@ from cachetools import TTLCache
 from acs import offload
 from acs.models import CrawlRequest, CrawlResult, WRITE_ACTIONS
 from acs.utils import injection
+from acs.utils.content import MAX_PAGE_BYTES, TOO_LARGE
 from acs.utils.detect import _CHROME, _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence, looks_unrendered
 from acs.utils.metrics import extract_metrics
 from acs.utils.weight import measure_weight
@@ -161,7 +162,7 @@ def _classify(result: Optional[CrawlResult], layer_name: str) -> str:
     err = result.error or ""
     sc = result.status_code or 0
     # 404/410 and DNS failures are permanent — stop escalating
-    if sc in (404, 410) or any(f in err for f in FATAL_PATTERNS):
+    if sc in (404, 410) or err.startswith(("rate limited", "file too large")) or any(f in err for f in FATAL_PATTERNS):
         return "fatal"
     # Other 4xx (not 403 Forbidden or 429 Rate-limit — those are bot walls worth escalating)
     # and 5xx errors are also fatal for the overall request
@@ -200,12 +201,17 @@ async def _fetch_pdf_text(req: CrawlRequest) -> Optional[CrawlResult]:
         from acs.utils import egress
         async with _hx.AsyncClient(timeout=30, follow_redirects=True, proxy=await egress.for_request(req),
                                    event_hooks=hooks) as c:
-            resp = await c.get(req.url)
-        ct = resp.headers.get("content-type", "").lower()
-        if "pdf" not in ct:
-            return None  # H4: URL path heuristic fired but response is not a PDF
+            async with c.stream("GET", req.url) as resp:
+                ct = resp.headers.get("content-type", "").lower()
+                if "pdf" not in ct:
+                    return None  # H4: URL path heuristic fired but response is not a PDF
+                body = bytearray()
+                async for chunk in resp.aiter_bytes():
+                    body += chunk
+                    if len(body) > MAX_PAGE_BYTES:
+                        return CrawlResult(url=req.url, task=req.task, success=False, layer="pdf", error=TOO_LARGE)
         from acs.utils.content import pdf_to_text
-        text = pdf_to_text(resp.content) or ""
+        text = await asyncio.to_thread(pdf_to_text, bytes(body)) or ""   # seconds of work: not on the event loop
         if text:
             return CrawlResult(url=req.url, task=req.task, success=True,
                                layer="pdf", html=text, status_code=resp.status_code)

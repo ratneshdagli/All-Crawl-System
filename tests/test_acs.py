@@ -131,11 +131,12 @@ async def test_h4_pdf_content_type(monkeypatch):
     from acs.models import CrawlRequest
     class FakeResp:
         headers = {"content-type": "text/html"}
-        content = b"not a pdf"
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): pass
     class FakeClient:
         async def __aenter__(self): return self
         async def __aexit__(self, *a): pass
-        async def get(self, *a, **kw): return FakeResp()
+        def stream(self, *a, **kw): return FakeResp()
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: FakeClient())
     req = CrawlRequest(url="https://example.com/doc.pdf", task="text", timeout=15)
     result = await _fetch_pdf_text(req)
