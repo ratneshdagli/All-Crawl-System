@@ -78,7 +78,8 @@ if _MCP_OK:
                     timeout: int = None, force_layer: str = None,
                     proxy: str = None, max_html_chars: int = 15000,
                     scroll: bool = False, actions: list[dict] = None, save_to: str = None,
-                    main_content: bool = True, article: bool = False) -> dict:
+                    main_content: bool = True, article: bool = False,
+                    question: str = None, part: int = None) -> dict:
         """
         Crawl a URL and return clean text (default) or html/screenshot/metrics/endpoints.
         Escalates automatically through every layer until the page comes back. YouTube/video links
@@ -116,12 +117,15 @@ if _MCP_OK:
                  (default false: when the article is a small part of the page, the whole page's text comes back).
         main_content: true (default) removes menus, sidebars and footers from text/markdown; false returns the
                  whole page. Use false when something you expect is missing.
+        question: (text/markdown) return only the passages that answer it, searched over the WHOLE page, left-out
+                 parts included. Much shorter than reading the page. Words it lists as not found are not on the page.
+        part: "folded" in a result lists what was left out; part=N returns that one (no second fetch).
         """
         if save_to and crawl_router.is_public():
             return {"success": False, "error": "save_to is not available on the public endpoint"}
         opts = {} if timeout is None else {"timeout": timeout}    # no timeout = let slow layers run (up to ~150 s)
         req = CrawlRequest(url=url, task=task, stealth=stealth, wait_ms=wait_ms, mobile=mobile,
-                           force_layer=force_layer, proxy=proxy, scroll=scroll, actions=actions, main_content=main_content, article=article, **opts)
+                           force_layer=force_layer, proxy=proxy, scroll=scroll, actions=actions, main_content=main_content, article=article, question=question, part=part, **opts)
         result = await crawl_router.run(req)
         if save_to and result.success and result.html:
             from pathlib import Path

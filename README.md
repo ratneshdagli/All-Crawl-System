@@ -287,6 +287,10 @@ auto-caption flag come back either way.
 `main_content=false` to get the whole page. `task=visible_text` and `task=html` also return everything. Over MCP,
 `max_html_chars` sets how much comes back at once (the reply says when there is more, and `0` means no limit).
 
+**Ask a page, or open what was left out.** `crawl(url, task="markdown", question="what is the fee for international
+cards?")` returns only the passages that answer, searched over the whole page. A normal reply from a page that is not an
+article also lists what was left out under `folded`; `part=2` returns that part without fetching the page again.
+
 ## Use your own Chrome (optional, strongest layer)
 
 1. Open `chrome://extensions` and turn on **Developer mode**.

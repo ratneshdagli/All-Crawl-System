@@ -110,6 +110,7 @@ _HEAVY_BOT_WALL_DOMAINS = {
 }
 
 _page_cache: TTLCache = TTLCache(maxsize=1000, ttl=_cfg_get("cache.page_ttl_s", 3600))
+_raw_cache: TTLCache = TTLCache(maxsize=16, ttl=600)     # pages as they arrived, for part= and question=
 _domain_memory: TTLCache = TTLCache(maxsize=5000, ttl=_cfg_get("cache.domain_memory_ttl_s", 86400))
 _neg_cache: TTLCache = TTLCache(maxsize=1000, ttl=_cfg_get("cache.neg_cache_ttl_s", 300))
 
@@ -130,7 +131,7 @@ def _cache_key(req: CrawlRequest) -> str:
     # M1: include wait_ms/proxy/timeout so different call options don't share a cache entry
     return hashlib.sha1(
         f"{req.url}|{req.task}|{req.mobile}|{req.stealth}|{req.force_layer or ''}|{req.wait_ms}|{req.proxy or ''}|{req.timeout}"
-        f"|{req.scroll}|{req.actions}|{req.main_content}|{req.article}".encode()
+        f"|{req.scroll}|{req.actions}|{req.main_content}|{req.article}|{req.question}|{req.part}".encode()
     ).hexdigest()
 
 
@@ -348,8 +349,15 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         cached.cached = True
         return cached
 
-    result = await _layer_chain(req)
-    _flog.record_request(result)
+    asks = bool(req.question or req.part) and req.task in ("text", "markdown")
+    raw_key = _cache_key(req.model_copy(update={"question": None, "part": None, "main_content": True, "article": False}))
+    if asks and raw_key in _raw_cache:
+        result = _raw_cache[raw_key].model_copy(update={"cached": True, "layers_tried": ["<cache>"]})
+    else:
+        result = await _layer_chain(req)
+        _flog.record_request(result)
+        if result.success and req.task in ("text", "markdown") and 0 < len(result.html or "") < 3_000_000:
+            _raw_cache[raw_key] = result
     if result.success:
         if req.task in ("text", "markdown", "visible_text", "html") and result.html:
             # read the page as it arrived: trimming drops the comments and attributes such text hides in
@@ -359,7 +367,15 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         # H2: post-process for text/markdown regardless of force_layer
         # (skip only for layers that already return processed text: jina, trafilatura)
         _already_processed = result.layer in ("jina", "trafilatura") or "+trafilatura" in (result.layer or "") or "+markdown" in (result.layer or "") or "+reader" in (result.layer or "")
-        if not req.main_content and req.task in ("text", "markdown") and result.html and not _already_processed:
+        read = None
+        if asks and result.html and not _already_processed:
+            read = await asyncio.to_thread(_read, result, req.task == "markdown", req.question, req.part)
+            if read is None:
+                result = result.model_copy(update={"escalation_log": list(result.escalation_log or []) +
+                                                   ["question/part: this page could not be cut into parts"]})
+        if read is not None:
+            result = read
+        elif not req.main_content and req.task in ("text", "markdown") and result.html and not _already_processed:
             result = await asyncio.to_thread(_whole_page, result, req.task == "markdown")
         elif req.task == "text" and result.html and not _already_processed:
             result = await asyncio.to_thread(_postprocess_text, result, req.article)
@@ -368,7 +384,7 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         elif req.task == "visible_text" and result.html and "+" not in (result.layer or ""):
             result = result.model_copy(update={"html": visible_lines(result.html),
                                                "layer": result.layer + "+visible_text"})
-        if req.task in ("text", "markdown", "visible_text") and len(result.html or "") < THIN_ANSWER:
+        if not asks and req.task in ("text", "markdown", "visible_text") and len(result.html or "") < THIN_ANSWER:
             result = result.model_copy(update={"content_confidence": "low", "escalation_log": list(
                 result.escalation_log or []) + [f"{req.task}: only {len(result.html or ''):,} characters came back; "
                 "the page may be empty, blocked or still loading"]})
@@ -507,23 +523,47 @@ def _without_consent(html: str) -> str:
 UNSURE = 0.6
 
 
-def _read(result: CrawlResult, markdown: bool) -> Optional[CrawlResult]:
-    """The page as the reader sees it (acs/reader.py). None when it finds nothing, so the older extractor gets a turn."""
+def _read(result: CrawlResult, markdown: bool, question: str = None, part: int = None) -> Optional[CrawlResult]:
+    """The page as the reader sees it (acs/reader.py). None when it finds nothing, so the older extractor gets a turn.
+    question: the passages that answer it. part: one of the parts listed as folded."""
     try:
-        page = reader.read(result.html, result.url)
-        if not any(page["chosen"]):
+        page = reader.read(result.html, result.url, every=bool(question or part))
+        notes, missing = [], []
+        left = reader.parts(page)
+        chosen = page["chosen"]
+        if question:
+            chosen, missing = reader.ask(page, question)
+            if missing:
+                notes.append(f"question: not found anywhere on this page: {', '.join(missing)}")
+        elif part:
+            if part > len(left):
+                notes.append(f"part {part}: this page has {len(left)} left-out parts; showing its main content")
+                part = None
+            else:
+                chosen = [i in set(left[part - 1]) for i in range(len(chosen))]
+        if not any(chosen) and not (question and page["texts"]):
             return None
         options = {} if markdown else {"strip": ["strong", "b", "em", "i"], "escape_asterisks": False,
                                        "escape_underscores": False}
-        out = _to_markdown(reader.view(page, page["chosen"]), result.html, result.url, **options)
+        if question:            # an answer, not a page: link words stay, their addresses (most of the length) go
+            options = {**options, "strip": [*options.get("strip", []), "a"]}
+        folded = None
+        if not question and not part:
+            # the six most likely to hold something wanted (a long menu is not), numbered as part=N counts them
+            size = [sum(page["words"][i] for i in ids) for ids in left]
+            doubt = [sum(page["p"][i] * page["words"][i] for i in ids) for ids in left]
+            keep = sorted(sorted(range(len(left)), key=lambda k: -doubt[k])[:6])
+            folded = [f"part {k + 1} ({size[k]} words): {reader.label(page, left[k])}" for k in keep] or None
+        out = _to_markdown(reader.view(page, chosen), result.html, result.url, **options) if any(chosen) else ""
         out = re.sub(r"\n{3,}", "\n\n", out if markdown else re.sub(r"(?m)^#{1,6} ", "", out))
-        if not out:
+        if not out and not question:
             return None
-        upd = {"html": out, "layer": result.layer + "+reader"}
-        if page["confidence"] < UNSURE:      # the number itself was not accurate enough on test pages to show
+        upd = {"html": out, "layer": result.layer + "+reader", "folded": folded}
+        if not question and not part and page["confidence"] < UNSURE:     # the number was not accurate enough to show
             upd["content_confidence"] = "low"
-            upd["escalation_log"] = list(result.escalation_log or []) + [
-                "reader: unsure which parts of this page are its content; main_content=false returns everything"]
+            notes.append("reader: unsure which parts of this page are its content; main_content=false returns everything")
+        if notes:
+            upd["escalation_log"] = list(result.escalation_log or []) + notes
         return result.model_copy(update=upd)
     except Exception:
         logging.getLogger("acs.router").warning("reader failed on %s", result.url, exc_info=True)

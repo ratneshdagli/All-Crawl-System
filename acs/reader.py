@@ -301,13 +301,13 @@ def model():
     return Model(Path(__file__).with_name("reader_model.json.gz"))
 
 
-def read(html, url=""):
+def read(html, url="", every=False):
     """-> dict(texts, p (how likely each block is content), words, chosen, confidence, tree, pieces)."""
     d = describe(html, url, keep=True)
     kind = None
     if d["texts"]:
         kind = max(zip(model().kind(d), KINDS))[1]
-    if kind in (None, "article"):
+    if kind is None or (kind == "article" and not every):      # every: score articles too (parts, questions)
         # articles are left to the article extractor: on 181 of them (Scrapinghub) this reader kept more noise than it
         return {"kind": kind, "texts": [], "p": [], "words": [], "chosen": [], "confidence": 0.0,
                 "tree": d["tree"], "pieces": []}
@@ -375,3 +375,70 @@ def view(page, chosen):
             el.drop_tree()
     _unframe(body)
     return lxml.html.tostring(body, encoding="unicode")
+
+
+_STOP = frozenset("a an and are as at be by did do does for from had has have how in is it its of on or that the their "
+                  "there this to was were what when where which who whom whose why will with you your i my me can".split())
+
+
+def _terms(s):
+    return [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in WORD.findall(s.lower()) if w not in _STOP]
+
+
+def parts(page, least=12):
+    """The runs of blocks left out of a page, in page order, each as a list of block numbers. Runs of under `least`
+    words (a stray link, a button) are not worth a line. part N is parts(page)[N - 1]."""
+    out, run = [], []
+    for i, on in enumerate([*page["chosen"], True]):
+        if not on:
+            run.append(i)
+            continue
+        if sum(page["words"][j] for j in run) >= least:
+            out.append(run)
+        run = []
+    return out
+
+
+def label(page, ids, size=10):
+    """a few words of what a left-out part holds, from the start of its first blocks"""
+    seen, out, n = set(), [], 0
+    for i in ids:
+        w = page["texts"][i].split()
+        key = " ".join(w[:4]).lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(" ".join(w[:4]) + ("..." if len(w) > 4 else ""))
+        n += min(len(w), 4)
+        if n >= size:
+            break
+    return " / ".join(out)
+
+
+def ask(page, question, limit=350):
+    """The blocks that best answer a question, folded ones too, at most `limit` words. A block is matched on its own
+    words and its neighbours' (BM25), and lifted a little when it looks like content. -> (chosen, question words that
+    occur nowhere on the page)"""
+    bags = [Counter(_terms(t)) for t in page["texts"]]
+    wanted, total = set(_terms(question)), len(bags)
+    df = {w: sum(w in b for b in bags) for w in wanted}
+    idf = {w: math.log(1 + (total - d + .5) / (d + .5)) for w, d in df.items() if d}
+    missing = sorted(wanted - set(idf))
+    if not idf:
+        return [False] * total, missing
+    mean = sum(sum(b.values()) for b in bags) / total or 1
+
+    def bm25(b):
+        norm = 1.5 * (.25 + .75 * sum(b.values()) / mean)
+        return sum(v * b[w] * 2.5 / (b[w] + norm) for w, v in idf.items() if w in b)
+
+    own = [bm25(b) for b in bags]
+    near = [own[i] + .4 * max(own[i - 1] if i else 0, own[i + 1] if i + 1 < total else 0) for i in range(total)]
+    top = max(near) or 1
+    rank = [x / top + .5 * page["p"][i] for i, x in enumerate(near)]
+    chosen, used = [False] * total, 0
+    for i in sorted(range(total), key=lambda i: -rank[i]):
+        if used + page["words"][i] <= limit:
+            chosen[i] = True
+            used += page["words"][i]
+    return chosen, missing

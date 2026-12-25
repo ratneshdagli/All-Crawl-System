@@ -51,3 +51,31 @@ def test_code_keeps_its_spaces_and_layout_tables_are_not_drawn():
     page["words"] = [len(x.split()) for x in page["texts"]]
     got = router._to_markdown(reader.view(page, [True] * len(page["texts"])), html, "https://example.com/")
     assert "pip install httpx" in got and "|" not in got
+
+
+def _shop():
+    posts = "".join(f"<div class='post'><p>Customer {i} says the walking shoes fit well and last a long time.</p></div>"
+                    for i in range(8))
+    other = ("<aside><h3>Delivery</h3><p>Orders to Pune arrive within four working days by road courier from the "
+             "Mumbai warehouse, and cost ninety rupees.</p></aside>")
+    return f"<html><body><main><h1>Shoe reviews</h1>{posts}</main>{other}</body></html>"
+
+
+def test_a_question_searches_the_whole_page_and_names_missing_words():
+    got = router._read(_page(_shop(), "markdown"), True, question="How long does delivery to Pune take, by zeppelin?")
+    assert "four working days" in got.html and any("zeppelin" in n for n in got.escalation_log)
+
+
+def test_what_is_left_out_is_listed_and_can_be_opened():
+    page = reader.read(PAGE.replace("Copyright 2026 Example Ltd. All rights reserved.",
+                                    "Copyright 2026 Example Ltd. All rights reserved. Terms of use and privacy policy apply."),
+                       "https://example.com/cats", every=True)
+    page["chosen"] = [t.startswith(("Cats", "Breed")) for t in page["texts"]]
+    left = reader.parts(page)
+    assert left and all(not page["chosen"][i] for ids in left for i in ids)
+    assert any("Copyright 2026" in reader.label(page, ids) for ids in left)
+
+
+def test_a_part_that_does_not_exist_is_said_plainly():
+    got = router._read(_page(_shop(), "text"), False, part=99)
+    assert got is None or any("part 99" in n for n in got.escalation_log)

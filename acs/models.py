@@ -25,6 +25,8 @@ class CrawlOptions(BaseModel):
     scroll: bool = False                       # scroll to the bottom before reading (lazy-loaded sections)
     main_content: bool = True                  # text/markdown: False = whole page, menus and footers included
     article: bool = False                      # text/markdown: only the main article, never the whole-page fallback
+    question: Optional[str] = Field(None, max_length=500)   # text/markdown: the passages that answer it, from anywhere on the page
+    part: Optional[int] = Field(None, ge=1)                 # text/markdown: open one left-out part (see "folded")
     # Page steps for browser layers (fill and submit change pages: local only), e.g. [{"click": "a#contact-info"}, {"wait_for": ".modal"}].
     # Each step has one key: click (CSS selector) | wait_for (CSS selector) | scroll ("bottom" or pixels) | wait (ms).
     actions: Optional[List[Dict[str, Union[str, int, Dict[str, str]]]]] = Field(None, max_length=15)
@@ -101,6 +103,7 @@ class CrawlResult(BaseModel):
     # high | low | login_wall | js_required — how complete this copy looks
     content_confidence: Optional[str] = None
     agent_warning: Optional[str] = None  # the page holds text addressed to AI agents
+    folded: Optional[List[str]] = None   # text/markdown: what was left out; crawl again with part=N to read one
 
 
 class HealthResponse(BaseModel):
