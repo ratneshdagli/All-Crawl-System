@@ -493,7 +493,10 @@ async def extract(req: ExtractRequest) -> dict:
     except Exception as e:
         raise HTTPException(502, f"LLM extraction failed: {e}")
 
-    return {"result": result, "url": req.url, "backend": req.ai_backend, "model": model}
+    from acs.utils.quoted import unquoted
+    unseen = await asyncio.to_thread(unquoted, result, html)
+    return {"result": result, "url": req.url, "backend": req.ai_backend, "model": model,
+            **({"not_on_page": unseen[:50]} if unseen else {})}
 
 
 @app.post("/crawl/site")

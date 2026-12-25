@@ -281,6 +281,8 @@ if _MCP_OK:
         """
         Structured JSON from one page: crawls url (or uses the html/text you pass), then an LLM pulls out
         what instruction asks for, e.g. 'every product name and price as a list'.
+        not_on_page lists the values that are not written on the page word for word (reformatted, summarised or
+        invented): check those before relying on them.
         On product pages the answer also has structured_data (price, currency, sku, availability, brand) read from the
         page's own markup without a model, with the source of each value: trust it over result when they disagree.
         Reads up to 12,000 chars of page text (menus, headers and footers removed first); longer pages get a truncated_note saying so.
@@ -365,6 +367,9 @@ if _MCP_OK:
             # Bug 15: warn about null/missing fields so callers know the extraction was partial
             null_fields = [k for k, v in parsed.items() if v is None] if isinstance(parsed, dict) else []
             resp = {"result": parsed, **extra}
+            from acs.utils.quoted import unquoted
+            if unseen := await asyncio.to_thread(unquoted, parsed, crawl_html):
+                resp["not_on_page"] = unseen[:50]     # rewritten, summarised or made up: check before relying on them
             if cut_note:
                 resp["truncated_note"] = cut_note
             if isinstance(parsed, dict) and parsed and all(v in (None, "", [], {}) for v in parsed.values()):

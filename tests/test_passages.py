@@ -30,3 +30,11 @@ def test_extract_reads_the_matching_passage_of_a_long_page(monkeypatch):
     TestClient(server.app, base_url="http://127.0.0.1:8900", raise_server_exceptions=False).post(
         "/extract", json={"html": page, "instruction": "how long is the warranty?", "ai_backend": "claude"})
     assert "27 months" in seen.get("prompt", "")
+
+
+def test_values_that_are_not_on_the_page_are_named():
+    from acs.utils.quoted import unquoted
+    html = "<p>Red Kettle costs 1.299,50 € and ships in 2 days</p><a href='/kettle'>buy</a>"
+    right = {"name": "Red Kettle", "price": 1299.5, "shown": "$1299.50", "url": "/kettle", "stock": True}
+    assert unquoted(right, html) == []
+    assert unquoted({"items": [{"name": "Blue Kettle", "price": 999}]}, html) == ["items[0].name", "items[0].price"]
