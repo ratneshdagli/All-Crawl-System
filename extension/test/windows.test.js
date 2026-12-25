@@ -14,7 +14,7 @@ const chrome = {
     create: async ({ windowId, url }) => { const t = tab(windowId, url); setImmediate(() => created(t)); return t; },
     remove: async (id) => { tabs = tabs.filter((t) => t.id !== id); },
     move: async (id, { windowId }) => { tabs.find((t) => t.id === id).windowId = windowId; moved.push(id); },
-    update: async () => {},
+    update: async (id, p) => { const t = tabs.find((x) => x.id === id); if (t) Object.assign(t, p); },
     onCreated: { addListener: (f) => { created = f; } }, onRemoved: { addListener: () => {} },
   },
   windows: {
@@ -33,6 +33,8 @@ const settle = () => new Promise((r) => setTimeout(r, 700));
   const job = await box.openTab("https://site.example/");
   await settle();
   const acs = job.windowId;
+  assert.strictEqual(job.muted, true, "a tab ACS opens makes no sound");
+  assert.ok(!myTab.muted, "the owner's tabs keep theirs");
   assert.notStrictEqual(acs, theirs.id);
   assert.strictEqual(moved.length, 0, "ACS's own tab stays in ACS's window");
 
@@ -42,6 +44,7 @@ const settle = () => new Promise((r) => setTimeout(r, 700));
 
   const link = tab(acs, "https://pypi.org/"); created(link); await settle();
   assert.strictEqual(link.windowId, theirs.id, "a link that landed in ACS's window moves to the owner's");
+  assert.ok(!link.muted, "and is not muted");
 
   const popup = tab(acs, "https://ad.example/", job.id); created(popup); await settle();
   assert.ok(minimized.includes(acs) && popup.windowId === acs, "a popup from an ACS page is still minimized");

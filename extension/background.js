@@ -81,6 +81,8 @@ async function owned() {
 async function own(tabId, yes = true) {
   const s = await owned();
   if (yes) s.add(tabId); else if (!s.delete(tabId)) return;
+  // ACS's tabs make no sound (a video page starts playing by itself); a tab handed back to the owner gets it back
+  chrome.tabs.update(tabId, { muted: yes })?.catch?.(() => {});
   await chrome.storage.session.set({ acsOwned: [...s] }).catch(() => {});
 }
 let acsWindowFinding = null;
