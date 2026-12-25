@@ -258,7 +258,7 @@ ACS runs several of these inside it, so their limits are partly its limits.
 | `crawl_batch` | `POST /crawl/batch` | Many URLs in parallel, within a size budget that fits an agent's context |
 | `search` | `POST /search` | Web search: SearXNG, falling back to DuckDuckGo, then Bing. `kind="video"` searches YouTube itself and returns channel, length and views |
 | `research` | `POST /research` | Search, then read the top results in parallel. `mode="answer"` writes a short answer from those pages only, with [1] [2] citations |
-| `extract` | `POST /extract` | Structured JSON from a page, described in plain words ("all product names and prices") |
+| `extract` | `POST /extract` | Structured JSON from a page, described in plain words ("all product names and prices"). Values not written on the page are listed in `not_on_page` |
 | `download` | `POST /download` | A file, a video or MP3 from about 1,800 sites (yt-dlp), or a full transcript |
 | `screenshot` | `POST /crawl` (`task=screenshot`) | A PNG of the page, desktop or mobile |
 | `page_metrics` | `POST /crawl` (`task=metrics`) | SEO and performance data: titles, headings, images, structured data, page weight, request count |
