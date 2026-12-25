@@ -15,7 +15,7 @@ from typing import Dict, List, Optional
 
 from cachetools import TTLCache
 
-from acs import offload
+from acs import offload, reader
 from acs.models import CrawlRequest, CrawlResult, WRITE_ACTIONS
 from acs.utils import injection
 from acs.utils.content import MAX_PAGE_BYTES, TOO_LARGE
@@ -358,7 +358,7 @@ async def _route(req: CrawlRequest) -> CrawlResult:
                 result = result.model_copy(update={"agent_warning": note})
         # H2: post-process for text/markdown regardless of force_layer
         # (skip only for layers that already return processed text: jina, trafilatura)
-        _already_processed = result.layer in ("jina", "trafilatura") or "+trafilatura" in (result.layer or "") or "+markdown" in (result.layer or "")
+        _already_processed = result.layer in ("jina", "trafilatura") or "+trafilatura" in (result.layer or "") or "+markdown" in (result.layer or "") or "+reader" in (result.layer or "")
         if not req.main_content and req.task in ("text", "markdown") and result.html and not _already_processed:
             result = await asyncio.to_thread(_whole_page, result, req.task == "markdown")
         elif req.task == "text" and result.html and not _already_processed:
@@ -452,11 +452,11 @@ _RELATIVE_LINK = re.compile(r"\]\((?![a-z][a-z0-9+.-]*:|#)([^)\s]+)", re.I)
 _BASE = re.compile(r"""<base\b[^>]*\bhref=["']([^"']+)""", re.I)
 
 
-def _to_markdown(source: str, html: str, url: str) -> str:
+def _to_markdown(source: str, html: str, url: str, **options) -> str:
     """markdownify, then make links absolute (a reader of the answer cannot resolve "/about") and drop images that
     are inline data: tens of thousands of characters that say nothing."""
     from markdownify import markdownify
-    md = markdownify(_INVISIBLE.sub(" ", source), heading_style="ATX")
+    md = markdownify(_INVISIBLE.sub(" ", source), heading_style="ATX", **options)
     base = _BASE.search(html)
     try:
         base = urljoin(url, base[1]) if base else url
@@ -503,7 +503,37 @@ def _without_consent(html: str) -> str:
     return lxml.html.tostring(tree, encoding="unicode") if dropped else html
 
 
+# below this the reader says so: its pages rated under 0.6 really scored 0.49 (word F1) in cross-validation
+UNSURE = 0.6
+
+
+def _read(result: CrawlResult, markdown: bool) -> Optional[CrawlResult]:
+    """The page as the reader sees it (acs/reader.py). None when it finds nothing, so the older extractor gets a turn."""
+    try:
+        page = reader.read(result.html, result.url)
+        if not any(page["chosen"]):
+            return None
+        options = {} if markdown else {"strip": ["strong", "b", "em", "i"], "escape_asterisks": False,
+                                       "escape_underscores": False}
+        out = _to_markdown(reader.view(page, page["chosen"]), result.html, result.url, **options)
+        out = re.sub(r"\n{3,}", "\n\n", out if markdown else re.sub(r"(?m)^#{1,6} ", "", out))
+        if not out:
+            return None
+        upd = {"html": out, "layer": result.layer + "+reader"}
+        if page["confidence"] < UNSURE:
+            upd["content_confidence"] = "low"
+            upd["escalation_log"] = list(result.escalation_log or []) + [
+                f"reader: unsure which parts of this page are its content (expected quality {page['confidence']:.2f}); "
+                "main_content=false returns everything"]
+        return result.model_copy(update=upd)
+    except Exception:
+        logging.getLogger("acs.router").warning("reader failed on %s", result.url, exc_info=True)
+        return None
+
+
 def _postprocess_text(result: CrawlResult, article: bool = False) -> CrawlResult:
+    if not article and (read := _read(result, False)):      # article=True keeps its older, narrower meaning
+        return read
     try:
         import trafilatura, re
         text = trafilatura.extract(_without_consent(result.html), include_links=True, include_images=False,
@@ -536,6 +566,8 @@ def _postprocess_text(result: CrawlResult, article: bool = False) -> CrawlResult
 
 
 def _postprocess_markdown(result: CrawlResult, article: bool = False) -> CrawlResult:
+    if not article and (read := _read(result, True)):      # article=True keeps its older, narrower meaning
+        return read
     try:
         # Main content only (no menus / language lists / footers); whole-page markdownify is the fallback.
         import trafilatura

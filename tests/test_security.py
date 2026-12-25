@@ -139,6 +139,7 @@ def test_text_returns_whole_thread_when_main_content_keeps_only_first_post(monke
     posts = "".join(f"<div class='post'><p>Post number {i}: " + "words about the split voice " * 25 + "</p></div>" for i in range(12))
     html = f"<body><nav>menu</nav><main>{posts}</main></body>"
     monkeypatch.setattr(trafilatura, "extract", lambda *a, **k: "Post number 0: first post only")
+    monkeypatch.setattr(router, "_read", lambda *a: None)      # the older path, used when the reader finds nothing
     r = router._postprocess_text(CrawlResult(url="https://x.test/t", task="text", success=True, layer="curl_cffi", html=html))
     assert "Post number 11" in r.html and r.layer.endswith("+visible_text") and r.escalation_log
 

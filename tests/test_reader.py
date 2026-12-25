@@ -1,0 +1,36 @@
+from acs import reader, router
+from acs.models import CrawlResult
+
+PAGE = ("<title>t</title><body><nav><ul><li><a href=/a>Home</a></li> | <li><a href=/b>About us</a></li></ul></nav>"
+        "<main><h1>Cats</h1><p>Cats sleep for <a href=/sleep>sixteen hours</a> a day, which is more than most animals.</p>"
+        "<ul><li>They purr when content and sometimes when hurt.</li></ul>"
+        "<table><tr><th>Breed</th><th>Weight</th></tr><tr><td>Siamese</td><td>4 kg</td></tr></table>"
+        "<pre>a = 1\nb = 2</pre></main><footer>Copyright 2026 Example Ltd. All rights reserved.</footer></body>")
+
+
+def _page(html, task):
+    return CrawlResult(url="https://example.com/cats", task=task, success=True, layer="httpx", html=html)
+
+
+def test_markdown_keeps_links_tables_and_code_and_drops_menus():
+    got = router._postprocess_markdown(_page(PAGE, "markdown"))
+    assert got.layer == "httpx+reader"
+    assert "[sixteen hours](https://example.com/sleep)" in got.html and "| Siamese | 4 kg |" in got.html
+    assert "a = 1\nb = 2" in got.html and got.html.startswith("# Cats")
+    assert "About us" not in got.html and "Copyright" not in got.html and "|\n\n|" not in got.html
+
+
+def test_text_has_no_heading_marks_and_keeps_every_post():
+    posts = "".join(f"<div class='post'><p>Post number {i}: " + "words about the split voice " * 25 + "</p></div>"
+                    for i in range(12))
+    got = router._postprocess_text(_page(f"<body><nav>menu</nav><main><h2>Voices</h2>{posts}</main></body>", "text"))
+    assert "Post number 11" in got.html and "## " not in got.html and "menu" not in got.html
+
+
+def test_blocks_and_their_places_line_up():
+    d = reader.describe(PAGE, "https://example.com/cats", keep=True)
+    assert len(d["texts"]) == len(d["pieces"]) == len(d["X"]) and all(len(x) == len(d["X"][0]) for x in d["X"])
+
+
+def test_nothing_to_read_leaves_the_page_to_the_older_path():
+    assert router._read(_page("<html><body><script>var a=1;</script></body></html>", "text"), False) is None
