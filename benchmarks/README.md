@@ -93,6 +93,26 @@ are F1 on the other half, 69 pages, 2026-12-25:
 
 Diffbot and Zyte are paid services that use models; their rows are the outputs that repository publishes.
 
+## Answering questions from the web: cloro's benchmark (not ours)
+
+`searchqa/run.py` plugs ACS into [cloro's web search benchmark](https://github.com/cloro-dev/web-search-api-benchmark)
+(MIT): SimpleQA questions, one search each, their reader and grader (Claude Haiku). First 100 questions, one run,
+2026-12-25, with the version before the change below:
+
+| Tool | Correct | Correct when it answered | Median time |
+|---|---|---|---|
+| `search` (engine snippets) | 67% | 94.4% | 1.1 s |
+| `research` (page text) | 65% | 98.5% | 18 s |
+
+Most misses were "not found": `research` kept the first 4,000 characters of each page, and the answer was further down.
+It now returns the page's opening plus the passages that match the query. `searchqa/paired.py` compares the two on
+identical saved pages (live reruns differ by more than the change does), on questions the method was not tried on:
+
+| Same pages, 4,000 characters each | Answer is in the returned text (192 questions) | Correct (100 questions) |
+|---|---|---|
+| First 4,000 characters | 118 | 63% |
+| Matching passages | 146 (149 is the most possible) | 73% |
+
 ## scrapingbench (not ours)
 
 [scrapingbench](https://github.com/opencoredev/scraping-bench), 2026-12-24, its model-free "answer was returned" score.

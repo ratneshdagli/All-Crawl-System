@@ -393,7 +393,8 @@ if _MCP_OK:
               pages, citing them [1], [2]... (field `answer`, list in `citations`).
         task: page content format: "text" (clean article text), "markdown", or "html" (raw).
         Crawled pages come first; hits that could not be crawled keep their search snippet (crawled=false).
-        per_page_chars: max chars of content per page (0 = unlimited).
+        per_page_chars: max chars of content per page (0 = unlimited). A longer page gives its opening plus the
+        passages matching the query, with [...] where text was left out (task="html": just the start).
         For structured JSON from one page use extract(); for many URLs use crawl_batch()."""
         from acs import research as _rs
         return await _rs.research(query, language=language, max_results=max_results, task=task,

@@ -5,7 +5,9 @@ Used by both the REST server and the MCP tools, so they behave the same.
 import asyncio
 import base64
 import html as _html
+import math
 import re
+from collections import Counter
 from urllib.parse import parse_qs, quote_plus, unquote, urlparse
 
 from cachetools import TTLCache
@@ -220,6 +222,42 @@ async def _crawl(url: str, task: str, stealth: str, timeout: float):
         return e
 
 
+def _best_passages(text: str, query: str, limit: int) -> str:
+    """At most `limit` characters of a long page: its opening, then the passages that best match the query (BM25),
+    in page order, with "[...]" where text was left out. A page that shares no word with the query keeps its start."""
+    if not limit or len(text) <= limit:
+        return text
+    def words(s):
+        return [w.rstrip("s") or w for w in re.findall(r"\w{2,}", s.lower()) if w not in _FILLER]
+    size = max(limit // 8, 100)
+    chunks = [""]
+    for line in text.split("\n"):
+        for piece in (line[i:i + size] for i in range(0, len(line) or 1, size)):
+            if chunks[-1] and len(chunks[-1]) + len(piece) >= size:
+                chunks.append(piece)
+            else:
+                chunks[-1] += ("\n" if chunks[-1] else "") + piece
+    bags = [Counter(words(c)) for c in chunks]
+    mean = sum(sum(b.values()) for b in bags) / len(bags) or 1
+    idf = {w: math.log(1 + (len(bags) - n + 0.5) / (n + 0.5))
+           for w in set(words(query)) if (n := sum(w in b for b in bags))}
+    if not idf:
+        return text[:limit]
+    def score(b):
+        norm = 1.5 * (0.25 + 0.75 * sum(b.values()) / mean)
+        return sum(v * b[w] * 2.5 / (b[w] + norm) for w, v in idf.items() if w in b)
+    picked, used = set(), 0
+    for i in [*range(min(2, len(chunks))), *sorted(range(len(chunks)), key=lambda i: -score(bags[i]))]:     # first two: title and lead
+        if i not in picked and used + len(chunks[i]) + 7 <= limit:
+            picked.add(i)
+            used += len(chunks[i]) + 7                            # 7: the gap marker
+    out, last = [], -1
+    for i in sorted(picked):
+        out.append(("[...]\n" if i != last + 1 else "") + chunks[i])
+        last = i
+    return "\n".join(out)[:limit]
+
+
 async def research(query: str, language: str = "en", max_results: int = 5, task: str = "text",
                    stealth: str = "auto", per_page_chars: int = 4000, mode: str = "pages",
                    page_timeout: float = 90) -> dict:
@@ -238,12 +276,14 @@ async def research(query: str, language: str = "en", max_results: int = 5, task:
                    else str(cr) if isinstance(cr, Exception) else cr.error)
             failed.append({**h, "crawled": False, "content": h.get("content", ""), "layer": None, "error": err})
             continue
-        content = cr.html[:per_page_chars] if per_page_chars else cr.html
+        content = (cr.html[:per_page_chars or None] if task == "html"
+                   else _best_passages(cr.html, query, per_page_chars))
         if str(h.get("source", "")).startswith("lookup:"):     # the fact first: a package page may bury it
             content = h["content"] + "\n\n" + content
         row = {**h, "crawled": True, "content": content, "layer": cr.layer, "error": None}
         if per_page_chars and len(cr.html) > per_page_chars:
-            row["truncated_note"] = (f"CUT OFF: {len(content):,} of {len(cr.html):,} characters. For the whole page "
+            row["truncated_note"] = (f"CUT OFF: {len(content):,} of {len(cr.html):,} characters"
+                                     f"{'' if task == 'html' else ' (the parts matching the query)'}. For the whole page "
                                      f"call crawl(url='{h['url']}', max_html_chars=0).")
         ok.append(row)
     results = (ok + failed)[:max_results]   # crawled pages first; snippets fill the gap
@@ -253,7 +293,8 @@ async def research(query: str, language: str = "en", max_results: int = 5, task:
     if mode == "answer" and results:
         sources = []
         for i, r in enumerate(results, 1):
-            text = re.sub(r"\s+", " ", _clean(r["content"]) if task == "html" else r["content"])[:3000]
+            text = re.sub(r"\s+", " ", _clean(r["content"]) if task == "html" else r["content"])
+            text = _best_passages(text, query, 3000)
             sources.append(f"[{i}] {r['title']} ({r['url']})\n{text}")
         prompt = ("Answer the question using ONLY the numbered sources below. Cite every claim with its "
                   "source number like [1] or [2][3]. If the sources do not answer it, or disagree, say so. "

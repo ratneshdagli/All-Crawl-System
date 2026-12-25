@@ -8,7 +8,7 @@ Every MCP tool, what tests it, and whether anyone outside this project wrote tha
 | `crawl` | WCXB, Scrapinghub, WebMainBench, LexBench, scrape-evals, the 806-page public set, the protected set, scrapingbench scrape, opendataloader-bench (PDF) | India list | |
 | `crawl_batch` | scrapingbench crawl | | throughput against crawler frameworks |
 | `discover_endpoints` | scrapingbench map | `services.py` | quality of the hidden API list |
-| `search`, `research` | scrapingbench search (we do badly) | | |
+| `search`, `research` | cloro SimpleQA (67% / 73%, see README); scrapingbench search (we do badly) | | |
 | `browser` | browser-benchmark (BeLazy167) | `browser/run.py`, 24 tasks | agent tasks that need a model |
 | `screenshot`, `page_metrics`, `download`, `social` | none found | `services.py` | |
 | `health`, `clear_cookies` | none | unit tests | |
