@@ -1,0 +1,337 @@
+category,content_length,engine,error,final_layer,i,id,latency_ms,pass,passed,request_ok,status,url
+developer_portal,49205,acs,,agent_reach,1,webfetch--live-016-navigation-menu,2914,1,True,True,200,https://github.com/openai/openai-python
+developer_portal,349636,acs,,curl_cffi,2,webfetch--stable-browser-use-readme,2822,1,True,True,200,https://github.com/browser-use/browser-use/blob/2b1f9d377999a59fe7627c1a5aa88c12aa42e11f/README.md
+risk_control,125764,acs,,scrapling,0,access-restrictions--risk-diverse-230,12175,1,True,True,200,https://scioly.org/wiki/Help:Getting_started
+popular_site,257149,acs,,playwright,4,popular-sites--china-homepage-053-sohu-com,8805,1,False,True,200,https://sohu.com/
+article,9280,acs,,curl_cffi,5,articles--article-029,674,1,True,True,200,https://www.paulgraham.com/writes.html
+technical_documentation,90089,acs,,curl_cffi,6,webfetch--live-021-python-common-pathname-manipulations,717,1,True,True,200,https://docs.python.org/3/library/os.path.html
+popular_site,0,acs,"All layers exhausted: the page was too slow (curl_cffi:error, scrapling:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,3,popular-sites--china-homepage-028-weibo-com,30449,1,False,False,,https://weibo.com/
+video,683,acs,,curl_cffi,8,webfetch--video-03,334,1,False,True,200,https://mdn.github.io/learning-area/html/multimedia-and-embedding/video-and-audio-content/extra-video-features.html
+article,102111,acs,,curl_cffi,9,articles--article-068,1820,1,False,True,200,https://alistapart.com/article/responsive-web-design/?no_head=1
+Dynamic websites,25684,acs,,curl_cffi,10,dynamic-content--replacement-en-syncfusion-filtering,764,1,True,True,200,https://ej2.syncfusion.com/react/demos/grid/filtering/
+popular_site,391346,acs,,curl_cffi,11,popular-sites--china-homepage-081-elsevier-com,866,1,False,True,200,https://www.elsevier.com/en-us
+image,1473503,acs,,curl_cffi,12,webfetch--image-04,3795,1,False,True,200,https://en.wikipedia.org/wiki/Apollo_11
+article,0,acs,"All layers exhausted: the page was too slow (curl_cffi:error, scrapling:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,7,articles--article-107,30473,1,False,False,,https://weibo.com/2/detail/5355734640363402
+framework_documentation,306557,acs,,scrapling,13,webfetch--stable-wcag21-recommendation,12960,1,True,True,200,https://www.w3.org/TR/2018/REC-WCAG21-20180605/
+document,64941,acs,,pdf,15,webfetch--document-02,7926,1,True,True,200,https://arxiv.org/pdf/1810.04805
+image,277614,acs,,curl_cffi,16,webfetch--image-nasa-article,1785,1,False,True,200,https://www.nasa.gov/image-article/historic-engines-take-their-place-on-artemis-iii/
+risk_control,82979,acs,,scrapling,14,access-restrictions--risk-diverse-238,14723,1,True,True,200,https://forum.egosoft.com/app.php/help/faq
+global_homepage,425748,acs,,curl_cffi,17,popular-sites--global-homepage-038-samsung-com,1100,1,False,True,200,https://www.samsung.com/us/
+global_homepage,266664,acs,,curl_cffi,18,popular-sites--global-homepage-008-whatsapp-com,1019,1,False,True,200,https://whatsapp.com/
+dynamic_content,151967,acs,,curl_cffi,20,dynamic-content--dynamic-095-joyn-home,739,1,False,True,200,https://www.joyn.de/
+article,38785,acs,,crawl4ai,21,articles--article-039,20129,1,False,True,200,https://x.com/browser_use/with_replies
+encyclopedia,640854,acs,,curl_cffi,22,webfetch--live-043-syntax,1912,1,False,True,200,https://en.wikipedia.org/wiki/Cascading_Style_Sheets
+framework_documentation,114092,acs,,curl_cffi,23,webfetch--live-026-getting-started,4530,1,False,True,200,https://vuejs.org/guide/introduction.html
+vendor_documentation,269914,acs,,curl_cffi,24,webfetch--live-025-api-reference,452,1,True,True,200,https://docs.tavily.com/documentation/api-reference/endpoint/extract
+global_homepage,164073,acs,,curl_cffi,25,popular-sites--global-homepage-041-discord-com,246,1,False,True,200,https://discord.com/
+article,0,acs,"All layers exhausted: the page was too slow (curl_cffi:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,19,articles--article-022,30012,1,False,False,,https://developer.aliyun.com/article/659453
+article,63995,acs,,curl_cffi,27,articles--article-017,594,1,True,True,200,https://www.thepaper.cn/newsDetail_forward_26223402
+popular_site,347582,acs,,curl_cffi,28,popular-sites--global-homepage-005-chatgpt-com--replacement-chatgpt-pricing,873,1,True,True,200,https://chatgpt.com/pricing/
+dynamic_content,143825,acs,,curl_cffi,29,dynamic-content--dynamic-017-en-stable-eui-table,474,1,False,True,200,https://eui.elastic.co/docs/components/tables/basic/
+framework_documentation,154162,acs,,curl_cffi,30,webfetch--live-027-sponsors,469,1,True,True,200,https://fastapi.tiangolo.com/
+global_homepage,350359,acs,,playwright,31,popular-sites--global-homepage-001-google-com,5245,1,False,True,200,https://www.google.com/?hl=en
+global_homepage,2696631,acs,,playwright,26,popular-sites--global-homepage-072-rakuten-co-jp,34118,1,False,True,200,https://rakuten.co.jp/
+global_homepage,0,acs,"All layers exhausted: the page was too slow (curl_cffi:error, scrapling:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,32,popular-sites--global-homepage-018-baidu-com,30497,1,False,False,,https://baidu.com/
+popular_site,1056270,acs,,curl_cffi,34,popular-sites--challenge-10-justwatch,697,1,False,True,200,https://www.justwatch.com/us/tv-shows
+global_homepage,561169,acs,,playwright,33,popular-sites--global-homepage-030-weather-com,6908,1,False,True,200,https://weather.com/
+global_homepage,72914,acs,"All layers exhausted: the page was too slow (curl_cffi:blocked, scrapling:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,35,popular-sites--global-homepage-085-douyin-com,31010,1,False,False,200,https://douyin.com/
+popular_site,104736,acs,"All layers exhausted: the page was too slow (curl_cffi:shell, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,36,popular-sites--china-homepage-045-tmall-com,30458,1,False,False,200,https://tmall.com/
+risk_control,53353,acs,,scrapling,37,access-restrictions--risk-diverse-036,11115,1,False,True,200,https://openwrt.org/start
+article,117933,acs,,curl_cffi,39,articles--article-019,3396,1,True,True,200,https://www3.jianshu.com/p/4fad54d5b510
+developer_portal,22401,acs,,agent_reach,40,webfetch--live-019-navigation-menu,2182,1,False,True,200,https://github.com/fastapi/fastapi
+dynamic_content,302157,acs,,playwright,41,dynamic-content--dynamic-061-061-juejin-ranking,6898,1,True,True,200,https://juejin.cn/
+article,105620,acs,,curl_cffi,42,articles--article-082,1168,1,False,True,200,https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3001718
+article,85824,acs,"All layers exhausted: the page was too slow (crawl4ai:blocked, camoufox:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,38,articles--article-038,30011,1,False,False,200,https://x.com/browser_use
+vendor_documentation,231906,acs,,scrapling,43,webfetch--stable-xml10-recommendation,12155,1,False,True,200,https://www.w3.org/TR/2008/REC-xml-20081126/
+popular_site,797140,acs,,curl_cffi,45,popular-sites--china-homepage-046-wedoany-com,5105,1,False,True,200,https://wedoany.com/
+listing,50368,acs,,curl_cffi,46,webfetch--live-038-mystery,1208,1,False,True,200,https://books.toscrape.com/catalogue/category/books/mystery_3/index.html
+global_homepage,7239339,acs,,curl_cffi,47,popular-sites--global-homepage-080-cnn-com,3071,1,False,True,200,https://cnn.com/
+risk_control,143488,acs,,scrapling,44,access-restrictions--risk-diverse-248,18086,1,False,True,200,https://theglobaleuropean.com/
+technical_documentation,192947,acs,,curl_cffi,49,webfetch--live-075-python-logging-documentation,995,1,True,True,200,https://docs.python.org/3/library/logging.html
+technical_documentation,600981,acs,,curl_cffi,50,webfetch--live-008-service,1312,1,True,True,200,https://kubernetes.io/docs/concepts/services-networking/service/
+article,31238,acs,,curl_cffi,48,articles--article-063,4827,1,True,True,200,https://about.geekpark.net/7-things-we-learned-from-1-000-conversations-with-ai-founders/
+technical_documentation,314760,acs,,curl_cffi,52,webfetch--live-074-python-sqlite3-documentation,1948,1,True,True,200,https://docs.python.org/3/library/sqlite3.html
+global_homepage,659402,acs,,curl_cffi,53,popular-sites--global-homepage-062-bbc-com,1139,1,False,True,200,https://bbc.com/
+dynamic_content,173443,acs,,curl_cffi,54,dynamic-content--dynamic-036-yonhap-home,1144,1,False,True,200,https://www.yna.co.kr/
+article,344701,acs,,curl_cffi,51,articles--article-046,5934,1,False,True,200,https://www.infoq.cn/article/d6zsusmd6pydv88qh6gz
+article,47842,acs,,curl_cffi,56,articles--article-035,636,1,True,True,200,https://www.smithsonianmag.com/science-nature/the-mimic-octopus-34059594/
+risk_control,49943,acs,,scrapling,57,access-restrictions--risk-diverse-104,13191,1,True,True,200,https://dev.sanctum.geek.nz/
+article,116821,acs,,curl_cffi,58,articles--article-054,739,1,True,True,200,https://github.blog/engineering/how-we-scaled-github-api-sharded-replicated-rate-limiter-redis/
+dynamic_content,450773,acs,,scrapling,55,dynamic-content--dynamic-052-bilibili-com-v,15842,1,False,True,200,https://www.bilibili.com/v/popular/all/
+popular_site,185999,acs,,curl_cffi,59,popular-sites--china-homepage-067-alibaba-com,1985,1,False,True,200,https://alibaba.com/
+technical_documentation,99569,acs,,curl_cffi,61,webfetch--live-081-python-csv-documentation,603,1,True,True,200,https://docs.python.org/3/library/csv.html
+image,132282,acs,,playwright,62,webfetch--image-w3-trulli,4562,1,False,True,200,https://www.w3schools.com/html/tryit.asp?filename=tryhtml_images_trulli
+javascript_rendering,12869,acs,,playwright,63,dynamic-content--quotes-js-page-2,6097,1,False,True,200,https://quotes.toscrape.com/js/page/2/
+risk_control,75224,acs,,scrapling,60,access-restrictions--risk-diverse-049,13318,1,False,True,200,https://www.archlinux32.org/packages/
+article,18997,acs,,curl_cffi,64,articles--article-044,893,1,True,True,200,https://www.xueqiu.com/2245748859/383327076
+dynamic_content,109417,acs,,curl_cffi,65,dynamic-content--dynamic-062-zh-sspai-home,2171,1,False,True,200,https://sspai.com/
+video,568,acs,,agent_reach,66,webfetch--video-09,9426,1,True,True,200,https://www.youtube.com/watch?v=jNQXAC9IVRw
+risk_control,16337,acs,,scrapling,68,access-restrictions--risk-diverse-170,10815,1,True,True,200,https://git.linkpuff.me/
+global_homepage,178378,acs,,curl_cffi,69,popular-sites--global-homepage-028-microsoft-com,345,1,False,True,200,https://microsoft.com/
+popular_site,246872,acs,,curl_cffi,70,popular-sites--china-homepage-029-360-com,5344,1,False,True,200,https://360.com/
+Dynamic websites,190631,acs,,playwright,71,dynamic-content--replacement-zh-ant-form,5150,1,False,True,200,https://procomponents.ant.design/components/form
+global_homepage,0,acs,"All layers exhausted: the page was too slow (curl_cffi:error, scrapling:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,67,popular-sites--global-homepage-084-qq-com,30594,1,False,False,,https://qq.com/
+developer_portal,21869,acs,,agent_reach,73,webfetch--github-repository,2754,1,False,True,200,https://github.com/lexmount/moli
+technical_documentation,152132,acs,,curl_cffi,74,webfetch--live-046-file-api,1463,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/File_API
+article,50908,acs,,curl_cffi,75,articles--article-087,922,1,True,True,200,https://go.dev/blog/context
+global_homepage,334488,acs,,curl_cffi,76,popular-sites--global-homepage-023-cloud-microsoft,1111,1,False,True,200,https://cloud.microsoft/
+web_standard,1854119,acs,,curl_cffi,77,webfetch--live-029-fetch,6995,1,False,True,200,https://fetch.spec.whatwg.org/
+risk_control,24600,acs,,scrapling,72,access-restrictions--risk-diverse-204,15196,1,True,True,200,https://reactos.org/wiki/ReactOS
+article,4447538,acs,,curl_cffi,78,articles--article-001,3823,1,True,True,200,https://mp.weixin.qq.com/s/BcV3-3glmdsVF--fpPRU2g
+risk_control,28809,acs,,scrapling,79,access-restrictions--risk-diverse-216,15841,1,True,True,200,https://docs.fedoraproject.org/en-US/beginners-guide/
+popular_site,649916,acs,,scrapling,80,popular-sites--china-homepage-083-grok-com,17092,1,False,True,200,https://grok.com/
+document,2855,acs,,pdf,82,webfetch--document-06,512,1,True,True,200,https://pdfobject.com/pdf/sample.pdf
+article,347686,acs,,playwright,83,articles--article-014,7075,1,False,True,200,https://juejin.cn/post/6844903734036676622
+dynamic_content,275252,acs,,curl_cffi,84,dynamic-content--dynamic-032-032-primeng-basic-virtualscroller,2709,1,False,True,200,https://primeng.dev/virtualscroller
+table_structure,512476,acs,,playwright,85,webfetch--html-table,6519,1,False,True,200,https://www.w3schools.com/html/html_tables.asp
+global_homepage,3911644,acs,,scrapling,81,popular-sites--global-homepage-027-dzen-ru,26369,1,False,True,200,https://dzen.ru/
+dynamic_content,39024,acs,,playwright,86,dynamic-content--dynamic-046-en-real-hn-algolia,5699,1,True,True,200,https://hn.algolia.com/?dateRange=all&page=0&prefix=true&query=javascript&sort=byPopularity&type=story
+popular_site,119855,acs,,playwright,87,popular-sites--challenge-04,10100,1,False,True,200,https://www.zhihu.com/knowledge-plan/hot-question/hot/1000001/week
+dynamic_content,232748,acs,,playwright,89,dynamic-content--dynamic-105-blueprint-docs,5574,1,True,True,200,https://blueprintjs.com/docs/
+framework_documentation,267458,acs,,curl_cffi,90,webfetch--live-028-getting-started-with-rails,2410,1,True,True,200,https://guides.rubyonrails.org/getting_started.html
+developer_portal,697317,acs,,curl_cffi,91,webfetch--stable-nodejs-readme,2202,1,False,True,200,https://github.com/nodejs/node/blob/2987a5965f1f5c6d9f0023406389c57002e63629/README.md
+article,8504,acs,"All layers exhausted: the page was too slow (curl_cffi:shell, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,88,articles--article-049,31148,1,False,False,200,https://www.oschina.net/news/313870
+article,105905,acs,,scrapling,92,articles--article-102,26092,1,False,True,200,https://www.xueqiu.com/1247347556/412864128
+article,1408283,acs,,curl_cffi,94,articles--article-028,2422,1,True,True,200,https://note.com/ai_gpt_take/n/n85e2a2b98456
+developer_portal,1086781,acs,,curl_cffi,95,webfetch--stable-openclaw-readme,1965,1,True,True,200,https://github.com/openclaw/openclaw/blob/d662d5753720e9e700fb49c1f76fb4bfc21c4c04/README.md
+global_homepage,1468,acs,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:timeout). Next: crawl(url='https://nytimes.com/', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot checks",,93,popular-sites--global-homepage-045-nytimes-com,30141,1,False,False,403,https://nytimes.com/
+global_homepage,214633,acs,,curl_cffi,97,popular-sites--global-homepage-087-instructure-com,445,1,False,True,200,https://instructure.com/
+risk_control,14176,acs,,scrapling,96,access-restrictions--risk-diverse-202,11935,1,True,True,200,https://dev.haiku-os.org/wiki/TracGuide
+global_homepage,251959,acs,,curl_cffi,98,popular-sites--global-homepage-056-apple-com,389,1,False,True,200,https://apple.com/
+article,123038,acs,,curl_cffi,99,articles--article-065,529,1,True,True,200,https://www.freecodecamp.org/news/learn-css-grid-by-building-5-layouts
+developer_portal,49205,acs_full,,agent_reach,1,webfetch--live-016-navigation-menu,1993,1,True,True,200,https://github.com/openai/openai-python
+developer_portal,349638,acs_full,,curl_cffi,2,webfetch--stable-browser-use-readme,2297,1,True,True,200,https://github.com/browser-use/browser-use/blob/2b1f9d377999a59fe7627c1a5aa88c12aa42e11f/README.md
+risk_control,125764,acs_full,,scrapling,0,access-restrictions--risk-diverse-230,10948,1,True,True,200,https://scioly.org/wiki/Help:Getting_started
+popular_site,251831,acs_full,,playwright,4,popular-sites--china-homepage-053-sohu-com,8076,1,False,True,200,https://sohu.com/
+article,9282,acs_full,,curl_cffi,5,articles--article-029,1045,1,True,True,200,https://www.paulgraham.com/writes.html
+technical_documentation,90089,acs_full,,curl_cffi,6,webfetch--live-021-python-common-pathname-manipulations,688,1,True,True,200,https://docs.python.org/3/library/os.path.html
+popular_site,0,acs_full,"All layers exhausted: the page was too slow (curl_cffi:error, scrapling:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,3,popular-sites--china-homepage-028-weibo-com,30366,1,False,False,,https://weibo.com/
+video,683,acs_full,,curl_cffi,8,webfetch--video-03,305,1,False,True,200,https://mdn.github.io/learning-area/html/multimedia-and-embedding/video-and-audio-content/extra-video-features.html
+article,102111,acs_full,,curl_cffi,9,articles--article-068,202,1,True,True,200,https://alistapart.com/article/responsive-web-design/?no_head=1
+Dynamic websites,25684,acs_full,,curl_cffi,10,dynamic-content--replacement-en-syncfusion-filtering,1059,1,True,True,200,https://ej2.syncfusion.com/react/demos/grid/filtering/
+popular_site,391346,acs_full,,curl_cffi,11,popular-sites--china-homepage-081-elsevier-com,469,1,False,True,200,https://www.elsevier.com/en-us
+image,1473503,acs_full,,curl_cffi,12,webfetch--image-04,2996,1,False,True,200,https://en.wikipedia.org/wiki/Apollo_11
+framework_documentation,306557,acs_full,,scrapling,13,webfetch--stable-wcag21-recommendation,10860,1,True,True,200,https://www.w3.org/TR/2018/REC-WCAG21-20180605/
+article,0,acs_full,"All layers exhausted: the page was too slow (curl_cffi:error, scrapling:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,7,articles--article-107,30518,1,False,False,,https://weibo.com/2/detail/5355734640363402
+document,64939,acs_full,,pdf,15,webfetch--document-02,6130,1,True,True,200,https://arxiv.org/pdf/1810.04805
+image,277614,acs_full,,curl_cffi,16,webfetch--image-nasa-article,355,1,False,True,200,https://www.nasa.gov/image-article/historic-engines-take-their-place-on-artemis-iii/
+global_homepage,425751,acs_full,,curl_cffi,17,popular-sites--global-homepage-038-samsung-com,733,1,False,True,200,https://www.samsung.com/us/
+global_homepage,266762,acs_full,,curl_cffi,18,popular-sites--global-homepage-008-whatsapp-com,975,1,False,True,200,https://whatsapp.com/
+risk_control,82979,acs_full,,scrapling,14,access-restrictions--risk-diverse-238,10885,1,True,True,200,https://forum.egosoft.com/app.php/help/faq
+dynamic_content,151967,acs_full,,curl_cffi,20,dynamic-content--dynamic-095-joyn-home,378,1,False,True,200,https://www.joyn.de/
+article,38785,acs_full,,crawl4ai,21,articles--article-039,16624,1,False,True,200,https://x.com/browser_use/with_replies
+encyclopedia,640854,acs_full,,curl_cffi,22,webfetch--live-043-syntax,1526,1,True,True,200,https://en.wikipedia.org/wiki/Cascading_Style_Sheets
+framework_documentation,114092,acs_full,,curl_cffi,23,webfetch--live-026-getting-started,4182,1,True,True,200,https://vuejs.org/guide/introduction.html
+vendor_documentation,269914,acs_full,,curl_cffi,24,webfetch--live-025-api-reference,356,1,True,True,200,https://docs.tavily.com/documentation/api-reference/endpoint/extract
+global_homepage,164073,acs_full,,curl_cffi,25,popular-sites--global-homepage-041-discord-com,219,1,False,True,200,https://discord.com/
+article,0,acs_full,"All layers exhausted: the page was too slow (curl_cffi:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,19,articles--article-022,30046,1,False,False,,https://developer.aliyun.com/article/659453
+article,63995,acs_full,,curl_cffi,27,articles--article-017,303,1,True,True,200,https://www.thepaper.cn/newsDetail_forward_26223402
+popular_site,347582,acs_full,,curl_cffi,28,popular-sites--global-homepage-005-chatgpt-com--replacement-chatgpt-pricing,958,1,True,True,200,https://chatgpt.com/pricing/
+dynamic_content,143825,acs_full,,curl_cffi,29,dynamic-content--dynamic-017-en-stable-eui-table,239,1,False,True,200,https://eui.elastic.co/docs/components/tables/basic/
+framework_documentation,154162,acs_full,,curl_cffi,30,webfetch--live-027-sponsors,335,1,True,True,200,https://fastapi.tiangolo.com/
+global_homepage,350205,acs_full,,playwright,31,popular-sites--global-homepage-001-google-com,4978,1,False,True,200,https://www.google.com/?hl=en
+global_homepage,2679691,acs_full,,playwright,26,popular-sites--global-homepage-072-rakuten-co-jp,30928,1,False,True,200,https://rakuten.co.jp/
+global_homepage,564735,acs_full,,playwright,33,popular-sites--global-homepage-030-weather-com,5886,1,False,True,200,https://weather.com/
+popular_site,1056270,acs_full,,curl_cffi,34,popular-sites--challenge-10-justwatch,551,1,False,True,200,https://www.justwatch.com/us/tv-shows
+global_homepage,0,acs_full,"All layers exhausted: the page was too slow (curl_cffi:error, scrapling:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,32,popular-sites--global-homepage-018-baidu-com,30619,1,False,False,,https://baidu.com/
+global_homepage,945865,acs_full,,scrapling,35,popular-sites--global-homepage-085-douyin-com,23528,1,False,True,200,https://douyin.com/
+popular_site,0,acs_full,"All layers exhausted: the page was too slow (curl_cffi:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,36,popular-sites--china-homepage-045-tmall-com,30090,1,False,False,,https://tmall.com/
+risk_control,53353,acs_full,,scrapling,37,access-restrictions--risk-diverse-036,10753,1,True,True,200,https://openwrt.org/start
+article,117933,acs_full,,curl_cffi,39,articles--article-019,2023,1,True,True,200,https://www3.jianshu.com/p/4fad54d5b510
+developer_portal,22401,acs_full,,agent_reach,40,webfetch--live-019-navigation-menu,1835,1,True,True,200,https://github.com/fastapi/fastapi
+dynamic_content,301726,acs_full,,playwright,41,dynamic-content--dynamic-061-061-juejin-ranking,6778,1,True,True,200,https://juejin.cn/
+article,105620,acs_full,,curl_cffi,42,articles--article-082,1157,1,False,True,200,https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3001718
+vendor_documentation,231906,acs_full,,scrapling,43,webfetch--stable-xml10-recommendation,10565,1,True,True,200,https://www.w3.org/TR/2008/REC-xml-20081126/
+article,81743,acs_full,"All layers exhausted: the page was too slow (crawl4ai:blocked, camoufox:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,38,articles--article-038,30558,1,False,False,200,https://x.com/browser_use
+risk_control,143801,acs_full,,scrapling,44,access-restrictions--risk-diverse-248,15312,1,False,True,200,https://theglobaleuropean.com/
+listing,50368,acs_full,,curl_cffi,46,webfetch--live-038-mystery,1127,1,True,True,200,https://books.toscrape.com/catalogue/category/books/mystery_3/index.html
+global_homepage,7239327,acs_full,,curl_cffi,47,popular-sites--global-homepage-080-cnn-com,2446,1,False,True,200,https://cnn.com/
+article,31238,acs_full,,curl_cffi,48,articles--article-063,6039,1,True,True,200,https://about.geekpark.net/7-things-we-learned-from-1-000-conversations-with-ai-founders/
+technical_documentation,192947,acs_full,,curl_cffi,49,webfetch--live-075-python-logging-documentation,470,1,True,True,200,https://docs.python.org/3/library/logging.html
+technical_documentation,600981,acs_full,,curl_cffi,50,webfetch--live-008-service,1110,1,True,True,200,https://kubernetes.io/docs/concepts/services-networking/service/
+article,344701,acs_full,,curl_cffi,51,articles--article-046,3772,1,True,True,200,https://www.infoq.cn/article/d6zsusmd6pydv88qh6gz
+technical_documentation,314760,acs_full,,curl_cffi,52,webfetch--live-074-python-sqlite3-documentation,766,1,True,True,200,https://docs.python.org/3/library/sqlite3.html
+global_homepage,659403,acs_full,,curl_cffi,53,popular-sites--global-homepage-062-bbc-com,566,1,False,True,200,https://bbc.com/
+dynamic_content,173244,acs_full,,curl_cffi,54,dynamic-content--dynamic-036-yonhap-home,1198,1,False,True,200,https://www.yna.co.kr/
+popular_site,0,acs_full,"All layers exhausted: the page was too slow (curl_cffi:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,45,popular-sites--china-homepage-046-wedoany-com,30144,1,False,False,,https://wedoany.com/
+article,47842,acs_full,,curl_cffi,56,articles--article-035,515,1,True,True,200,https://www.smithsonianmag.com/science-nature/the-mimic-octopus-34059594/
+dynamic_content,450751,acs_full,,scrapling,55,dynamic-content--dynamic-052-bilibili-com-v,14493,1,False,True,200,https://www.bilibili.com/v/popular/all/
+article,116821,acs_full,,curl_cffi,58,articles--article-054,520,1,True,True,200,https://github.blog/engineering/how-we-scaled-github-api-sharded-replicated-rate-limiter-redis/
+popular_site,184560,acs_full,,curl_cffi,59,popular-sites--china-homepage-067-alibaba-com,1876,1,False,True,200,https://alibaba.com/
+risk_control,49943,acs_full,,scrapling,57,access-restrictions--risk-diverse-104,12013,1,True,True,200,https://dev.sanctum.geek.nz/
+technical_documentation,99569,acs_full,,curl_cffi,61,webfetch--live-081-python-csv-documentation,260,1,True,True,200,https://docs.python.org/3/library/csv.html
+image,134773,acs_full,,playwright,62,webfetch--image-w3-trulli,4081,1,False,True,200,https://www.w3schools.com/html/tryit.asp?filename=tryhtml_images_trulli
+javascript_rendering,12869,acs_full,,playwright,63,dynamic-content--quotes-js-page-2,5842,1,True,True,200,https://quotes.toscrape.com/js/page/2/
+article,18997,acs_full,,curl_cffi,64,articles--article-044,463,1,True,True,200,https://www.xueqiu.com/2245748859/383327076
+risk_control,75224,acs_full,,scrapling,60,access-restrictions--risk-diverse-049,11490,1,True,True,200,https://www.archlinux32.org/packages/
+dynamic_content,109417,acs_full,,curl_cffi,65,dynamic-content--dynamic-062-zh-sspai-home,1464,1,True,True,200,https://sspai.com/
+video,568,acs_full,,agent_reach,66,webfetch--video-09,8572,1,True,True,200,https://www.youtube.com/watch?v=jNQXAC9IVRw
+risk_control,16337,acs_full,,scrapling,68,access-restrictions--risk-diverse-170,10634,1,True,True,200,https://git.linkpuff.me/
+global_homepage,178378,acs_full,,curl_cffi,69,popular-sites--global-homepage-028-microsoft-com,435,1,False,True,200,https://microsoft.com/
+popular_site,246872,acs_full,,curl_cffi,70,popular-sites--china-homepage-029-360-com,3318,1,False,True,200,https://360.com/
+Dynamic websites,190303,acs_full,,playwright,71,dynamic-content--replacement-zh-ant-form,4822,1,False,True,200,https://procomponents.ant.design/components/form
+global_homepage,0,acs_full,"All layers exhausted: the page was too slow (curl_cffi:error, scrapling:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,67,popular-sites--global-homepage-084-qq-com,30766,1,False,False,,https://qq.com/
+developer_portal,21869,acs_full,,agent_reach,73,webfetch--github-repository,3603,1,False,True,200,https://github.com/lexmount/moli
+technical_documentation,152132,acs_full,,curl_cffi,74,webfetch--live-046-file-api,256,1,True,True,200,https://developer.mozilla.org/en-US/docs/Web/API/File_API
+article,50908,acs_full,,curl_cffi,75,articles--article-087,621,1,True,True,200,https://go.dev/blog/context
+global_homepage,331236,acs_full,,curl_cffi,76,popular-sites--global-homepage-023-cloud-microsoft,1020,1,False,True,200,https://cloud.microsoft/
+risk_control,24600,acs_full,,scrapling,72,access-restrictions--risk-diverse-204,10683,1,True,True,200,https://reactos.org/wiki/ReactOS
+article,4447430,acs_full,,curl_cffi,78,articles--article-001,3454,1,True,True,200,https://mp.weixin.qq.com/s/BcV3-3glmdsVF--fpPRU2g
+web_standard,1854119,acs_full,,curl_cffi,77,webfetch--live-029-fetch,7596,1,True,True,200,https://fetch.spec.whatwg.org/
+risk_control,28809,acs_full,,scrapling,79,access-restrictions--risk-diverse-216,18013,1,True,True,200,https://docs.fedoraproject.org/en-US/beginners-guide/
+popular_site,646125,acs_full,,scrapling,80,popular-sites--china-homepage-083-grok-com,16213,1,False,True,200,https://grok.com/
+document,2855,acs_full,,pdf,82,webfetch--document-06,439,1,True,True,200,https://pdfobject.com/pdf/sample.pdf
+article,362463,acs_full,,playwright,83,articles--article-014,6519,1,True,True,200,https://juejin.cn/post/6844903734036676622
+dynamic_content,275252,acs_full,,curl_cffi,84,dynamic-content--dynamic-032-032-primeng-basic-virtualscroller,2379,1,False,True,200,https://primeng.dev/virtualscroller
+table_structure,520893,acs_full,,playwright,85,webfetch--html-table,5790,1,False,True,200,https://www.w3schools.com/html/html_tables.asp
+dynamic_content,39024,acs_full,,playwright,86,dynamic-content--dynamic-046-en-real-hn-algolia,4948,1,True,True,200,https://hn.algolia.com/?dateRange=all&page=0&prefix=true&query=javascript&sort=byPopularity&type=story
+global_homepage,3543555,acs_full,,scrapling,81,popular-sites--global-homepage-027-dzen-ru,23588,1,False,True,200,https://dzen.ru/
+popular_site,118139,acs_full,,playwright,87,popular-sites--challenge-04,10633,1,False,True,200,https://www.zhihu.com/knowledge-plan/hot-question/hot/1000001/week
+dynamic_content,232748,acs_full,,playwright,89,dynamic-content--dynamic-105-blueprint-docs,4807,1,True,True,200,https://blueprintjs.com/docs/
+framework_documentation,267458,acs_full,,curl_cffi,90,webfetch--live-028-getting-started-with-rails,1893,1,True,True,200,https://guides.rubyonrails.org/getting_started.html
+developer_portal,697316,acs_full,,curl_cffi,91,webfetch--stable-nodejs-readme,2052,1,False,True,200,https://github.com/nodejs/node/blob/2987a5965f1f5c6d9f0023406389c57002e63629/README.md
+article,8504,acs_full,"All layers exhausted: the page was too slow (curl_cffi:shell, playwright:timeout). Next: call again with timeout=90, or force_layer='chrome'.",,88,articles--article-049,31145,1,False,False,200,https://www.oschina.net/news/313870
+article,105905,acs_full,,scrapling,92,articles--article-102,25828,1,True,True,200,https://www.xueqiu.com/1247347556/412864128
+article,1408283,acs_full,,curl_cffi,94,articles--article-028,2285,1,True,True,200,https://note.com/ai_gpt_take/n/n85e2a2b98456
+developer_portal,1086772,acs_full,,curl_cffi,95,webfetch--stable-openclaw-readme,1967,1,True,True,200,https://github.com/openclaw/openclaw/blob/d662d5753720e9e700fb49c1f76fb4bfc21c4c04/README.md
+risk_control,14176,acs_full,,scrapling,96,access-restrictions--risk-diverse-202,10998,1,True,True,200,https://dev.haiku-os.org/wiki/TracGuide
+global_homepage,214633,acs_full,,curl_cffi,97,popular-sites--global-homepage-087-instructure-com,333,1,False,True,200,https://instructure.com/
+global_homepage,251959,acs_full,,curl_cffi,98,popular-sites--global-homepage-056-apple-com,322,1,False,True,200,https://apple.com/
+article,123038,acs_full,,curl_cffi,99,articles--article-065,432,1,True,True,200,https://www.freecodecamp.org/news/learn-css-grid-by-building-5-layouts
+global_homepage,1468,acs_full,"All layers exhausted: the site showed a bot check (captcha) to every method tried (curl_cffi:blocked, scrapling:blocked, playwright:blocked, patchright:timeout). Next: crawl(url='https://nytimes.com/', force_layer='chrome', timeout=90) opens it in the user's real Chrome, which passes most bot checks",,93,popular-sites--global-homepage-045-nytimes-com,30110,1,False,False,403,https://nytimes.com/
+risk_control,8005,crawl4ai,,,0,access-restrictions--risk-diverse-230,1385,1,False,True,200,https://scioly.org/wiki/Help:Getting_started
+developer_portal,1004077,crawl4ai,,,1,webfetch--live-016-navigation-menu,3319,1,True,True,200,https://github.com/openai/openai-python
+developer_portal,370683,crawl4ai,,,2,webfetch--stable-browser-use-readme,2659,1,True,True,200,https://github.com/browser-use/browser-use/blob/2b1f9d377999a59fe7627c1a5aa88c12aa42e11f/README.md
+popular_site,221971,crawl4ai,,,4,popular-sites--china-homepage-053-sohu-com,4983,1,False,True,200,https://sohu.com/
+article,9196,crawl4ai,,,5,articles--article-029,2001,1,True,True,200,https://www.paulgraham.com/writes.html
+technical_documentation,95930,crawl4ai,,,6,webfetch--live-021-python-common-pathname-manipulations,746,1,True,True,200,https://docs.python.org/3/library/os.path.html
+popular_site,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:/Users/user\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://weibo.com/
+Call log:
+  - navigating to ""https://weibo.com/"", waiti",,3,popular-sites--china-homepage-028-weibo-com,21189,1,False,False,500,https://weibo.com/
+article,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:/Users/user\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://weibo.com/2/detail/5355734640363402
+Call log:
+  - navigating to ""h",,7,articles--article-107,13054,1,False,False,500,https://weibo.com/2/detail/5355734640363402
+video,666,crawl4ai,,,8,webfetch--video-03,394,1,False,True,200,https://mdn.github.io/learning-area/html/multimedia-and-embedding/video-and-audio-content/extra-video-features.html
+article,109434,crawl4ai,,,9,articles--article-068,914,1,True,True,200,https://alistapart.com/article/responsive-web-design/?no_head=1
+popular_site,44805,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,11,popular-sites--china-homepage-081-elsevier-com,875,1,False,False,403,https://www.elsevier.com/en-us
+Dynamic websites,44126,crawl4ai,,,10,dynamic-content--replacement-en-syncfusion-filtering,3502,1,True,True,200,https://ej2.syncfusion.com/react/demos/grid/filtering/
+image,1731649,crawl4ai,,,12,webfetch--image-04,3444,1,False,True,200,https://en.wikipedia.org/wiki/Apollo_11
+framework_documentation,44998,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,13,webfetch--stable-wcag21-recommendation,2531,1,False,False,403,https://www.w3.org/TR/2018/REC-WCAG21-20180605/
+risk_control,8055,crawl4ai,,,14,access-restrictions--risk-diverse-238,866,1,False,True,200,https://forum.egosoft.com/app.php/help/faq
+document,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:/Users/user\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: Download is starting
+Call log:
+  - navigating to ""https://arxiv.org/pdf/1810.04805"", waiting until ""domcont",,15,webfetch--document-02,171,1,False,False,500,https://arxiv.org/pdf/1810.04805
+image,279014,crawl4ai,,,16,webfetch--image-nasa-article,2460,1,False,True,200,https://www.nasa.gov/image-article/historic-engines-take-their-place-on-artemis-iii/
+global_homepage,1550986,crawl4ai,,,17,popular-sites--global-homepage-038-samsung-com,4566,1,False,True,200,https://www.samsung.com/us/
+global_homepage,296429,crawl4ai,,,18,popular-sites--global-homepage-008-whatsapp-com,3204,1,False,True,200,https://whatsapp.com/
+dynamic_content,155416,crawl4ai,,,20,dynamic-content--dynamic-095-joyn-home,1651,1,False,True,200,https://www.joyn.de/
+article,15295,crawl4ai,,,21,articles--article-039,724,1,False,True,200,https://x.com/browser_use/with_replies
+encyclopedia,718071,crawl4ai,,,22,webfetch--live-043-syntax,1647,1,True,True,200,https://en.wikipedia.org/wiki/Cascading_Style_Sheets
+framework_documentation,118943,crawl4ai,,,23,webfetch--live-026-getting-started,953,1,True,True,200,https://vuejs.org/guide/introduction.html
+vendor_documentation,276259,crawl4ai,,,24,webfetch--live-025-api-reference,1580,1,True,True,200,https://docs.tavily.com/documentation/api-reference/endpoint/extract
+global_homepage,222874,crawl4ai,,,25,popular-sites--global-homepage-041-discord-com,3232,1,False,True,200,https://discord.com/
+global_homepage,1444760,crawl4ai,,,26,popular-sites--global-homepage-072-rakuten-co-jp,8247,1,False,True,200,https://rakuten.co.jp/
+article,66222,crawl4ai,,,27,articles--article-017,4237,1,True,True,200,https://www.thepaper.cn/newsDetail_forward_26223402
+popular_site,347517,crawl4ai,,,28,popular-sites--global-homepage-005-chatgpt-com--replacement-chatgpt-pricing,1828,1,True,True,200,https://chatgpt.com/pricing/
+dynamic_content,158249,crawl4ai,,,29,dynamic-content--dynamic-017-en-stable-eui-table,1549,1,False,True,200,https://eui.elastic.co/docs/components/tables/basic/
+framework_documentation,171373,crawl4ai,,,30,webfetch--live-027-sponsors,2230,1,True,True,200,https://fastapi.tiangolo.com/
+article,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:/Users/user\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to ""https://developer.aliyun.com/article/659453"", waitin",,19,articles--article-022,30220,1,False,False,500,https://developer.aliyun.com/article/659453
+global_homepage,301183,crawl4ai,,,31,popular-sites--global-homepage-001-google-com,1379,1,False,True,200,https://www.google.com/?hl=en
+global_homepage,438270,crawl4ai,,,33,popular-sites--global-homepage-030-weather-com,1875,1,False,True,200,https://weather.com/
+popular_site,1109518,crawl4ai,,,34,popular-sites--challenge-10-justwatch,2308,1,False,True,200,https://www.justwatch.com/us/tv-shows
+global_homepage,1085767,crawl4ai,,,35,popular-sites--global-homepage-085-douyin-com,8253,1,False,True,200,https://douyin.com/
+popular_site,221549,crawl4ai,,,36,popular-sites--china-homepage-045-tmall-com,5946,1,False,True,200,https://tmall.com/
+risk_control,7036,crawl4ai,,,37,access-restrictions--risk-diverse-036,1241,1,False,True,200,https://openwrt.org/start
+article,17154,crawl4ai,,,38,articles--article-038,729,1,False,True,200,https://x.com/browser_use
+global_homepage,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:/Users/user\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://baidu.com/
+Call log:
+  - navigating to ""https://baidu.com/"", waiti",,32,popular-sites--global-homepage-018-baidu-com,21256,1,False,False,500,https://baidu.com/
+developer_portal,442794,crawl4ai,,,40,webfetch--live-019-navigation-menu,2805,1,True,True,200,https://github.com/fastapi/fastapi
+article,122622,crawl4ai,,,39,articles--article-019,5137,1,True,True,200,https://www3.jianshu.com/p/4fad54d5b510
+dynamic_content,106782,crawl4ai,,,41,dynamic-content--dynamic-061-061-juejin-ranking,2928,1,False,True,200,https://juejin.cn/
+vendor_documentation,45001,crawl4ai,Blocked by anti-bot protection: Cloudflare JS challenge,,43,webfetch--stable-xml10-recommendation,1015,1,False,False,403,https://www.w3.org/TR/2008/REC-xml-20081126/
+risk_control,3198,crawl4ai,,,44,access-restrictions--risk-diverse-248,2295,1,False,True,200,https://theglobaleuropean.com/
+article,2223008,crawl4ai,,,42,articles--article-082,5178,1,True,True,200,https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3001718
+listing,50132,crawl4ai,,,46,webfetch--live-038-mystery,2199,1,True,True,200,https://books.toscrape.com/catalogue/category/books/mystery_3/index.html
+global_homepage,7662833,crawl4ai,,,47,popular-sites--global-homepage-080-cnn-com,6483,1,False,True,200,https://cnn.com/
+article,31953,crawl4ai,,,48,articles--article-063,7516,1,True,True,200,https://about.geekpark.net/7-things-we-learned-from-1-000-conversations-with-ai-founders/
+technical_documentation,198288,crawl4ai,,,49,webfetch--live-075-python-logging-documentation,995,1,True,True,200,https://docs.python.org/3/library/logging.html
+technical_documentation,635888,crawl4ai,,,50,webfetch--live-008-service,1802,1,True,True,200,https://kubernetes.io/docs/concepts/services-networking/service/
+popular_site,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:/Users/user\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to ""https://wedoany.com/"", waiting until ""domcontentload",,45,popular-sites--china-homepage-046-wedoany-com,30158,1,False,False,500,https://wedoany.com/
+technical_documentation,324628,crawl4ai,,,52,webfetch--live-074-python-sqlite3-documentation,1334,1,True,True,200,https://docs.python.org/3/library/sqlite3.html
+global_homepage,591077,crawl4ai,,,53,popular-sites--global-homepage-062-bbc-com,2023,1,False,True,200,https://bbc.com/
+dynamic_content,301018,crawl4ai,,,54,dynamic-content--dynamic-036-yonhap-home,4929,1,True,True,200,https://www.yna.co.kr/
+dynamic_content,316919,crawl4ai,,,55,dynamic-content--dynamic-052-bilibili-com-v,3984,1,True,True,200,https://www.bilibili.com/v/popular/all/
+article,701588,crawl4ai,,,56,articles--article-035,2380,1,True,True,200,https://www.smithsonianmag.com/science-nature/the-mimic-octopus-34059594/
+risk_control,7571,crawl4ai,,,57,access-restrictions--risk-diverse-104,1811,1,False,True,200,https://dev.sanctum.geek.nz/
+article,349482,crawl4ai,,,51,articles--article-046,26731,1,True,True,200,https://www.infoq.cn/article/d6zsusmd6pydv88qh6gz
+article,130390,crawl4ai,,,58,articles--article-054,1258,1,True,True,200,https://github.blog/engineering/how-we-scaled-github-api-sharded-replicated-rate-limiter-redis/
+risk_control,7134,crawl4ai,,,60,access-restrictions--risk-diverse-049,1733,1,False,True,200,https://www.archlinux32.org/packages/
+popular_site,252029,crawl4ai,,,59,popular-sites--china-homepage-067-alibaba-com,2973,1,False,True,200,https://alibaba.com/
+technical_documentation,105615,crawl4ai,,,61,webfetch--live-081-python-csv-documentation,1133,1,True,True,200,https://docs.python.org/3/library/csv.html
+image,101074,crawl4ai,,,62,webfetch--image-w3-trulli,1196,1,False,True,200,https://www.w3schools.com/html/tryit.asp?filename=tryhtml_images_trulli
+javascript_rendering,12869,crawl4ai,,,63,dynamic-content--quotes-js-page-2,1476,1,True,True,200,https://quotes.toscrape.com/js/page/2/
+article,140987,crawl4ai,,,64,articles--article-044,3821,1,True,True,200,https://www.xueqiu.com/2245748859/383327076
+video,1445634,crawl4ai,,,66,webfetch--video-09,2476,1,False,True,200,https://www.youtube.com/watch?v=jNQXAC9IVRw
+dynamic_content,119642,crawl4ai,,,65,dynamic-content--dynamic-062-zh-sspai-home,25946,1,True,True,200,https://sspai.com/
+global_homepage,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:/Users/user\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://qq.com/
+Call log:
+  - navigating to ""https://qq.com/"", waiting unt",,67,popular-sites--global-homepage-084-qq-com,21176,1,False,False,500,https://qq.com/
+risk_control,8606,crawl4ai,,,68,access-restrictions--risk-diverse-170,1270,1,False,True,200,https://git.linkpuff.me/
+global_homepage,267521,crawl4ai,,,69,popular-sites--global-homepage-028-microsoft-com,2390,1,False,True,200,https://microsoft.com/
+Dynamic websites,4600,crawl4ai,"Blocked by anti-bot protection: Structural: minimal_text, no_content_elements, script_heavy_shell (4600 bytes, 4 chars visible)",,71,dynamic-content--replacement-zh-ant-form,1539,1,False,False,200,https://procomponents.ant.design/components/form
+risk_control,4145,crawl4ai,,,72,access-restrictions--risk-diverse-204,837,1,False,True,200,https://reactos.org/wiki/ReactOS
+popular_site,257568,crawl4ai,,,70,popular-sites--china-homepage-029-360-com,5211,1,False,True,200,https://360.com/
+technical_documentation,69817,crawl4ai,,,74,webfetch--live-046-file-api,1204,1,False,True,200,https://developer.mozilla.org/en-US/docs/Web/API/File_API
+developer_portal,628722,crawl4ai,,,73,webfetch--github-repository,3616,1,False,True,200,https://github.com/lexmount/moli
+article,52953,crawl4ai,,,75,articles--article-087,2191,1,True,True,200,https://go.dev/blog/context
+global_homepage,344072,crawl4ai,,,76,popular-sites--global-homepage-023-cloud-microsoft,2178,1,False,True,200,https://cloud.microsoft/
+web_standard,2818755,crawl4ai,,,77,webfetch--live-029-fetch,8293,1,True,True,200,https://fetch.spec.whatwg.org/
+risk_control,4925,crawl4ai,,,79,access-restrictions--risk-diverse-216,1924,1,False,True,200,https://docs.fedoraproject.org/en-US/beginners-guide/
+popular_site,275898,crawl4ai,,,80,popular-sites--china-homepage-083-grok-com,1192,1,False,True,200,https://grok.com/
+global_homepage,3442661,crawl4ai,,,81,popular-sites--global-homepage-027-dzen-ru,9283,1,False,True,200,https://dzen.ru/
+document,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:/Users/user\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: Download is starting
+Call log:
+  - navigating to ""https://pdfobject.com/pdf/sample.pdf"", waiting until ""dom",,82,webfetch--document-06,206,1,False,False,500,https://pdfobject.com/pdf/sample.pdf
+article,18045,crawl4ai,,,78,articles--article-001,22123,1,False,True,200,https://mp.weixin.qq.com/s/BcV3-3glmdsVF--fpPRU2g
+article,186979,crawl4ai,,,83,articles--article-014,3993,1,True,True,200,https://juejin.cn/post/6844903734036676622
+table_structure,484362,crawl4ai,,,85,webfetch--html-table,1744,1,False,True,200,https://www.w3schools.com/html/html_tables.asp
+dynamic_content,176677,crawl4ai,,,84,dynamic-content--dynamic-032-032-primeng-basic-virtualscroller,3873,1,False,True,200,https://primeng.dev/virtualscroller
+dynamic_content,38779,crawl4ai,,,86,dynamic-content--dynamic-046-en-real-hn-algolia,1259,1,True,True,200,https://hn.algolia.com/?dateRange=all&page=0&prefix=true&query=javascript&sort=byPopularity&type=story
+popular_site,64205,crawl4ai,,,87,popular-sites--challenge-04,5423,1,False,True,200,https://www.zhihu.com/knowledge-plan/hot-question/hot/1000001/week
+dynamic_content,92174,crawl4ai,,,89,dynamic-content--dynamic-105-blueprint-docs,1902,1,True,True,200,https://blueprintjs.com/docs/
+framework_documentation,267747,crawl4ai,,,90,webfetch--live-028-getting-started-with-rails,2880,1,True,True,200,https://guides.rubyonrails.org/getting_started.html
+developer_portal,606167,crawl4ai,,,91,webfetch--stable-nodejs-readme,2379,1,False,True,200,https://github.com/nodejs/node/blob/2987a5965f1f5c6d9f0023406389c57002e63629/README.md
+article,106154,crawl4ai,,,92,articles--article-102,1983,1,True,True,200,https://www.xueqiu.com/1247347556/412864128
+global_homepage,1468,crawl4ai,Blocked by anti-bot protection: DataDome captcha,,93,popular-sites--global-homepage-045-nytimes-com,488,1,False,False,403,https://nytimes.com/
+article,1406871,crawl4ai,,,94,articles--article-028,3301,1,True,True,200,https://note.com/ai_gpt_take/n/n85e2a2b98456
+developer_portal,965597,crawl4ai,,,95,webfetch--stable-openclaw-readme,3681,1,True,True,200,https://github.com/openclaw/openclaw/blob/d662d5753720e9e700fb49c1f76fb4bfc21c4c04/README.md
+risk_control,7156,crawl4ai,,,96,access-restrictions--risk-diverse-202,1428,1,False,True,200,https://dev.haiku-os.org/wiki/TracGuide
+global_homepage,329968,crawl4ai,,,97,popular-sites--global-homepage-087-instructure-com,2164,1,False,True,200,https://instructure.com/
+global_homepage,356199,crawl4ai,,,98,popular-sites--global-homepage-056-apple-com,1417,1,False,True,200,https://apple.com/
+article,139073,crawl4ai,,,99,articles--article-065,1881,1,True,True,200,https://www.freecodecamp.org/news/learn-css-grid-by-building-5-layouts
+article,0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:/Users/user\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+Error: Failed on navigating ACS-GOTO:
+Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to ""https://www.oschina.net/news/313870"", waiting until ",,88,articles--article-049,30130,1,False,False,500,https://www.oschina.net/news/313870

@@ -1,0 +1,305 @@
+{
+  "meta": {
+    "suite": "lexbench",
+    "n": 100,
+    "seed": 1,
+    "concurrency": 2,
+    "cap_s": 90,
+    "date": "2026-12-25",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.1",
+    "cpus": 16,
+    "ram_gb": 15.7,
+    "engines": {
+      "acs": {
+        "peak_mb": 2568,
+        "wall_s": 417,
+        "exit": 0
+      },
+      "acs_full": {
+        "peak_mb": 2733,
+        "wall_s": 397,
+        "exit": 0
+      },
+      "crawl4ai": {
+        "peak_mb": 1981,
+        "wall_s": 254,
+        "exit": 0
+      }
+    }
+  },
+  "engines": {
+    "acs": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 3.396,
+      "p95_s": 30.473,
+      "mean_s": 8.08,
+      "peak_mb": 2568,
+      "pass": 39,
+      "request_ok": 90,
+      "by_category": {
+        "developer_portal": [
+          3,
+          6
+        ],
+        "risk_control": [
+          7,
+          10
+        ],
+        "popular_site": [
+          1,
+          11
+        ],
+        "article": [
+          11,
+          21
+        ],
+        "technical_documentation": [
+          6,
+          6
+        ],
+        "video": [
+          1,
+          2
+        ],
+        "Dynamic websites": [
+          1,
+          2
+        ],
+        "image": [
+          0,
+          3
+        ],
+        "framework_documentation": [
+          3,
+          4
+        ],
+        "document": [
+          2,
+          2
+        ],
+        "global_homepage": [
+          0,
+          17
+        ],
+        "dynamic_content": [
+          3,
+          9
+        ],
+        "encyclopedia": [
+          0,
+          1
+        ],
+        "vendor_documentation": [
+          1,
+          2
+        ],
+        "listing": [
+          0,
+          1
+        ],
+        "javascript_rendering": [
+          0,
+          1
+        ],
+        "web_standard": [
+          0,
+          1
+        ],
+        "table_structure": [
+          0,
+          1
+        ]
+      },
+      "layers": {
+        "curl_cffi": 54,
+        "scrapling": 16,
+        "playwright": 13,
+        "agent_reach": 4,
+        "pdf": 2,
+        "crawl4ai": 1
+      },
+      "first_layer_failed": 37,
+      "recovered": 28
+    },
+    "acs_full": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 2.996,
+      "p95_s": 30.518,
+      "mean_s": 7.69,
+      "peak_mb": 2733,
+      "pass": 53,
+      "request_ok": 90,
+      "by_category": {
+        "developer_portal": [
+          4,
+          6
+        ],
+        "risk_control": [
+          9,
+          10
+        ],
+        "popular_site": [
+          1,
+          11
+        ],
+        "article": [
+          15,
+          21
+        ],
+        "technical_documentation": [
+          6,
+          6
+        ],
+        "video": [
+          1,
+          2
+        ],
+        "Dynamic websites": [
+          1,
+          2
+        ],
+        "image": [
+          0,
+          3
+        ],
+        "framework_documentation": [
+          4,
+          4
+        ],
+        "document": [
+          2,
+          2
+        ],
+        "global_homepage": [
+          0,
+          17
+        ],
+        "dynamic_content": [
+          4,
+          9
+        ],
+        "encyclopedia": [
+          1,
+          1
+        ],
+        "vendor_documentation": [
+          2,
+          2
+        ],
+        "listing": [
+          1,
+          1
+        ],
+        "javascript_rendering": [
+          1,
+          1
+        ],
+        "web_standard": [
+          1,
+          1
+        ],
+        "table_structure": [
+          0,
+          1
+        ]
+      },
+      "layers": {
+        "curl_cffi": 53,
+        "scrapling": 17,
+        "playwright": 13,
+        "agent_reach": 4,
+        "pdf": 2,
+        "crawl4ai": 1
+      },
+      "first_layer_failed": 36,
+      "recovered": 29
+    },
+    "crawl4ai": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 2.23,
+      "p95_s": 22.123,
+      "mean_s": 4.82,
+      "peak_mb": 1981,
+      "pass": 39,
+      "request_ok": 86,
+      "by_category": {
+        "risk_control": [
+          0,
+          10
+        ],
+        "developer_portal": [
+          4,
+          6
+        ],
+        "popular_site": [
+          1,
+          11
+        ],
+        "article": [
+          15,
+          21
+        ],
+        "technical_documentation": [
+          5,
+          6
+        ],
+        "video": [
+          0,
+          2
+        ],
+        "Dynamic websites": [
+          1,
+          2
+        ],
+        "image": [
+          0,
+          3
+        ],
+        "framework_documentation": [
+          3,
+          4
+        ],
+        "document": [
+          0,
+          2
+        ],
+        "global_homepage": [
+          0,
+          17
+        ],
+        "dynamic_content": [
+          5,
+          9
+        ],
+        "encyclopedia": [
+          1,
+          1
+        ],
+        "vendor_documentation": [
+          1,
+          2
+        ],
+        "listing": [
+          1,
+          1
+        ],
+        "javascript_rendering": [
+          1,
+          1
+        ],
+        "web_standard": [
+          1,
+          1
+        ],
+        "table_structure": [
+          0,
+          1
+        ]
+      }
+    }
+  }
+}

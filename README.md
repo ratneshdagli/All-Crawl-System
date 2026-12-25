@@ -111,6 +111,10 @@ Repeated on 2026-12-25 with 100 tasks no earlier run of ours had used: ACS whole
 ACS default 33 % ([run](benchmarks/results/lexbench-fresh/report.md)). The gap between the two ACS numbers is what
 main-content trimming costs here.
 
+A third set of 100 untouched tasks, run with the reader described below: ACS whole page **53 %**, ACS default 39 %,
+Crawl4AI 39 % ([run](benchmarks/results/lexbench-reader/report.md)). Different tasks from the run above, so the two do not
+show how much the reader changed; the default still loses 14 tasks in 100 to trimming.
+
 **Bot-protected pages** ([web-data-frontier-benchmark](https://github.com/usestring/web-data-frontier-benchmark), 100 URLs):
 
 | **ACS** | Scrapling | curl_cffi | Crawl4AI | Firecrawl (self-hosted) | Playwright |
