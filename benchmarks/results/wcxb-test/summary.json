@@ -7,16 +7,16 @@
     "without": 0.0817
   },
   "ACS text": {
-    "f1": 0.8951,
-    "precision": 0.8732,
-    "recall": 0.9502,
+    "f1": 0.8953,
+    "precision": 0.8733,
+    "recall": 0.9505,
     "with": 0.8689,
     "without": 0.0868
   },
   "ACS markdown": {
-    "f1": 0.8928,
+    "f1": 0.893,
     "precision": 0.8677,
-    "recall": 0.9529,
+    "recall": 0.9531,
     "with": 0.8862,
     "without": 0.0952
   },

@@ -66,8 +66,8 @@ Markdown, its own metric code (`webmain.py`), 2026-12-24.
 | Output | text_edit | overall |
 |---|---|---|
 | trafilatura, as the benchmark configures it | **0.782** | 0.563 |
-| ACS `text` (the default) | 0.742 | 0.601 |
-| ACS `markdown` | 0.738 | 0.589 |
+| ACS `text` (the default) | 0.743 | 0.587 |
+| ACS `markdown` | 0.739 | 0.575 |
 | ACS `text`, `article=true` | 0.752 | 0.542 |
 | ACS `markdown`, `article=true` | 0.745 | 0.544 |
 
@@ -93,8 +93,8 @@ The pass marks were written down before the test pages were opened:
 | WCXB test, 511 pages, `text` | F1 up 0.015 or more | +0.038 | +0.029 (0.866 to 0.895) |
 | WCXB test, `markdown` | up 0.010 or more | +0.044 | +0.034 (0.859 to 0.893) |
 | Scrapinghub, 181 articles | falls 0.005 at most | **failed: -0.018** | -0.002 |
-| WebMainBench, 545 pages, `markdown` text_edit | falls 0.010 at most | +0.002 | +0.009 |
-| Median time per page | 20 ms more at most | **failed: +82 ms** | **failed: about +70 ms** (p95 450 ms) |
+| WebMainBench, 545 pages, `markdown` text_edit | falls 0.010 at most | +0.002 | +0.010 |
+| Median time per page | 20 ms more at most | **failed: +82 ms** | **failed: about +55 ms** (p95 370 ms) |
 | Confidence shown to the caller | each band within 0.07 | **failed** | no number is shown |
 
 The first run sent every page to the reader. The rule for a Scrapinghub fall was fixed in advance (articles go back to

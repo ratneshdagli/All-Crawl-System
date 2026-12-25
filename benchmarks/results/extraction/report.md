@@ -41,4 +41,4 @@
 | 35 | htmd | 0.184 ± 0.013 | 0.102 | 0.970 |
 | 36 | html2md_rs | 0.150 ± 0.021 | 0.142 | 0.160 |
 
-ACS time per page: ACS text 89 ms, ACS markdown 89 ms.
+ACS time per page: ACS text 91 ms, ACS markdown 91 ms.

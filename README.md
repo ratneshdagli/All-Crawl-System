@@ -165,7 +165,7 @@ not ahead. On the 309 test pages from sites the model never saw in training, the
 smaller: 0.881 to 0.892.
 
 **Main content of saved pages** ([WebMainBench](https://github.com/opendatalab/WebMainBench), 545 pages, 2026-12-25,
-text match): trafilatura 0.782, ACS `text` 0.742, ACS `markdown` 0.738. ACS is behind: when the main content looks like
+text match): trafilatura 0.782, ACS `text` 0.743, ACS `markdown` 0.739. ACS is behind: when the main content looks like
 a small part of a big article page it returns the whole page, so that nothing is cut without warning.
 
 **Browser control** ([our own 24 tasks](benchmarks/browser/), judged by the test site, no AI model):
