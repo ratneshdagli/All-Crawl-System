@@ -17,6 +17,7 @@ from cachetools import TTLCache
 
 from acs import offload
 from acs.models import CrawlRequest, CrawlResult, WRITE_ACTIONS
+from acs.utils import injection
 from acs.utils.detect import _CHROME, _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence, looks_unrendered
 from acs.utils.metrics import extract_metrics
 from acs.utils.weight import measure_weight
@@ -344,6 +345,11 @@ async def _route(req: CrawlRequest) -> CrawlResult:
     result = await _layer_chain(req)
     _flog.record_request(result)
     if result.success:
+        if req.task in ("text", "markdown", "visible_text", "html") and result.html:
+            # read the page as it arrived: trimming drops the comments and attributes such text hides in
+            note = await asyncio.to_thread(injection.warning, result.html)
+            if note:
+                result = result.model_copy(update={"agent_warning": note})
         # H2: post-process for text/markdown regardless of force_layer
         # (skip only for layers that already return processed text: jina, trafilatura)
         _already_processed = result.layer in ("jina", "trafilatura") or "+trafilatura" in (result.layer or "") or "+markdown" in (result.layer or "")

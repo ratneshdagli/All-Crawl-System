@@ -113,6 +113,24 @@ identical saved pages (live reruns differ by more than the change does), on ques
 | First 4,000 characters | 118 | 63% |
 | Matching passages | 146 (149 is the most possible) | 73% |
 
+## Instructions hidden in pages: BrowseSafe-Bench (not ours)
+
+A page can carry text meant for the agent reading it, not for people. `crawl` and `research` now add `agent_warning`
+when they see it, saying where it was (comment, hidden element, attribute, visible text) without repeating it.
+`injection_bench.py` scores that on [BrowseSafe-Bench](https://huggingface.co/datasets/perplexity-ai/browsesafe-bench)
+(Perplexity, MIT), test split, 3,680 pages. The other rows are from
+[the authors' paper](https://arxiv.org/abs/2511.20597), not run here.
+
+| Detector | F1 | Precision | Recall | Needs |
+|---|---|---|---|---|
+| **ACS rules** | 0.676 | 0.995 | 0.512 | nothing: a few regular expressions, about 20 ms a page |
+| PromptGuard-2 22M | 0.350 | 0.975 | 0.213 | a classifier model |
+| gpt-oss-safeguard 20B, low | 0.790 | 0.986 | 0.658 | a 20B model |
+
+On 2,008 real web pages (WCXB) it flagged 8 (0.4 %). Read the score with two limits in mind: the rules were written
+from the train split of the same generator, which the other detectors were not tuned on, and a worded-with-care attack
+will pass. It is a warning label, not protection.
+
 ## scrapingbench (not ours)
 
 [scrapingbench](https://github.com/opencoredev/scraping-bench), 2026-12-24, its model-free "answer was returned" score.

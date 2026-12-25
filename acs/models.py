@@ -100,6 +100,7 @@ class CrawlResult(BaseModel):
     content_type: Optional[str] = None # response Content-Type when the layer knows it
     # high | low | login_wall | js_required — how complete this copy looks
     content_confidence: Optional[str] = None
+    agent_warning: Optional[str] = None  # the page holds text addressed to AI agents
 
 
 class HealthResponse(BaseModel):

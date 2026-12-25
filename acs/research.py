@@ -281,6 +281,8 @@ async def research(query: str, language: str = "en", max_results: int = 5, task:
         if str(h.get("source", "")).startswith("lookup:"):     # the fact first: a package page may bury it
             content = h["content"] + "\n\n" + content
         row = {**h, "crawled": True, "content": content, "layer": cr.layer, "error": None}
+        if cr.agent_warning:
+            row["agent_warning"] = cr.agent_warning
         if per_page_chars and len(cr.html) > per_page_chars:
             row["truncated_note"] = (f"CUT OFF: {len(content):,} of {len(cr.html):,} characters"
                                      f"{'' if task == 'html' else ' (the parts matching the query)'}. For the whole page "
