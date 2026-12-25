@@ -110,7 +110,7 @@ _HEAVY_BOT_WALL_DOMAINS = {
 }
 
 _page_cache: TTLCache = TTLCache(maxsize=1000, ttl=_cfg_get("cache.page_ttl_s", 3600))
-_raw_cache: TTLCache = TTLCache(maxsize=16, ttl=600)     # pages as they arrived, for part= and question=
+_raw_cache: TTLCache = TTLCache(maxsize=16, ttl=600)     # pages as they arrived: the same page asked another way
 _domain_memory: TTLCache = TTLCache(maxsize=5000, ttl=_cfg_get("cache.domain_memory_ttl_s", 86400))
 _neg_cache: TTLCache = TTLCache(maxsize=1000, ttl=_cfg_get("cache.neg_cache_ttl_s", 300))
 
@@ -131,7 +131,7 @@ def _cache_key(req: CrawlRequest) -> str:
     # M1: include wait_ms/proxy/timeout so different call options don't share a cache entry
     return hashlib.sha1(
         f"{req.url}|{req.task}|{req.mobile}|{req.stealth}|{req.force_layer or ''}|{req.wait_ms}|{req.proxy or ''}|{req.timeout}"
-        f"|{req.scroll}|{req.actions}|{req.main_content}|{req.article}|{req.question}|{req.part}".encode()
+        f"|{req.scroll}|{req.actions}|{req.main_content}|{req.article}|{req.question}|{req.part}|{req.use_cookies}".encode()
     ).hexdigest()
 
 
@@ -350,9 +350,11 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         return cached
 
     asks = bool(req.question or req.part) and req.task in ("text", "markdown")
-    raw_key = _cache_key(req.model_copy(update={"question": None, "part": None, "main_content": True, "article": False}))
-    if asks and raw_key in _raw_cache:
-        result = _raw_cache[raw_key].model_copy(update={"cached": True, "layers_tried": ["<cache>"]})
+    reads = req.task in ("text", "markdown")     # one download serves both, trimmed or whole, and follow-up questions
+    raw_key = _cache_key(req.model_copy(update={"task": "markdown" if reads else req.task, "question": None,
+                                                "part": None, "main_content": True, "article": False}))
+    if reads and not req.force_layer and raw_key in _raw_cache:
+        result = _raw_cache[raw_key].model_copy(update={"task": req.task, "cached": True, "layers_tried": ["<cache>"]})
     else:
         result = await _layer_chain(req)
         _flog.record_request(result)
@@ -459,8 +461,14 @@ _PAGE_TITLE = re.compile(r"<title\b[^>]*>(.*?)</title\s*>", re.S | re.I)
 _SITE_NAME = re.compile(r"\s+[-–—|]\s+|\s*[|_]\s*|(?<=[^\x00-\x7f])-(?=[^-]*[^\x00-\x7f])")
 
 
+_NOT_MARKUP = re.compile(r"<!--.*?-->|<(script|style|template|noscript)\b[^>]*>.*?</\1\s*>", re.S | re.I)
+_PUNCTUATION = re.compile(r"[\W_]+")
+_LINK_URL = re.compile(r"\]\((?:<[^>]*>|[^()\s]*(?:\([^()]*\))?[^()\s]*)\)")
+
+
 def _title_of(html: str) -> str:
     """The <h1>; on pages without one, what the page calls itself."""
+    html = _NOT_MARKUP.sub(" ", html)      # an <h1> inside a script template or a comment is not the page's
     m = re.search(r"<h1\b[^>]*>(.*?)</h1\s*>", html, re.S | re.I)
     if m and (title := visible_text(m[1])):
         return title
@@ -478,8 +486,9 @@ def _with_title(body: str, html: str, mark: str = "") -> str:
     title = _title_of(html)
     # only the top counts: the same words further down (a book's name quoted mid-article) are not a title
     top = [line for line in body.splitlines() if line.strip()][:5]
-    top = " ".join(re.sub(r"\[([^\]]*)\]\([^)]*\)|[*_`#]", r"\1", " ".join(top)).split()).lower()
-    if not title or " ".join(title.split()).lower() in top[:len(title) + 200]:
+    top = _PUNCTUATION.sub("", _LINK_URL.sub("]", " ".join(top))).lower()     # ’ and ' are the same title
+    name = _PUNCTUATION.sub("", title).lower()
+    if not name or name in top[:len(name) + 160]:
         return body
     return f"{mark}{title}\n\n{body}"
 
@@ -595,8 +604,9 @@ def _postprocess_text(result: CrawlResult, article: bool = False) -> CrawlResult
     if not article and (read := _read(result, False)):      # article=True keeps its older, narrower meaning
         return read
     try:
-        import trafilatura, re
-        text = trafilatura.extract(_without_consent(result.html), include_links=True, include_images=False,
+        import re
+        from acs.utils.extract import extract
+        text = extract(_without_consent(result.html), include_links=True, include_images=False,
                                    favor_recall=True, include_tables=True)
         if text:
             upd = {"html": _with_title(text, result.html), "layer": result.layer + "+trafilatura"}
@@ -630,8 +640,8 @@ def _postprocess_markdown(result: CrawlResult, article: bool = False) -> CrawlRe
         return read
     try:
         # Main content only (no menus / language lists / footers); whole-page markdownify is the fallback.
-        import trafilatura
-        md = trafilatura.extract(_keep_headings(_without_consent(result.html)), output_format="markdown", include_links=True,
+        from acs.utils.extract import extract
+        md = extract(_keep_headings(_without_consent(result.html)), output_format="markdown", include_links=True,
                                  include_images=False, include_tables=True, include_formatting=True,
                                  favor_recall=True, url=result.url)
         if md and len(md) > 200:

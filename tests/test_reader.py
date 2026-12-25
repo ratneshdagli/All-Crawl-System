@@ -87,3 +87,38 @@ def test_a_title_the_extractor_left_out_is_put_back():
     assert router._with_title("# Responsive Web Design\n\n" + body, "<h1>Responsive Web Design</h1>", "# ").count("# ") == 1
     assert router._with_title(body, "<title>A visit to the museum - City Museum</title>").startswith("A visit to the museum\n")
     assert router._with_title(body, "<p>no title anywhere</p>") == body
+
+
+def test_one_download_serves_text_markdown_and_the_whole_page(monkeypatch):
+    import asyncio
+    from acs.models import CrawlRequest
+    fetched = []
+
+    async def chain(req):
+        fetched.append(req.task)
+        return CrawlResult(url=req.url, task=req.task, success=True, layer="curl_cffi", status_code=200,
+                           html="<html><body><article><h1>Kettle</h1><p>" + "A steel kettle. " * 40 + "</p></article></body></html>")
+
+    monkeypatch.setattr(router, "_layer_chain", chain)
+    url = "http://127.0.0.1:1/one-download"
+    ask = lambda **kw: asyncio.run(router.run(CrawlRequest(url=url, allow_private=True, **kw)))
+    a, b, c = ask(task="markdown"), ask(task="text"), ask(task="markdown", main_content=False)
+    assert fetched == ["markdown"] and (a.task, b.task) == ("markdown", "text")
+    assert "steel kettle" in b.html and "steel kettle" in c.html and b.cached and not a.cached
+
+
+def test_a_flush_or_a_no_cookie_request_never_gets_the_old_download():
+    from acs.models import CrawlRequest
+    a, b = CrawlRequest(url="https://x.test/", use_cookies=True), CrawlRequest(url="https://x.test/", use_cookies=False)
+    assert router._cache_key(a) != router._cache_key(b)
+    router._raw_cache["k"] = 1
+    import asyncio
+    from acs import server
+    asyncio.run(server.clear_cache())
+    assert not router._raw_cache
+
+
+def test_a_title_in_a_script_is_ignored_and_punctuation_does_not_double_it():
+    body = "# Ben’s guide\n\n" + "Text. " * 40
+    assert router._with_title(body, "<h1>Ben's guide</h1>") == body
+    assert router._title_of("<script>x='<h1>{{ name }}</h1>'</script><title>Real one</title>") == "Real one"

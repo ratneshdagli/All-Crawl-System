@@ -7,6 +7,8 @@ from typing import AsyncIterator, List, Optional
 
 from acs.models import CrawlRequest
 
+AT_ONCE = 3     # pages of the one site in flight; the browser limits in utils/limits.py still apply
+
 # Pagination link detection patterns
 _PAGINATION_RELS = re.compile(r'rel=["\']next["\']', re.IGNORECASE)
 _PAGINATION_TEXT = re.compile(r'>\s*(next|next\s*page|›|»|→|&rsaquo;|&raquo;|&#8250;|&#187;)\s*<', re.IGNORECASE)
@@ -35,48 +37,54 @@ async def run_spider(
 
     yield {"type": "start", "url": seed, "depth": depth, "max_pages": max_pages}
 
-    while queue and crawled < max_pages:
-        current_url, current_depth, is_pagination = queue.pop(0)
-        norm = current_url.rstrip("/")
-        if norm in seen:
-            continue
-        seen.add(norm)
-
-        req = CrawlRequest(url=current_url, task="html", stealth=stealth)
+    async def fetch(link: str):
         try:
-            result = await router.run(req)
+            return await router.run(CrawlRequest(url=link, task="html", stealth=stealth))
         except Exception as e:
+            return e
+
+    while queue and crawled < max_pages:
+        batch = []
+        while queue and len(batch) < min(AT_ONCE, max_pages - crawled):
+            entry = queue.pop(0)
+            if entry[0].rstrip("/") not in seen:
+                seen.add(entry[0].rstrip("/"))
+                batch.append(entry)
+        results = await asyncio.gather(*(fetch(u) for u, _, _ in batch))     # reported in queue order
+
+        nexts = []
+        for (current_url, current_depth, is_pagination), result in zip(batch, results):
             crawled += 1
-            yield {"type": "crawled", "url": current_url, "success": False,
-                   "error": str(e)[:120], "depth": current_depth, "page": crawled,
-                   "total_queued": len(queue), "pagination": is_pagination}
-            continue
+            if isinstance(result, Exception):
+                yield {"type": "crawled", "url": current_url, "success": False,
+                       "error": str(result)[:120], "depth": current_depth, "page": crawled,
+                       "total_queued": len(queue), "pagination": is_pagination}
+                continue
+            yield {
+                "type": "crawled", "url": current_url,
+                "success": result.success, "layer": result.layer,
+                "depth": current_depth, "page": crawled,
+                "total_queued": len(queue),
+                "latency_ms": result.latency_ms,
+                "error": result.error,
+                "pagination": is_pagination,
+            }
 
-        crawled += 1
-        yield {
-            "type": "crawled", "url": current_url,
-            "success": result.success, "layer": result.layer,
-            "depth": current_depth, "page": crawled,
-            "total_queued": len(queue),
-            "latency_ms": result.latency_ms,
-            "error": result.error,
-            "pagination": is_pagination,
-        }
+            if result.success and result.html:
+                # Pagination links: always follow at same depth (don't consume depth budget)
+                if follow_pagination:
+                    pag_links = _extract_pagination_links(result.html, current_url, domain)
+                    for link in _scoped(pag_links, include, exclude):      # "Next" must not leave the scope either
+                        if link.rstrip("/") not in seen:
+                            nexts.append((link, current_depth, True))
 
-        if result.success and result.html:
-            # Pagination links: always follow at same depth (don't consume depth budget)
-            if follow_pagination:
-                pag_links = _extract_pagination_links(result.html, current_url, domain)
-                for link in _scoped(pag_links, include, exclude):      # "Next" must not leave the scope either
-                    if link.rstrip("/") not in seen:
-                        queue.insert(0, (link, current_depth, True))  # priority
-
-            # Regular child links: only if not at max depth
-            if current_depth < depth:
-                new_links = _extract_links(result.html, current_url, domain)
-                for link in _scoped(new_links, include, exclude):
-                    if link.rstrip("/") not in seen:
-                        queue.append((link, current_depth + 1, False))
+                # Regular child links: only if not at max depth
+                if current_depth < depth:
+                    new_links = _extract_links(result.html, current_url, domain)
+                    for link in _scoped(new_links, include, exclude):
+                        if link.rstrip("/") not in seen:
+                            queue.append((link, current_depth + 1, False))
+        queue[:0] = nexts      # "Next" pages go first, in the order of the pages that named them
 
     yield {
         "type": "done", "pages_crawled": crawled,

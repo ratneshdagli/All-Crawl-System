@@ -258,6 +258,15 @@ def _best_passages(text: str, query: str, limit: int) -> str:
     return "\n".join(out)[:limit]
 
 
+def extract_window(text: str, instruction: str, limit: int) -> str:
+    """What the model reads of a long page: most of it from the top (a list wants every item in order), the rest
+    given to the passages further down that match the instruction."""
+    if len(text) <= limit:
+        return text
+    head = text[:limit * 3 // 5]
+    return head + "\n[...]\n" + _best_passages(text[len(head):], instruction, limit - len(head) - 7)
+
+
 async def research(query: str, language: str = "en", max_results: int = 5, task: str = "text",
                    stealth: str = "auto", per_page_chars: int = 4000, mode: str = "pages",
                    page_timeout: float = 90) -> dict:

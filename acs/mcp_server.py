@@ -283,6 +283,7 @@ if _MCP_OK:
         what instruction asks for, e.g. 'every product name and price as a list'.
         not_on_page lists the values that are not written on the page word for word (reformatted, summarised or
         invented): check those before relying on them.
+        A value not listed there is on the page somewhere, possibly belonging to a different item.
         On product pages the answer also has structured_data (price, currency, sku, availability, brand) read from the
         page's own markup without a model, with the source of each value: trust it over result when they disagree.
         Reads up to 12,000 chars of page text (menus, headers and footers removed first); longer pages get a truncated_note saying so.
@@ -312,11 +313,10 @@ if _MCP_OK:
         extra = {"structured_data": declared} if declared else {}
         cleaned_html = llm_text(crawl_html)     # no menus/footers: the window goes to the page's own content
         max_chars = 12000
-        # a long page: its opening and the passages that match the instruction, not just whatever comes first
-        from acs.research import _best_passages
-        truncated = _best_passages(cleaned_html, instruction, max_chars)
-        cut_note = (f"Only {max_chars:,} of {len(cleaned_html):,} characters of page text were read (the opening and the "
-                    f"passages matching the instruction), so items may be missing. For everything: crawl(url, max_html_chars=0) "
+        from acs.research import extract_window
+        truncated = extract_window(cleaned_html, instruction, max_chars)
+        cut_note = (f"Only {max_chars:,} of {len(cleaned_html):,} characters of page text were read (the start of the page and "
+                    f"the later passages matching the instruction), so items may be missing. For everything: crawl(url, max_html_chars=0) "
                     f"and read it yourself, or call extract(html=<a later part of that text>).")             if len(cleaned_html) > max_chars else None
         prompt = (f"Extract from page text: {instruction}\nReturn ONLY valid JSON.\n\nTEXT:\n{truncated}")
 

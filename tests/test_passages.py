@@ -38,3 +38,58 @@ def test_values_that_are_not_on_the_page_are_named():
     right = {"name": "Red Kettle", "price": 1299.5, "shown": "$1299.50", "url": "/kettle", "stock": True}
     assert unquoted(right, html) == []
     assert unquoted({"items": [{"name": "Blue Kettle", "price": 999}]}, html) == ["items[0].name", "items[0].price"]
+
+
+def test_company_names_in_tables_and_lists_survive_extraction():
+    from acs.utils.extract import extract
+    prose = "<p>" + "This survey looks at how adults use online platforms in daily life. " * 8 + "</p>"
+    table = ("<table><tr><th>Name</th><th>Share</th></tr><tr><td>Facebook</td><td>69</td></tr>"
+             "<tr><td>\n              &nbsp;Reddit\n            </td><td>40</td></tr></table>")
+    listing = "<ul><li><a href='/g'>Google</a></li><li>Apple</li></ul>"
+    share = "<ul><li><a href='/s'>Twitter</a></li><li><a href='/e'>Email</a></li></ul>"
+    md = extract(f"<html><body><article>{prose}{table}{listing}{share}{prose}</article></body></html>",
+                 output_format="markdown", include_tables=True, include_links=True, favor_recall=True)
+    assert "| Facebook | 69" in md and "Reddit | 40" in md and "Google" in md and "Twitter" not in md and "\u2063" not in md
+
+
+def test_a_site_crawl_fetches_several_pages_at_once_and_each_page_once(monkeypatch):
+    import asyncio
+    from acs import router, spider
+    from acs.models import CrawlResult
+    live, peak, fetched = 0, 0, []
+
+    async def run(req):
+        nonlocal live, peak
+        live, peak = live + 1, max(peak, live + 1)
+        await asyncio.sleep(0.01)
+        live -= 1
+        fetched.append(req.url)
+        links = "".join(f"<a href='/p{i}'>x</a>" for i in range(8)) + "<a href='/'>home</a>"
+        return CrawlResult(url=req.url, task="html", success=True, layer="curl_cffi", html=links)
+
+    monkeypatch.setattr(router, "run", run)
+
+    async def go():
+        return [e async for e in spider.run_spider("https://site.test/", depth=2, max_pages=7)]
+
+    events = asyncio.run(go())
+    assert len(fetched) == len(set(fetched)) == 7 and peak == spider.AT_ONCE == 3
+    assert [e["page"] for e in events if e["type"] == "crawled"] == list(range(1, 8))
+
+
+def test_review_findings_share_bars_every_item_and_whole_words():
+    from acs.research import extract_window
+    from acs.utils.extract import extract
+    from acs.utils.quoted import unquoted
+    prose = "<p>" + "This survey looks at how adults use online platforms in daily life. " * 8 + "</p>"
+    share = "<ul><li>Share</li><li>Facebook</li><li>Twitter</li></ul><ul class='social'><li>Intro</li><li>Reddit</li></ul>"
+    md = extract(f"<html><body><article>{prose}{share}{prose}</article></body></html>",
+                 output_format="markdown", include_links=True, favor_recall=True)
+    assert "Facebook" not in md and "Reddit" not in md
+    text = "item price\n" * 1000 + "the warranty lasts two years\n" + "filler words\n" * 1000
+    window = extract_window(text, "what is the warranty? mention all conditions", 4000)
+    assert window.startswith(text[:2400]) and "warranty lasts" in window and len(window) <= 4000
+    assert unquoted({"name": "art", "change": -5}, "<p>Start of the sale: -5%</p>") == ["name"]
+    page = "<p>Rated 4.5 stars, up 20, costs 4,500 or 1.299,50</p>"
+    assert unquoted({"a": "$4,500", "b": 1299.5, "c": 4500}, page) == []
+    assert unquoted({"d": -20, "e": "$45", "f": "$4,500"}, "<p>Rated 4.5 stars, up 20</p>") == ["d", "e", "f"]

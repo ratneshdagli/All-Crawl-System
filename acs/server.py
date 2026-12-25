@@ -393,13 +393,15 @@ async def clear_cache(url: str | None = None) -> dict:
     """Clear page/neg cache. Pass ?url=<url> for one URL, omit to flush all."""
     if url:
         removed = 0
+        crawl_router._raw_cache.clear()      # its keys are hashes: flush it all
         for cache in (crawl_router._page_cache, crawl_router._neg_cache):
-            keys = [k for k in list(cache.keys()) if (k[0] if isinstance(k, tuple) else k) == url]
+            keys = [k for k, v in list(cache.items()) if (k[0] if isinstance(k, tuple) else getattr(v, "url", None)) == url]
             for k in keys:
                 del cache[k]
                 removed += 1
         return {"cleared": removed, "url": url}
     crawl_router._page_cache.clear()
+    crawl_router._raw_cache.clear()
     crawl_router._neg_cache.clear()
     crawl_router.reset_cooldowns()
     return {"cleared": "all"}
@@ -439,8 +441,8 @@ async def extract(req: ExtractRequest) -> dict:
 
     from acs.utils.detect import llm_text
     cleaned = llm_text(html)        # no menus/footers: the 12,000-char window goes to the page's own content
-    from acs.research import _best_passages
-    truncated = _best_passages(cleaned, req.instruction, 12000)   # the opening and what matches, not just the start
+    from acs.research import extract_window
+    truncated = extract_window(cleaned, req.instruction, 12000)
     schema = "Use this JSON schema:\n" + req.schema_json + "\n" if req.schema_json else ""
     prompt = (f"Extract from page text: {req.instruction}\n"
               f"{schema}"

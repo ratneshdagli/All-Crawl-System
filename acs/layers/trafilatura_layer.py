@@ -10,7 +10,7 @@ from acs.utils import egress
 _AVAILABLE = True
 
 async def fetch(req: CrawlRequest) -> CrawlResult:
-    import trafilatura
+    from acs.utils.extract import extract
     t0 = time.monotonic()
     hooks = {} if req.allow_private else {"request": [httpx_guard]}
     async with httpx.AsyncClient(timeout=20, follow_redirects=True, event_hooks=hooks,
@@ -18,7 +18,7 @@ async def fetch(req: CrawlRequest) -> CrawlResult:
                                   headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}) as c:
         r = await c.get(req.url)
         r.raise_for_status()
-    text = trafilatura.extract(r.text, include_links=True, include_images=False,
+    text = extract(r.text, include_links=True, include_images=False,
                                favor_recall=True, include_tables=True) or ""
     ms = int((time.monotonic() - t0) * 1000)
     return CrawlResult(url=req.url, task=req.task, success=bool(text), layer="trafilatura",
