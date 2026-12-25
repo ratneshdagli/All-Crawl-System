@@ -12,12 +12,19 @@ def _page(html, task):
     return CrawlResult(url="https://example.com/cats", task=task, success=True, layer="httpx", html=html)
 
 
-def test_markdown_keeps_links_tables_and_code_and_drops_menus():
+def test_a_view_keeps_links_tables_and_code_and_drops_the_rest():
+    page = reader.read(PAGE, "https://example.com/cats")
+    chosen = [not t.startswith(("Home", "About", "Copyright", "4 kg")) for t in page["texts"]]
+    got = router._to_markdown(reader.view(page, chosen), PAGE, "https://example.com/cats")
+    assert "[sixteen hours](https://example.com/sleep)" in got and "a = 1\nb = 2" in got and got.startswith("# Cats")
+    assert "| Siamese | 4 kg |" in got                  # its cell was not chosen: the row is still shown whole
+    assert "About us" not in got and "Copyright" not in got and "|\n\n|" not in got
+
+
+def test_markdown_uses_the_reader_and_drops_menus():
     got = router._postprocess_markdown(_page(PAGE, "markdown"))
-    assert got.layer == "httpx+reader"
-    assert "[sixteen hours](https://example.com/sleep)" in got.html and "| Siamese | 4 kg |" in got.html
-    assert "a = 1\nb = 2" in got.html and got.html.startswith("# Cats")
-    assert "About us" not in got.html and "Copyright" not in got.html and "|\n\n|" not in got.html
+    assert got.layer == "httpx+reader" and "sixteen hours" in got.html
+    assert "About us" not in got.html and "Copyright" not in got.html
 
 
 def test_text_has_no_heading_marks_and_keeps_every_post():

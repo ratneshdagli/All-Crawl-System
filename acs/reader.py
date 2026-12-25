@@ -304,10 +304,25 @@ def read(html, url=""):
             "tree": d["tree"], "pieces": d["pieces"]}
 
 
+def _whole_rows(page, chosen):
+    """A table row with at least half of its cells chosen is shown complete: a blank cell reads as a missing value."""
+    rows = {}
+    for i, places in enumerate(page["pieces"]):
+        row = next((e for e in (places[0][0], *places[0][0].iterancestors()) if e.tag == "tr"), None) if places else None
+        if row is not None:
+            rows.setdefault(row, []).append(i)
+    chosen = list(chosen)
+    for ids in rows.values():
+        if 2 * sum(chosen[i] for i in ids) >= len(ids):
+            for i in ids:
+                chosen[i] = True
+    return chosen
+
+
 def view(page, chosen):
     """HTML of the chosen blocks only, inside the page's own lists, tables, headings and links. Changes page["tree"]:
     one view per read()."""
-    for places, on in zip(page["pieces"], chosen):
+    for places, on in zip(page["pieces"], _whole_rows(page, chosen)):
         if not on:
             for el, attr in places:
                 setattr(el, attr, None)
