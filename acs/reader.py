@@ -220,6 +220,10 @@ def describe(html, url="", keep=False):
     return found
 
 
+# the page kinds the model tells apart, in the order its weights are stored
+KINDS = ("article", "collection", "documentation", "forum", "listing", "product", "service")
+
+
 def token_list(nm, t):
     ws = WORD.findall(t.lower())
     return [*nm, *([f"t:{x}" for x in dict.fromkeys(ws)] + ["T:" + " ".join(ws)] if len(ws) <= 6 else ["s:" + ws[0], "s:" + " ".join(ws[:2])])]
@@ -248,6 +252,17 @@ class Model:
                 s += th
             out.append(sig(s))
         return out
+    def kind(self, D):
+        """how likely each of KINDS is, from what the page says about itself"""
+        q = list(self.m["kind_b"])
+        s = 1 / math.sqrt(max(len(D["page"]), 1))
+        for t in D["page"]:
+            for i, c in enumerate(self.m["kind"].get(t, ())):
+                q[i] += c * s
+        top = max(q)
+        e = [math.exp(x - top) for x in q]
+        return [x / sum(e) for x in e]
+
     def predict(self, D):
         m = self.m; lin, b = m["lin"], m["lin_b"]; memo = {}
         def nm(x):
@@ -255,12 +270,8 @@ class Model:
             return memo[id(x)]
         z = [b + nm(x) + sum(lin.get(q, 0.0) for q in token_list((), t)) for x, t in zip(D["names"], D["texts"])]
         n = [len(WORD.findall(t)) for t in D["texts"]]
-        a = around([sig(x) for x in z], n); K = []
-        if m.get("kind"):
-            q = list(m["kind_b"]); s = 1 / math.sqrt(max(len(D["page"]), 1))
-            for t in D["page"]:
-                for i, c in enumerate(m["kind"].get(t, ())): q[i] += c * s
-            t = max(q); e = [math.exp(x - t) for x in q]; K = [x / sum(e) for x in e]
+        a = around([sig(x) for x in z], n)
+        K = self.kind(D)
         rows = [[*map(float, r), x, *y[:6], *K] for r, x, y in zip(D["X"], z, a)]
         p = self._gbdt(0, rows)
         if len(self.trees) > 1:
@@ -293,14 +304,19 @@ def model():
 def read(html, url=""):
     """-> dict(texts, p (how likely each block is content), words, chosen, confidence, tree, pieces)."""
     d = describe(html, url, keep=True)
-    if not d["texts"]:
-        return {"texts": [], "p": [], "words": [], "chosen": [], "confidence": 0.0, "tree": d["tree"], "pieces": []}
+    kind = None
+    if d["texts"]:
+        kind = max(zip(model().kind(d), KINDS))[1]
+    if kind in (None, "article"):
+        # articles are left to the article extractor: on 181 of them (Scrapinghub) this reader kept more noise than it
+        return {"kind": kind, "texts": [], "p": [], "words": [], "chosen": [], "confidence": 0.0,
+                "tree": d["tree"], "pieces": []}
     p, n = model().predict(d)
     chosen, confidence = pick(p, n)
     titles = [i for i, h in enumerate(d["h1"]) if h]        # the page's own title is always shown
     if titles and not any(chosen[i] for i in titles):
         chosen[titles[0]] = True
-    return {"texts": d["texts"], "p": p, "words": n, "chosen": chosen, "confidence": confidence,
+    return {"kind": kind, "texts": d["texts"], "p": p, "words": n, "chosen": chosen, "confidence": confidence,
             "tree": d["tree"], "pieces": d["pieces"]}
 
 

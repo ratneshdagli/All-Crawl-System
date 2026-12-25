@@ -503,7 +503,7 @@ def _without_consent(html: str) -> str:
     return lxml.html.tostring(tree, encoding="unicode") if dropped else html
 
 
-# below this the reader says so: its pages rated under 0.6 really scored 0.49 (word F1) in cross-validation
+# below this the reader says so: pages it rated under 0.6 really scored 0.45 to 0.49 (word F1)
 UNSURE = 0.6
 
 
@@ -520,11 +520,10 @@ def _read(result: CrawlResult, markdown: bool) -> Optional[CrawlResult]:
         if not out:
             return None
         upd = {"html": out, "layer": result.layer + "+reader"}
-        if page["confidence"] < UNSURE:
+        if page["confidence"] < UNSURE:      # the number itself was not accurate enough on test pages to show
             upd["content_confidence"] = "low"
             upd["escalation_log"] = list(result.escalation_log or []) + [
-                f"reader: unsure which parts of this page are its content (expected quality {page['confidence']:.2f}); "
-                "main_content=false returns everything"]
+                "reader: unsure which parts of this page are its content; main_content=false returns everything"]
         return result.model_copy(update=upd)
     except Exception:
         logging.getLogger("acs.router").warning("reader failed on %s", result.url, exc_info=True)
