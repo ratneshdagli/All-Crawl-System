@@ -107,6 +107,10 @@ with other people's data and scoring code unless it says otherwise (newer suites
 ACS returns the main content by default, and tasks that need menus, lists or comments then fail. Pass
 `main_content=false` for the whole page, which is what Crawl4AI returns.
 
+Repeated on 2026-12-25 with 100 tasks no earlier run of ours had used: ACS whole page **48 %**, Crawl4AI 41 %,
+ACS default 33 % ([run](benchmarks/results/lexbench-fresh/report.md)). The gap between the two ACS numbers is what
+main-content trimming costs here.
+
 **Bot-protected pages** ([web-data-frontier-benchmark](https://github.com/usestring/web-data-frontier-benchmark), 100 URLs):
 
 | **ACS** | Scrapling | curl_cffi | Crawl4AI | Firecrawl (self-hosted) | Playwright |

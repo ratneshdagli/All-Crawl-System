@@ -1,0 +1,29 @@
+{
+  "suite": "lexbench",
+  "n": 100,
+  "seed": 0,
+  "concurrency": 2,
+  "cap_s": 90,
+  "date": "2026-12-25",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "cpus": 16,
+  "ram_gb": 15.7,
+  "engines": {
+    "acs": {
+      "peak_mb": 2609,
+      "wall_s": 445,
+      "exit": 0
+    },
+    "crawl4ai": {
+      "peak_mb": 1492,
+      "wall_s": 247,
+      "exit": 0
+    },
+    "acs_full": {
+      "peak_mb": 2609,
+      "wall_s": 445,
+      "exit": 0
+    }
+  }
+}

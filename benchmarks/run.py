@@ -79,6 +79,9 @@ def load_rows(suite: str, n: int, seed: int) -> list:
     elif suite == "lexbench":
         cases = json.loads(_download(LEXBENCH_URL, HERE / "data" / "lexbench-v5.json").read_text(encoding="utf-8"))["cases"]
         rows = [{"id": c["id"], "url": c["url"]} for c in cases]
+        if seed == 0:       # only tasks no earlier run of ours used (the first 100 of seeds 7, 11 and 23)
+            used = {r["id"] for s in (7, 11, 23) for r in load_rows(suite, 100, s)}
+            rows = [r for r in rows if r["id"] not in used]
     else:
         rows = parse_fixtures(_download(PROTECTED_URL.format(rev=PROTECTED_REV), HERE / "data" / "frontier.ts")
                               .read_text(encoding="utf-8"))

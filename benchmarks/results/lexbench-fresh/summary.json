@@ -1,0 +1,293 @@
+{
+  "meta": {
+    "suite": "lexbench",
+    "n": 100,
+    "seed": 0,
+    "concurrency": 2,
+    "cap_s": 90,
+    "date": "2026-12-25",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.1",
+    "cpus": 16,
+    "ram_gb": 15.7,
+    "engines": {
+      "acs": {
+        "peak_mb": 2609,
+        "wall_s": 445,
+        "exit": 0
+      },
+      "crawl4ai": {
+        "peak_mb": 1492,
+        "wall_s": 247,
+        "exit": 0
+      },
+      "acs_full": {
+        "peak_mb": 2609,
+        "wall_s": 445,
+        "exit": 0
+      }
+    }
+  },
+  "engines": {
+    "acs": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 4.73,
+      "p95_s": 30.682,
+      "mean_s": 8.68,
+      "peak_mb": 2609,
+      "pass": 33,
+      "request_ok": 88,
+      "by_category": {
+        "risk_control": [
+          5,
+          12
+        ],
+        "dynamic_content": [
+          5,
+          18
+        ],
+        "article": [
+          11,
+          17
+        ],
+        "technical_documentation": [
+          6,
+          9
+        ],
+        "global_homepage": [
+          0,
+          8
+        ],
+        "developer_portal": [
+          2,
+          4
+        ],
+        "popular_site": [
+          0,
+          12
+        ],
+        "server_rendered_primary_content": [
+          1,
+          4
+        ],
+        "video": [
+          0,
+          4
+        ],
+        "document": [
+          0,
+          2
+        ],
+        "image": [
+          0,
+          2
+        ],
+        "Dynamic websites": [
+          0,
+          3
+        ],
+        "client_router": [
+          1,
+          1
+        ],
+        "encyclopedia": [
+          0,
+          1
+        ],
+        "framework_documentation": [
+          1,
+          1
+        ],
+        "vendor_documentation": [
+          0,
+          1
+        ],
+        "redirect": [
+          1,
+          1
+        ]
+      },
+      "layers": {
+        "curl_cffi": 50,
+        "playwright": 22,
+        "scrapling": 11,
+        "agent_reach": 4,
+        "patchright": 1,
+        "crawl4ai": 1
+      },
+      "first_layer_failed": 47,
+      "recovered": 36
+    },
+    "crawl4ai": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 2.505,
+      "p95_s": 22.112,
+      "mean_s": 4.76,
+      "peak_mb": 1492,
+      "pass": 41,
+      "request_ok": 88,
+      "by_category": {
+        "risk_control": [
+          1,
+          12
+        ],
+        "dynamic_content": [
+          8,
+          18
+        ],
+        "article": [
+          11,
+          17
+        ],
+        "technical_documentation": [
+          9,
+          9
+        ],
+        "global_homepage": [
+          1,
+          8
+        ],
+        "developer_portal": [
+          3,
+          4
+        ],
+        "popular_site": [
+          0,
+          12
+        ],
+        "server_rendered_primary_content": [
+          4,
+          4
+        ],
+        "video": [
+          0,
+          4
+        ],
+        "document": [
+          0,
+          2
+        ],
+        "image": [
+          0,
+          2
+        ],
+        "Dynamic websites": [
+          1,
+          3
+        ],
+        "client_router": [
+          0,
+          1
+        ],
+        "encyclopedia": [
+          1,
+          1
+        ],
+        "framework_documentation": [
+          0,
+          1
+        ],
+        "vendor_documentation": [
+          1,
+          1
+        ],
+        "redirect": [
+          1,
+          1
+        ]
+      }
+    },
+    "acs_full": {
+      "n": 100,
+      "expected_n": 100,
+      "p50_s": 4.73,
+      "p95_s": 30.682,
+      "mean_s": 8.68,
+      "peak_mb": 2609,
+      "pass": 48,
+      "request_ok": 88,
+      "by_category": {
+        "risk_control": [
+          8,
+          12
+        ],
+        "dynamic_content": [
+          8,
+          18
+        ],
+        "article": [
+          13,
+          17
+        ],
+        "technical_documentation": [
+          9,
+          9
+        ],
+        "global_homepage": [
+          0,
+          8
+        ],
+        "developer_portal": [
+          2,
+          4
+        ],
+        "popular_site": [
+          0,
+          12
+        ],
+        "server_rendered_primary_content": [
+          2,
+          4
+        ],
+        "video": [
+          0,
+          4
+        ],
+        "document": [
+          0,
+          2
+        ],
+        "image": [
+          0,
+          2
+        ],
+        "Dynamic websites": [
+          1,
+          3
+        ],
+        "client_router": [
+          1,
+          1
+        ],
+        "encyclopedia": [
+          1,
+          1
+        ],
+        "framework_documentation": [
+          1,
+          1
+        ],
+        "vendor_documentation": [
+          1,
+          1
+        ],
+        "redirect": [
+          1,
+          1
+        ]
+      },
+      "layers": {
+        "curl_cffi": 50,
+        "playwright": 22,
+        "scrapling": 11,
+        "agent_reach": 4,
+        "patchright": 1,
+        "crawl4ai": 1
+      },
+      "first_layer_failed": 47,
+      "recovered": 36
+    }
+  }
+}

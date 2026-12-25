@@ -133,13 +133,13 @@ Call log:
 1462601,crawl4ai,,,11,wiki-hi,5147,1,True,200,https://hi.wikipedia.org/wiki/भारत
 665280,crawl4ai,,,12,redbus,4917,1,True,200,https://www.redbus.in/
 127116,crawl4ai,,,14,gov-portal,869,1,True,200,https://www.india.gov.in/
-0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:\Users\dagli\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (~\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
 Error: Failed on navigating ACS-GOTO:
 Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.nykaa.com/search/result/?q=lipstick
 Call log:
   - navigating t",,15,nykaa,374,1,False,500,https://www.nykaa.com/search/result/?q=lipstick
 391734,crawl4ai,,,13,lic,2833,1,True,200,https://licindia.in/
-0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:\Users\dagli\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (~\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
 Error: Failed on navigating ACS-GOTO:
 Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.nseindia.com/
 Call log:
@@ -148,7 +148,7 @@ Call log:
 850397,crawl4ai,,,18,wiki-te,3895,1,True,200,https://te.wikipedia.org/wiki/భారతదేశం
 301,crawl4ai,Blocked by anti-bot protection: Akamai block (Reference #),,20,ajio,359,1,False,403,https://www.ajio.com/s/men-tshirts
 558626,crawl4ai,,,21,iitb,2443,1,True,200,https://www.iitb.ac.in/
-0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:\Users\dagli\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (~\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
 Error: Failed on navigating ACS-GOTO:
 Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.goibibo.com/flights/
 Call log:
@@ -175,7 +175,7 @@ Call log:
 200669,crawl4ai,,,40,sebi,3947,1,True,200,https://www.sebi.gov.in/
 428405,crawl4ai,,,42,isro,2510,1,True,200,https://www.isro.gov.in/
 235214,crawl4ai,,,43,incometax,2362,1,True,200,https://www.incometax.gov.in/iec/foportal/
-0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (C:\Users\dagli\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
+0,crawl4ai,"Unexpected error in _crawl_web at line 779 in _crawl_web (~\.tools\crawl4ai\Lib\site-packages\crawl4ai\async_crawler_strategy.py):
 Error: Failed on navigating ACS-GOTO:
 Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.zomato.com/mumbai
 Call log:
