@@ -439,7 +439,8 @@ async def extract(req: ExtractRequest) -> dict:
 
     from acs.utils.detect import llm_text
     cleaned = llm_text(html)        # no menus/footers: the 12,000-char window goes to the page's own content
-    truncated = cleaned[:12000]
+    from acs.research import _best_passages
+    truncated = _best_passages(cleaned, req.instruction, 12000)   # the opening and what matches, not just the start
     schema = "Use this JSON schema:\n" + req.schema_json + "\n" if req.schema_json else ""
     prompt = (f"Extract from page text: {req.instruction}\n"
               f"{schema}"

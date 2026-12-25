@@ -12,3 +12,21 @@ def test_short_or_unrelated_pages_are_left_as_they_start():
     assert _best_passages("short", "anything", 1000) == "short"
     assert _best_passages("abc " * 1000, "zebra", 100) == ("abc " * 1000)[:100]
     assert _best_passages("abc " * 10, "zebra", 0) == "abc " * 10
+
+
+def test_extract_reads_the_matching_passage_of_a_long_page(monkeypatch):
+    from fastapi.testclient import TestClient
+    from acs import server
+    from acs.utils import claude_cli
+    seen = {}
+
+    async def ask(prompt, **kwargs):
+        seen["prompt"] = prompt
+        return "{}"
+
+    monkeypatch.delenv("ACS_ROLE", raising=False)
+    monkeypatch.setattr(claude_cli, "ask", ask)      # no model in tests
+    page = "<body>" + "<p>Nothing to see in this ordinary line of filler text.</p>" * 600 + "<p>The warranty lasts 27 months.</p></body>"
+    TestClient(server.app, base_url="http://127.0.0.1:8900", raise_server_exceptions=False).post(
+        "/extract", json={"html": page, "instruction": "how long is the warranty?", "ai_backend": "claude"})
+    assert "27 months" in seen.get("prompt", "")

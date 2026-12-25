@@ -310,9 +310,11 @@ if _MCP_OK:
         extra = {"structured_data": declared} if declared else {}
         cleaned_html = llm_text(crawl_html)     # no menus/footers: the window goes to the page's own content
         max_chars = 12000
-        truncated = cleaned_html[:max_chars]
-        cut_note = (f"Only the first {max_chars:,} of {len(cleaned_html):,} characters of page text were read, "
-                    f"so items further down may be missing. For everything: crawl(url, max_html_chars=0) "
+        # a long page: its opening and the passages that match the instruction, not just whatever comes first
+        from acs.research import _best_passages
+        truncated = _best_passages(cleaned_html, instruction, max_chars)
+        cut_note = (f"Only {max_chars:,} of {len(cleaned_html):,} characters of page text were read (the opening and the "
+                    f"passages matching the instruction), so items may be missing. For everything: crawl(url, max_html_chars=0) "
                     f"and read it yourself, or call extract(html=<a later part of that text>).")             if len(cleaned_html) > max_chars else None
         prompt = (f"Extract from page text: {instruction}\nReturn ONLY valid JSON.\n\nTEXT:\n{truncated}")
 
