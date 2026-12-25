@@ -453,12 +453,33 @@ def _keep_headings(html: str) -> str:
     return _HEADING.sub(as_paragraph, html)
 
 
-def _with_title(body: str, html: str, mark: str = "") -> str:
-    """Put the page's <h1> back on top when extraction left it out: without it a reader cannot tell what the page is."""
+_OG_TITLE = re.compile(r"""<meta\b(?=[^>]*property=["']og:title["'])[^>]*?\bcontent=(["'])(.*?)\1""", re.S | re.I)
+_PAGE_TITLE = re.compile(r"<title\b[^>]*>(.*?)</title\s*>", re.S | re.I)
+# where a page title ends and the site's name begins: "A - Site", "A | Site", and the Chinese "A_Site", "A-某某网"
+_SITE_NAME = re.compile(r"\s+[-–—|]\s+|\s*[|_]\s*|(?<=[^\x00-\x7f])-(?=[^-]*[^\x00-\x7f])")
+
+
+def _title_of(html: str) -> str:
+    """The <h1>; on pages without one, what the page calls itself."""
     m = re.search(r"<h1\b[^>]*>(.*?)</h1\s*>", html, re.S | re.I)
-    title = visible_text(m[1]) if m else ""
-    plain = re.sub(r"\[([^\]]*)\]\([^)]*\)|[*_`]", r"\1", body)
-    if not title or title.lower() in " ".join(plain.split()).lower():
+    if m and (title := visible_text(m[1])):
+        return title
+    if m := _OG_TITLE.search(html):
+        return " ".join(unescape(m[2]).split())
+    if m := _PAGE_TITLE.search(html):
+        whole = visible_text(m[1])
+        cut = list(_SITE_NAME.finditer(whole))
+        return whole[:cut[-1].start()] if cut and cut[-1].start() >= 8 else whole
+    return ""
+
+
+def _with_title(body: str, html: str, mark: str = "") -> str:
+    """Put the page's title back on top when extraction left it out: without it a reader cannot tell what the page is."""
+    title = _title_of(html)
+    # only the top counts: the same words further down (a book's name quoted mid-article) are not a title
+    top = [line for line in body.splitlines() if line.strip()][:5]
+    top = " ".join(re.sub(r"\[([^\]]*)\]\([^)]*\)|[*_`#]", r"\1", " ".join(top)).split()).lower()
+    if not title or " ".join(title.split()).lower() in top[:len(title) + 200]:
         return body
     return f"{mark}{title}\n\n{body}"
 

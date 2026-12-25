@@ -79,3 +79,11 @@ def test_what_is_left_out_is_listed_and_can_be_opened():
 def test_a_part_that_does_not_exist_is_said_plainly():
     got = router._read(_page(_shop(), "text"), False, part=99)
     assert got is None or any("part 99" in n for n in got.escalation_log)
+
+
+def test_a_title_the_extractor_left_out_is_put_back():
+    body = "First paragraph of the piece.\n\n" + "More text. " * 60 + "\n\nWe call this Responsive Web Design."
+    assert router._with_title(body, "<h1>Responsive Web Design</h1>", "# ").startswith("# Responsive Web Design\n")
+    assert router._with_title("# Responsive Web Design\n\n" + body, "<h1>Responsive Web Design</h1>", "# ").count("# ") == 1
+    assert router._with_title(body, "<title>A visit to the museum - City Museum</title>").startswith("A visit to the museum\n")
+    assert router._with_title(body, "<p>no title anywhere</p>") == body
