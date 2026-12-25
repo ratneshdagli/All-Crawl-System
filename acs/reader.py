@@ -335,6 +335,19 @@ def _whole_rows(page, chosen):
     return chosen
 
 
+def _unframe(body):
+    """Tables that only lay the page out become plain blocks: as tables they read as rows of empty cells. A table holds
+    data when it has no table inside and either a heading cell or a row with two cells that say something."""
+    for table in reversed(list(body.iter("table"))):
+        cells = [e for e in table.iter("td", "th")]
+        said = Counter(c.getparent() for c in cells if "".join(c.itertext()).strip())
+        if (table.get("role") != "presentation" and next(table.iterdescendants("table"), None) is None
+                and (any(c.tag == "th" for c in cells) or any(n > 1 for n in said.values()))):
+            continue
+        for e in [table, *table.iter("thead", "tbody", "tfoot", "tr", "td", "th", "caption")]:
+            e.tag = "div"
+
+
 def view(page, chosen):
     """HTML of the chosen blocks only, inside the page's own lists, tables, headings and links. Changes page["tree"]:
     one view per read()."""
@@ -357,6 +370,8 @@ def view(page, chosen):
             continue
         if el.tag == "tr" and not "".join(el.itertext()).strip():
             el.drop_tree()
-        elif not (el.text or "").strip() and not len(el):
+        # a highlighted code sample keeps its spaces in elements that hold nothing else
+        elif not (el.text if el.tag in INLINE else (el.text or "").strip()) and not len(el):
             el.drop_tree()
+    _unframe(body)
     return lxml.html.tostring(body, encoding="unicode")

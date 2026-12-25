@@ -41,3 +41,13 @@ def test_blocks_and_their_places_line_up():
 
 def test_nothing_to_read_leaves_the_page_to_the_older_path():
     assert router._read(_page("<html><body><script>var a=1;</script></body></html>", "text"), False) is None
+
+
+def test_code_keeps_its_spaces_and_layout_tables_are_not_drawn():
+    html = ("<body><table><tr><td></td><td><table><tr><td><img src=v.gif></td><td><p>A reply that says something "
+            "about the subject at hand, at length.</p></td></tr></table></td></tr></table>"
+            "<pre><span>pip</span><span> </span><span>install</span><span> </span><span>httpx</span></pre></body>")
+    page = reader.describe(html, keep=True)
+    page["words"] = [len(x.split()) for x in page["texts"]]
+    got = router._to_markdown(reader.view(page, [True] * len(page["texts"])), html, "https://example.com/")
+    assert "pip install httpx" in got and "|" not in got
