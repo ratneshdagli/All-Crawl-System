@@ -73,6 +73,8 @@ async def main() -> None:
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
+    from own_stack import sweep
+    sweep.sweep_profiles()   # reclaim profiles leaked by a previously hard-killed run (safe: age-gated)
     rows = bench_run.load_rows("protected", args.n, args.seed)
     only = {s.strip() for s in args.ids.split(",")} if args.ids else None
     out = Path(args.out)

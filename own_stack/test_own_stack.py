@@ -297,6 +297,22 @@ def test_aexit_hard_cleanup_runs_even_on_error(tmp_path):
     assert e.proc.terminated and not os.path.exists(str(prof))   # ...yet proc killed + profile removed
 
 
+def test_sweep_profiles_age_gated(tmp_path):
+    from own_stack import sweep
+    old = tmp_path / "own_stack_111_22"; old.mkdir(); (old / "f").write_text("x")
+    fresh = tmp_path / "own_stack_333_44"; fresh.mkdir()
+    other = tmp_path / "chrome_cache"; other.mkdir()               # not ours
+    old_mtime = time.time() - 3600
+    os.utime(old, (old_mtime, old_mtime))                          # make `old` an hour old
+
+    # lists only the old own_stack_ dir
+    assert sweep.stale_profiles(min_age_s=600, temp=str(tmp_path)) == [str(old)]
+    removed = sweep.sweep_profiles(min_age_s=600, temp=str(tmp_path))
+    assert removed == 1
+    assert not old.exists()                                        # old own_stack_ gone
+    assert fresh.exists() and other.exists()                       # a live-age profile and non-ours kept
+
+
 def test_extract_layer():
     from own_stack.extract import extract, demo
     demo()                                              # module self-check (asserts inside)

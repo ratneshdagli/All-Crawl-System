@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .fingerprint import generate
-from . import engine, crawl
+from . import engine, crawl, sweep
 
 OUT = Path(__file__).parent / "bench_results"
 
@@ -179,6 +179,7 @@ def write_report(detection: list, sites: list) -> Path:
 
 
 async def main():
+    sweep.sweep_profiles()   # reclaim profiles leaked by a previously hard-killed run (safe: age-gated)
     print("=== detection pages ===")
     detection = await run_detection()
     print("=== real / protected sites ===")
