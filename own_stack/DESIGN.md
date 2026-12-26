@@ -1,0 +1,108 @@
+# own_stack — our own Engine + Disguise
+
+Self-contained. Imports nothing from `acs/`, modifies no ACS file. Drop-in for ACS later as
+two new layers, but ACS is untouched until that is decided.
+
+## The two parts (from the other session's table)
+
+| Part | What it is | Who ships it today |
+|------|-----------|--------------------|
+| **Engine** | the thing that loads the page | Chrome, curl, Playwright, Patchright, Camoufox |
+| **Disguise** | making automation look like a normal visitor | Camoufox, Patchright |
+
+The other session said "build our own of each is not possible." Half right, half wrong:
+
+- **Reinventing a rendering engine** (a Chromium/Gecko competitor) — correctly impossible/pointless.
+  Chromium exists; we do NOT rebuild rendering. (ponytail rung 1: does not need to exist.)
+- **Our own *loader* + our own *disguise*** — very possible, and is exactly where the real
+  anti-detection edge lives. That is what this folder is.
+
+## Research: the 2026 state of the art (what players built, problems they hit)
+
+Benchmarks read: ianlpaterson anti-detect bench 2026 (7 tools, 651 verdicts), scrapfly/scrapewise
+stealth round-ups, shifter residential-proxy bench (25 Nov 2026), rebrowser Runtime.enable writeup,
+pim97 implementation comparison.
+
+- **nodriver** wins control-plane stealth: drives Chrome over **raw CDP/WebSocket, no Playwright
+  shim, never calls `Runtime.enable`**. That one call is *the* automation tell — it emits
+  `Runtime.consoleAPICalled` and makes the execution context detectable in ~5 lines of page JS,
+  and Cloudflare/DataDome check for it. nodriver's weaknesses: **no behavioural signals** (blocked
+  by Akamai v4 / DataDome / HUMAN), **leaks the real IP over WebRTC** behind a proxy, and **keeps
+  the machine timezone** until fixed. Headless is still flagged (CreepJS ~67% headless).
+- **Camoufox** wins the hardest fingerprint gates: spoofs canvas/WebGL/audio/navigator at the C++
+  level with **statistically coherent** generated profiles — no injected script to find. Cost:
+  Firefox, ~200 MB/worker, ~30 s cold start.
+- **Patchright** = Playwright with the `Runtime.enable`/`Target.setAutoAttach` tells patched out,
+  `channel=chrome` for real Chrome TLS. Clean but shallow fingerprint.
+- Benchmark author's conclusion: *"the matrix driver is automation-protocol fingerprinting, not
+  cipher lists."* The protocol footprint matters more than TLS.
+- ACS today: curl_cffi (TLS impersonate) + Patchright + Camoufox + a `humanize()` helper, and a
+  telling gap in `acs/layers/_browser.py:41`: *"timezone/WebGL left native."*
+
+## The gap nobody ships as one tool
+
+```
+nodriver       raw-CDP clean control  ✓   coherent fingerprint ✗   behaviour ✗   proxy-coherent ✗
+Camoufox       raw-CDP clean control  ✗   coherent fingerprint ✓   behaviour ✗   proxy-coherent ~
+Patchright     raw-CDP clean control  ~   coherent fingerprint ✗   behaviour ~   proxy-coherent ✗
+own_stack      raw-CDP clean control  ✓   coherent fingerprint ✓   behaviour ✓   proxy-coherent ✓
+```
+
+So the whole thesis of this build: **combine all four, in one Chrome, with no Playwright.**
+
+## Architecture
+
+- `fingerprint.py` — generates one internally **coherent** identity (UA ↔ platform ↔ client hints
+  ↔ WebGL renderer ↔ timezone ↔ locale ↔ screen). Seeded, so a domain sees a stable identity.
+- `stealth_js.py` — **the big finding: the default disguise injects NOTHING.** Real Chrome
+  `--headless=new` (v159) + the `--disable-blink-features=AutomationControlled` flag + CDP
+  `Emulation.*` already pass the detectors; every navigator/chrome/plugins/permissions override we
+  tried was redundant, and the `Function.toString` Proxy needed to *hide* an override is itself the
+  tell (rebrowser `nativeTampering`, CreepJS `stealth`). Measured A/B: injecting nothing scored
+  strictly better than our full disguise on all three detectors. The file keeps only an **opt-in**
+  `noise=True` mode (seeded canvas/WebGL/audio spoof) for cross-session unlinkability, which
+  knowingly trades those clean scores for anti-linking.
+- `engine.py` — the Engine. Launches real system Chrome `--headless=new`, connects over raw CDP
+  WebSocket (the `websockets` lib), **never calls `Runtime.enable`**, sets the UA at the **browser
+  level** (`--user-agent` flag, so every context incl. Web Workers inherits it natively — fixes the
+  `HeadlessChrome` worker-UA leak that `Emulation.setUserAgentOverride` alone left behind), sets
+  platform/client-hints/timezone/locale/metrics via `Emulation.*`, humanises input via `Input.*`,
+  reads the rendered HTML via `DOM.getOuterHTML`. For an **authenticated proxy** it enables the
+  `Fetch` domain and answers the auth challenge with `continueWithAuth` (`--proxy-server` can't carry
+  credentials). `Fetch` is CDP-side, invisible to page JS — no `Runtime.enable`-style tell; rebrowser
+  stays 16🟢/0 with it on.
+- `net.py` — a no-JS fast loader: curl_cffi impersonating the *same* Chrome version as the
+  fingerprint (coherent TLS). Not a from-scratch TLS stack (rung 1: BoringSSL exists).
+- `crawl.py` — `fetch()`: net first, escalate to engine on JS-shell/bot-wall. The public API.
+
+## Benchmark results (recognized public tests, 2026-12-25)
+
+Standalone own_stack headless engine, no proxy. Run: `python -m own_stack.bench`.
+
+| benchmark | what it tests | own_stack | field (per ianlpaterson 2026) |
+|-----------|---------------|-----------|-------------------------------|
+| bot.sannysoft.com | fingerprint/headless battery | **23 passed / 0 failed** | ok for most |
+| bot-detector.rebrowser.net | CDP automation (Runtime.enable, main-world, webdriver, worker) | **16 green / 0 flagged** (+4 opt-in probes n/a to passive crawl) | ok for most |
+| deviceandbrowserinfo /are_you_a_bot | fingerprint + **Web-Worker consistency** | **isBot: false (human)** | varies |
+| CreepJS | trust / lies / headless / stealth | **stealth 0%, lies 0, headless 25%** (floor: `noTaskbar`, unfakeable headless) | nodriver ~67% headless |
+| bot.incolumitas.com | **behavioral** classifier | **gated** (score needs real human pointer deltas) | **gated for all 7 tools** |
+
+Two results carried the build:
+1. **runtimeEnableLeak = "No leak detected"** and **workerConsistency = "worker matches page"** on
+   rebrowser — the raw-CDP (no `Runtime.enable`) + Emulation design works as intended.
+2. **stealth 0% on CreepJS with the disguise JS removed.** Being a *real, un-tampered* headless
+   Chrome beats a tampered one: production gates weight a `stealth`/`lies` flag more than the soft
+   "headless" heuristic. The only residual is `noTaskbar` (no OS taskbar in headless) — intrinsic,
+   and faking it would re-introduce a worse tell.
+
+incolumitas behavioral is the one wall the entire SOTA field hits: its collector only scores real
+human pointer `movementX/Y`, which synthetic CDP input cannot produce. Not an own_stack defect.
+
+## Known ceilings (ponytail: named, not hidden)
+
+- `--headless=new`, not headful: the owner's machine must stay silent (memory rule), and there is
+  no X server on Windows to hide a headful window. New headless + fixed UA passes most gates; a
+  headful-via-virtual-display mode is the upgrade path if a gate needs it.
+- Canvas/audio noise is JS-level, not C++-level like Camoufox. Detectable in theory by a site that
+  diffs the toDataURL across reads; we keep it stable within a session to avoid that.
+- No from-scratch TLS/JA4 stack; curl_cffi's impersonation is reused and version-matched.

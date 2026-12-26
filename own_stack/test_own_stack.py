@@ -1,0 +1,90 @@
+"""Offline self-checks (no network, no Chrome). Live validation lives in bench.py.
+Run: python -m pytest own_stack/test_own_stack.py -q
+"""
+from own_stack.fingerprint import generate, installed_chrome_major
+from own_stack import stealth_js, crawl
+from own_stack.engine import Engine, _parse_proxy
+
+
+def test_fingerprint_stable_per_seed():
+    assert generate("a.com") == generate("a.com")           # stable per domain
+    assert generate("a.com") != generate("b.com")           # differs across domains
+
+
+def test_fingerprint_coherence():
+    fp = generate("x.com")
+    assert "Windows NT" in fp.user_agent and fp.platform == "Win32"
+    assert "D3D11" in fp.webgl_renderer                     # Windows UA -> D3D11 ANGLE, not llvmpipe
+    assert "llvmpipe" not in fp.webgl_renderer.lower()
+    assert str(fp.chrome_major) in fp.user_agent
+    assert fp.client_hints()["brands"][1]["version"] == str(fp.chrome_major)
+    assert fp.avail_h <= fp.screen_h and fp.viewport_h < fp.screen_h
+    assert installed_chrome_major() >= 100
+
+
+def test_geo_coherence():
+    de = generate("x", geo="DE")
+    assert de.timezone == "Europe/Berlin" and de.locale == "de-DE" and de.languages[0] == "de-DE"
+
+
+def test_stealth_js_default_injects_nothing():
+    # Default mode is the real browser + launch flags + CDP Emulation, not JS overrides. Any
+    # override is redundant and the Proxy to hide it is itself the tell (rebrowser nativeTampering).
+    # Verified live: sannysoft 23/0, rebrowser 16/16 applicable, deviceandbrowserinfo -> human.
+    assert stealth_js.build(generate("x.com")) == ""
+
+
+def test_stealth_js_noise_mode_spoofs():
+    js = stealth_js.build(generate("x.com"), noise=True)
+    assert "getParameter" in js and "getImageData" in js and "getChannelData" in js
+
+
+def test_parse_proxy():
+    from own_stack.engine import _parse_proxy
+    assert _parse_proxy("1.2.3.4:8080") == ("1.2.3.4:8080", None, None)
+    assert _parse_proxy("http://1.2.3.4:8080") == ("http://1.2.3.4:8080", None, None)
+    assert _parse_proxy("http://user:pass@1.2.3.4:8080") == ("http://1.2.3.4:8080", "user", "pass")
+    assert _parse_proxy("user:pass@host:3128") == ("host:3128", "user", "pass")
+    # password may contain '@' and ':' — split creds off the LAST '@', user off the FIRST ':'
+    assert _parse_proxy("socks5://u:p@s:w@h:1080") == ("socks5://h:1080", "u", "p@s:w")
+
+
+def test_hidden_mode_flags():
+    from own_stack.engine import Engine
+    fp = generate("x.com")
+    headless = Engine(fingerprint=fp)._flags(9999)
+    assert "--headless=new" in headless and not any("window-position" in f for f in headless)
+    hidden = Engine(fingerprint=fp, hidden=True)._flags(9999)
+    assert "--headless=new" not in hidden                      # real, non-headless browser
+    assert "--window-position=-32000,-32000" in hidden         # parked off-screen
+    assert "--mute-audio" in hidden                            # standing no-sound rule
+
+
+def test_block_and_shell_detection():
+    assert crawl.is_blocked("<title>Just a moment...</title>", 200)
+    assert crawl.is_blocked("x", 403)
+    assert not crawl.is_blocked("<html><body>" + "real content " * 2000 + "</body></html>", 200)
+    assert crawl.needs_render('<html><body><div id="root"></div></body></html>')
+    assert not crawl.needs_render("<html><body>" + "words " * 300 + "</body></html>")
+
+
+def test_looks_dead_rejects_error_and_block_pages():
+    # Chrome net-error interstitial (dead proxy / DNS fail / timeout): must never score as success,
+    # even when the expected text echoes in it (the TikTok @nba false-pass).
+    err = ('<div id="main-frame-error" class="neterror"><div class="error-code">'
+           'ERR_CONNECTION_TIMED_OUT</div>www.tiktok.com/@nba can\'t be reached</div>')
+    assert Engine._looks_dead(err) is True
+    # Served-200 bot wall with tiny visible text.
+    assert Engine._looks_dead('<body>' + 'x' * 400 + '<div class="px-captcha">Access Denied</div></body>') is True
+    # Real content with plenty of visible text is alive even if it mentions a marker word.
+    assert Engine._looks_dead('<body>' + '<p>Normal article paragraph. </p>' * 300 + '</body>') is False
+    assert Engine._looks_dead("") is True
+
+
+def test_parse_proxy_socks5h_translates_for_chrome():
+    # Chrome's --proxy-server has no socks5h; it must become socks5 (which still resolves at the proxy).
+    server, user, pwd = _parse_proxy("socks5h://127.0.0.1:9050")
+    assert server == "socks5://127.0.0.1:9050" and user is None
+    # Credentials are split off (last '@'), not fed to --proxy-server.
+    server, user, pwd = _parse_proxy("http://u:p@host:8080")
+    assert server == "http://host:8080" and user == "u" and pwd == "p"

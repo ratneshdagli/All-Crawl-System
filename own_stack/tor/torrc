@@ -1,0 +1,11 @@
+# own_stack Tor client — secure by construction (see comments)
+SocksPort 127.0.0.1:9050
+# SOCKS listens on loopback ONLY: not reachable from the LAN. No ControlPort is opened.
+DataDirectory D:/All in one website/own_stack/tor/tordata
+GeoIPFile D:/All in one website/own_stack/tor/data/geoip
+GeoIPv6File D:/All in one website/own_stack/tor/data/geoip6
+# US exit nodes only: gives a stable US geo (for IP-geo-gated sites) and a known jurisdiction.
+ExitNodes {us}
+StrictNodes 1
+# Never act as a relay/exit for anyone else; pure client.
+ClientOnly 1

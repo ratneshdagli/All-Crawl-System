@@ -1,0 +1,9 @@
+# Tor Expert Bundle: binary, archive, bundle docs, runtime state — re-download, don't vendor (~24 MB).
+# Keep only torrc (the secure config, as a record).
+tor/*
+!tor/torrc
+# Raw gzipped page dumps from benchmark runs (large, regenerable)
+bench_results/**/raw/
+# Python cruft
+__pycache__/
+*.pyc
