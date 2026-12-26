@@ -161,8 +161,11 @@ def scrapinghub() -> None:
 
     data = fetch_data()
     truth = ev.load_json(data / "ground-truth.json")
-    ours = {"ACS text": {}, "ACS markdown": {}}
-    spent = {name: 0.0 for name in ours}
+    # ACS puts the page's headline on top and this benchmark's answers are the body alone. A second row, not ranked,
+    # leaves out the one ACS adds
+    bare = "ACS text, without the headline it adds"
+    ours = {"ACS text": {}, "ACS markdown": {}, bare: {}}
+    spent = {name: 0.0 for name in ("ACS text", "ACS markdown")}
     for key, item in truth.items():
         with gzip.open(data / "html" / f"{key}.html.gz", "rt", encoding="utf-8", errors="replace") as f:
             page = CrawlResult(url=item.get("url") or "http://example.com/", task="text", success=True,
@@ -176,6 +179,11 @@ def scrapinghub() -> None:
             if name == "ACS markdown":
                 body = score.strip_markdown(re.sub(r"^```.*$", "", body, flags=re.M).replace("`", ""))
             ours[name][key] = {"articleBody": body}
+        keep, router._with_title = router._with_title, lambda text, html: text
+        try:
+            ours[bare][key] = {"articleBody": unlinked(router._postprocess_text(page).html or "")}
+        finally:
+            router._with_title = keep
 
     random.seed(random_seed)
     rows = []
@@ -188,9 +196,11 @@ def scrapinghub() -> None:
     rows.sort(key=lambda r: -r[2]["f1"])
 
     lines = ["| Rank | Extractor | F1 | Precision | Recall |", "|---|---|---|---|---|"]
-    for i, (name, _, m) in enumerate(rows, 1):
+    rank = 0
+    for name, _, m in rows:
+        rank += name != bare
         mark = "**" if name.startswith("ACS") else ""
-        lines.append(f"| {i} | {mark}{name}{mark} | {m['f1']:.3f} ± {m['f1_std']:.3f} | {m['precision']:.3f} | "
+        lines.append(f"| {rank if name != bare else '-'} | {mark}{name}{mark} | {m['f1']:.3f} ± {m['f1_std']:.3f} | {m['precision']:.3f} | "
                      f"{m['recall']:.3f} |")
     body = (f"# Article extraction (scrapinghub/article-extraction-benchmark @ {REV[:12]})\n\n"
             f"{len(truth)} saved pages, its own scoring script (4-word shingles, ± = bootstrap standard deviation). "

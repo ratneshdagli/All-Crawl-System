@@ -159,8 +159,11 @@ runs a day apart, 12 pages that had passed failed and 14 that had failed passed,
 | | [WCXB](https://arxiv.org/abs/2605.21097) held-out, 511 pages, 7 types | [Scrapinghub](https://github.com/scrapinghub/article-extraction-benchmark), 181 articles |
 |---|---|---|
 | trafilatura | 0.864 | 0.958 |
-| ACS text | 0.895 | 0.942 |
+| ACS text | 0.895 | 0.943 |
 | ACS markdown | 0.893 | 0.929 |
+
+ACS puts the page's headline on top, and no Scrapinghub answer begins with it. Scored without the headline ACS adds,
+ACS `text` is 0.950.
 
 For pages that are not articles (forums, products, category and service pages), ACS uses its own reader: a small model
 that scores every block of the page, plain Python, no model call ([how it was tested](benchmarks/README.md)). Articles
@@ -168,9 +171,9 @@ stay on trafilatura. The best published figure on the WCXB test pages is rs-traf
 not ahead. On the 309 test pages from sites the model never saw in training, the gain over ACS without the reader is
 smaller: 0.881 to 0.892.
 
-**Main content of saved pages** ([WebMainBench](https://github.com/opendatalab/WebMainBench), 545 pages, 2026-12-25,
-text match): trafilatura 0.782, ACS `text` 0.743, ACS `markdown` 0.739. ACS is behind: when the main content looks like
-a small part of a big article page it returns the whole page, so that nothing is cut without warning.
+**Main content of saved pages** ([WebMainBench](https://github.com/opendatalab/WebMainBench), 545 pages, 2026-12-26,
+text match, link addresses left out): ACS `text` 0.794, ACS `markdown` 0.792, trafilatura 0.782. That is level:
+the difference is within the noise.
 
 **Browser control** ([our own 24 tasks](benchmarks/browser/), judged by the test site, no AI model):
 
