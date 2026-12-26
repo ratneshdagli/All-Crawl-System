@@ -87,7 +87,8 @@ async def fetch(req: CrawlRequest) -> CrawlResult:
 async def _fetch(req: CrawlRequest, t0: float) -> CrawlResult:
     try:
         from playwright.async_api import async_playwright
-        async with async_playwright() as pw:
+        from acs.layers._browser import started
+        async with started(async_playwright()) as pw:
             browser = await pw.chromium.connect_over_cdp(CDP_URL, timeout=10000)
             # Use first existing context (preserves cookies/sessions) or create one
             ctx = browser.contexts[0] if browser.contexts else await browser.new_context()

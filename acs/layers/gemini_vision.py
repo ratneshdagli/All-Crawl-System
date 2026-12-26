@@ -6,7 +6,7 @@ from typing import Optional
 import httpx
 
 from acs.models import CrawlRequest, CrawlResult
-from acs.layers._browser import context_opts, humanize
+from acs.layers._browser import context_opts, humanize, started
 from acs.utils import egress, session
 
 from acs.config import GEMINI_BASE, GEMINI_HEADERS
@@ -29,7 +29,7 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
     try:
         domain = urllib.parse.urlparse(req.url).netloc
         from playwright.async_api import async_playwright     # optional dependency: the light install has no browser
-        async with async_playwright() as pw:
+        async with started(async_playwright()) as pw:
             browser = await pw.chromium.launch(
                 headless=True, args=["--disable-blink-features=AutomationControlled"],
                 proxy=await egress.for_browser(req))

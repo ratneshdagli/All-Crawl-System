@@ -21,3 +21,15 @@ def test_item_number_and_buy_button_when_nothing_is_declared():
     got = product('<link rel="canonical" href="https://www.amazon.de/Name/dp/B00CYG4J5U">'
                   '<input type="submit" id="add-to-cart-button">')
     assert got["sku"] == "B00CYG4J5U" and got["availability"] == "InStock" and got["sources"]["sku"] == "page"
+
+
+def test_price_and_stock_read_from_the_page_text():
+    from acs import structured
+    page = ('<html><head><link rel="canonical" href="https://www.ebay.ie/itm/114532738197"></head><body>'
+            '<div class="related"><span class="price">€1.00</span></div>'
+            '<del class="price">€99.00</del><p class="price">€49.00</p>'
+            '<div id="availability">Currently unavailable.</div></body></html>')
+    out = structured.product(page)
+    assert out["price"] == "49.00" and out["availability"] == "OutOfStock" and out["sources"]["price"] == "page"
+    # an article that mentions a price is not a product
+    assert structured.product('<html><body><p class="price">€49.00</p></body></html>') == {}

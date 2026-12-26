@@ -51,12 +51,13 @@ _pkg_lock = asyncio.Lock()   # ponytail: one local Camoufox at a time (~400 MB e
 async def _fetch_pkg(req: CrawlRequest, t0: float) -> CrawlResult:
     """No camoufox server: drive Camoufox through its Python package."""
     from camoufox.async_api import AsyncCamoufox
+    from acs.layers._browser import started
     def done(**kw):
         return CrawlResult(url=req.url, task=req.task, layer="camoufox",
                            latency_ms=int((time.monotonic() - t0) * 1000), **kw)
     async with _pkg_lock:
         try:
-            async with AsyncCamoufox(headless=True, humanize=True) as browser:
+            async with started(AsyncCamoufox(headless=True, humanize=True)) as browser:
                 page = await browser.new_page()
                 resp = await page.goto(req.url, wait_until="domcontentloaded", timeout=req.timeout * 1000)
                 await page.wait_for_timeout(req.wait_ms)

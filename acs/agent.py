@@ -200,7 +200,8 @@ async def _run_stream(req) -> AsyncIterator[dict]:
     cdp_url = getattr(req, "cdp_url", "http://localhost:9222")
 
     from playwright.async_api import async_playwright     # optional dependency: the light install has no browser
-    async with async_playwright() as pw:
+    from acs.layers._browser import started
+    async with started(async_playwright()) as pw:
         if use_cdp:
             browser = await pw.chromium.connect_over_cdp(cdp_url, timeout=10000)
             # Bug A: always create a new page — never adopt user's existing tabs

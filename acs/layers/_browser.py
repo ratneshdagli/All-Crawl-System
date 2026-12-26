@@ -8,6 +8,7 @@ Adds on top of a plain page load:
   - CAPTCHA token solve + inject when a solver key is configured
 """
 import asyncio
+import contextlib
 import base64
 import random
 import time
@@ -166,12 +167,38 @@ async def run_actions(page, req: CrawlRequest) -> list:
     return log
 
 
+_stopping: set = set()      # asyncio keeps only weak references to tasks
+
+
+def _stop(pw_cm) -> asyncio.Task:
+    task = asyncio.ensure_future(pw_cm.__aexit__(None, None, None))
+    _stopping.add(task)
+    task.add_done_callback(_stopping.discard)
+    return task
+
+
+@contextlib.asynccontextmanager
+async def started(pw_cm):
+    """`async with` for Playwright (or anything built on it) that survives being cancelled. With plain
+    `async with`, a cancel while the driver starts (or a second one while it closes) leaves a node process behind."""
+    starting = asyncio.ensure_future(pw_cm.__aenter__())
+    try:
+        value = await asyncio.shield(starting)
+    except asyncio.CancelledError:      # give the caller up now; stop the driver as soon as it is up
+        starting.add_done_callback(lambda t: None if t.cancelled() or t.exception() else _stop(pw_cm))
+        raise
+    try:
+        yield value
+    finally:
+        await asyncio.shield(_stop(pw_cm))
+
+
 async def browse(pw_cm, layer: str, req: CrawlRequest, launch_args=None,
                  human: bool = False) -> Optional[CrawlResult]:
     t0 = time.monotonic()
     domain = session.domain_of(req.url)
     try:
-        async with pw_cm as pw:
+        async with started(pw_cm) as pw:
             launch = {"headless": True}
             base_args = ["--disable-http2"] + (launch_args or [])
             launch["args"] = base_args
