@@ -81,6 +81,20 @@ def test_looks_dead_rejects_error_and_block_pages():
     assert Engine._looks_dead("") is True
 
 
+def test_extract_layer():
+    from own_stack.extract import extract, demo
+    demo()                                              # module self-check (asserts inside)
+    page = ("<html><body><article><p>" + "Real body words here. " * 20 + "</p></article>"
+            "<nav>Home About Contact</nav><footer>Follow us on Twitter. Subscribe now.</footer>"
+            "</body></html>")
+    txt = extract(page, "https://e.com/p", fmt="text")
+    assert "Real body words" in txt
+    assert "Follow us on Twitter" not in txt            # social boilerplate line dropped
+    assert extract(b"<html><article><p>raw bytes accepted here ok</p></article></html>", fmt="text")
+    assert extract("", fmt="text") == ""                # empty -> empty, no crash
+    assert extract("no tags here", fmt="text") == "no tags here"   # plain text passes through
+
+
 def test_parse_proxy_socks5h_translates_for_chrome():
     # Chrome's --proxy-server has no socks5h; it must become socks5 (which still resolves at the proxy).
     server, user, pwd = _parse_proxy("socks5h://127.0.0.1:9050")

@@ -87,3 +87,15 @@ async def fetch(url: str, *, render: Optional[bool] = None, proxy: Optional[str]
         if (got2 and not got1) or (e2.ok and len(e2.html) > len(e.html)):
             e = e2
     return Fetch(url, e.status, e.html, e.ok, e.layer, e.ms, escalated=True, error=e.error)
+
+
+async def fetch_and_extract(url: str, *, fmt: str = "markdown", **kw):
+    """End-to-end: fetch (net -> engine escalation) then extract clean main content.
+    Returns (Fetch, content). content is "" when the fetch failed, was empty, or is a block page --
+    so a Cloudflare/PerimeterX interstitial is never handed back as if it were the article."""
+    import asyncio
+    f = await fetch(url, **kw)
+    if not (f.ok and f.html) or is_blocked(f.html, f.status):
+        return f, ""
+    from .extract import extract
+    return f, await asyncio.to_thread(extract, f.html, url, fmt)
