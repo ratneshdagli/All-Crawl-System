@@ -265,3 +265,32 @@ def test_research_does_not_wait_for_pages_it_will_not_use(monkeypatch):
     monkeypatch.setattr(research, "_MAX_STRAGGLERS", 0)
     delays.update(c=0.3, d=0.3)
     assert [r["url"] for r in run(max_results=3, soft_wait=0.05)] == ["a", "b", "c"]
+
+
+def test_cancel_while_the_browser_driver_starts_still_stops_it():
+    from acs.layers._browser import started
+    seen = []
+
+    class Driver:
+        async def __aenter__(self):
+            await asyncio.sleep(0.2)
+            seen.append("up")
+            return self
+
+        async def __aexit__(self, *a):
+            seen.append("stopped")
+
+    async def main():
+        async def use():
+            async with started(Driver()):
+                seen.append("used")
+        t = asyncio.ensure_future(use())
+        await asyncio.sleep(0.05)
+        t.cancel()
+        await asyncio.sleep(0)
+        t.cancel()                                  # a second cancel must not stop the clean-up
+        await asyncio.gather(t, return_exceptions=True)
+        assert t.cancelled() and seen == []         # the caller does not wait for the start-up
+        await asyncio.sleep(0.3)
+    asyncio.run(main())
+    assert seen == ["up", "stopped"]

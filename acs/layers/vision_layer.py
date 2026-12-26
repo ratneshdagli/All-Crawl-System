@@ -22,7 +22,7 @@ except ImportError:
     _AVAILABLE = False
 
 from acs.models import CrawlRequest, CrawlResult
-from acs.layers._browser import context_opts, humanize
+from acs.layers._browser import context_opts, humanize, started
 from acs.utils import egress, proxy, session
 
 MODEL = os.environ.get("ACS_VISION_MODEL", "claude-sonnet-5-5")
@@ -53,7 +53,7 @@ def enabled() -> bool:
 
 async def _shoot(req: CrawlRequest) -> str:
     domain = session.domain_of(req.url)
-    async with _pw() as pw:
+    async with started(_pw()) as pw:
         launch = {"headless": True, "args": ["--disable-blink-features=AutomationControlled"]}
         via = await egress.for_browser(req)
         if via:

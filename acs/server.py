@@ -578,8 +578,9 @@ async def cdp_screenshot() -> dict:
     """Return a JPEG screenshot of the current CDP browser tab as base64."""
     try:
         from playwright.async_api import async_playwright
+        from acs.layers._browser import started
         import base64
-        async with async_playwright() as pw:
+        async with started(async_playwright()) as pw:
             browser = await pw.chromium.connect_over_cdp(
                 "http://localhost:9222", timeout=5000)
             ctx = browser.contexts[0] if browser.contexts else None
@@ -607,7 +608,8 @@ async def cdp_navigate(body: dict) -> dict:
         raise HTTPException(422, f"Scheme '{_p.scheme}' not allowed; use http or https")
     try:
         from playwright.async_api import async_playwright
-        async with async_playwright() as pw:
+        from acs.layers._browser import started
+        async with started(async_playwright()) as pw:
             browser = await pw.chromium.connect_over_cdp(
                 "http://localhost:9222", timeout=5000)
             ctx = browser.contexts[0] if browser.contexts else await browser.new_context()
