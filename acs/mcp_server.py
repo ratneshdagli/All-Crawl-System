@@ -78,7 +78,7 @@ if _MCP_OK:
                     timeout: int = None, force_layer: str = None,
                     proxy: str = None, max_html_chars: int = 15000,
                     scroll: bool = False, actions: list[dict] = None, save_to: str = None,
-                    main_content: bool = True, article: bool = False,
+                    main_content: bool = True, article: bool = False, comments: bool = True,
                     question: str = None, part: int = None) -> dict:
         """
         Crawl a URL and return clean text (default) or html/screenshot/metrics/endpoints.
@@ -115,6 +115,8 @@ if _MCP_OK:
         max_html_chars: content is cut to this length (html_truncated_from tells the original size)
         article: true returns only the main article for text/markdown, even from a thread or listing page
                  (default false: when the article is a small part of the page, the whole page's text comes back).
+        comments: false leaves the reader-comment section out of text/markdown (kept by default); no effect with
+            force_layer trafilatura or jina.
         main_content: true (default) removes menus, sidebars and footers from text/markdown; false returns the
                  whole page. Use false when something you expect is missing.
         question: (text/markdown) return only the passages that answer it, searched over the WHOLE page, left-out
@@ -125,7 +127,7 @@ if _MCP_OK:
             return {"success": False, "error": "save_to is not available on the public endpoint"}
         opts = {} if timeout is None else {"timeout": timeout}    # no timeout = let slow layers run (up to ~150 s)
         req = CrawlRequest(url=url, task=task, stealth=stealth, wait_ms=wait_ms, mobile=mobile,
-                           force_layer=force_layer, proxy=proxy, scroll=scroll, actions=actions, main_content=main_content, article=article, question=question, part=part, **opts)
+                           force_layer=force_layer, proxy=proxy, scroll=scroll, actions=actions, main_content=main_content, article=article, comments=comments, question=question, part=part, **opts)
         result = await crawl_router.run(req)
         if save_to and result.success and result.html:
             from pathlib import Path

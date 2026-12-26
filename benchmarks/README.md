@@ -16,6 +16,9 @@ other people's scoring rules**, run every engine on one machine, and keep the ra
 The licences of the two copied evaluators are next to them in `third_party/`. Datasets are downloaded at pinned versions
 (except the protected list, which follows its repository's main branch) into `benchmarks/data/`, which is not committed.
 
+Reader comments are kept by default, and the published ACS rows include them. With `comments=false` the same 181
+pages score 0.949 (text) and 0.935 (markdown), against 0.943 and 0.929 (2026-12-27).
+
 `extraction.py` prints a second, unranked ACS row without the headline ACS adds on top of the text: the Scrapinghub
 answers hold the body alone (none of the 181 begins with the page's title). ACS itself keeps the headline.
 
