@@ -83,6 +83,41 @@ def test_looks_dead_rejects_error_and_block_pages():
     assert Engine._looks_dead("") is True
 
 
+def test_overturn_guard_rejects_redirect_to_wall():
+    # A 403 later "overturned" by a 2xx is only genuine if we stayed on the requested page. A redirect
+    # to a sign-in / region wall must NOT read as success. (Engine._redirected_to_wall is the pure core.)
+    E = Engine
+    url = "https://site.com/product/123"
+    real = "<html><body>" + "Real product details here. " * 50 + "</body></html>"
+    assert E._redirected_to_wall(url, "https://site.com/product/123?utm=x", real) is False  # same page -> genuine
+    assert E._redirected_to_wall(url, "https://www.site.com/product/123", real) is False     # www-only differ -> same
+    assert E._redirected_to_wall(url, "https://site.com/account/login", real) is True        # off-path -> wall
+    assert E._redirected_to_wall(url, "https://login.other.com/product/123", real) is True   # host change -> wall
+    pw = "<html><body><form><input type='password' name='pw'></form>" + "hi " * 80 + "</body></html>"
+    assert E._redirected_to_wall(url, "https://site.com/product/123", pw) is True            # password -> login wall
+    assert E._redirected_to_wall(url, "https://site.com/product/123", "<html>" + "<div></div>" * 40 + "</html>") is True  # empty shell
+    assert E._redirected_to_wall(url, "", real) is False                                     # unreadable url -> doubt
+    # fixed false positives
+    assert not E._has_password("<style>input[type=password]{color:red}</style><p>hi</p>")    # CSS, not a field
+    assert not E._has_password("<script>el.type='password'</script><p>hi</p>")               # JS, not a field
+    assert E._has_password('<input TYPE = "PASSWORD">') and not E._has_password("<input type=text>")
+    assert E._same_path("https://a.com/wiki/Caf%C3%A9", "https://a.com/wiki/Café")            # encoding-insensitive
+    assert E._same_path("https://a.com/p/", "https://a.com/p") and not E._same_path("https://a.com/p", "https://a.com/q")
+
+
+def test_overturn_gate_predicate():
+    E = Engine
+    url = "https://s.com/p"
+    real = "<html><body>" + "content " * 60 + "</body></html>"
+    login = "<html><body><input type=password></body></html>"
+    assert E._overturn_blocks(403, 200, False, url, "https://s.com/account", real) is True   # off-path wall
+    assert E._overturn_blocks(403, 200, False, url, "https://s.com/p", login) is True        # login wall
+    assert E._overturn_blocks(403, 200, False, url, "https://s.com/p", real) is False        # genuine clear
+    assert E._overturn_blocks(None, 200, False, url, "https://s.com/x", real) is False       # no refusal seen
+    assert E._overturn_blocks(403, 403, False, url, "https://s.com/x", real) is False        # eff not 2xx
+    assert E._overturn_blocks(403, 200, True, url, "https://s.com/x", real) is False         # already dead
+
+
 def test_extract_layer():
     from own_stack.extract import extract, demo
     demo()                                              # module self-check (asserts inside)

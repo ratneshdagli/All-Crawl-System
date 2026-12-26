@@ -299,9 +299,10 @@ class Engine:
         loaded = asyncio.get_running_loop().create_future()
 
         any_status = None
+        refusal_status = None
 
         async def watch():
-            nonlocal status, any_status
+            nonlocal status, any_status, refusal_status
             while True:
                 msg = await self._events.get()
                 m = msg.get("method")
@@ -318,6 +319,10 @@ class Engine:
                     any_status = s   # fallback: a cross-origin redirect swaps the frame id, so the
                     if main_frame is not None and p.get("frameId") == main_frame:  # real doc isn't
                         status = s    # "main". Only the top frame sets status; an iframe cannot.
+                        if s in (403, 429, 503):
+                            # a MAIN-FRAME refusal we may later see "overturned" by a 2xx redirect.
+                            # (An ad/widget iframe 403 must NOT arm the wall check on a clean page.)
+                            refusal_status = s
                 elif m == "Page.loadEventFired" and not loaded.done():
                     loaded.set_result(True)
 
@@ -343,6 +348,14 @@ class Engine:
                     eff = status if (status and status >= 400) else None
             elif eff is None and html and len(html) > 2000:
                 eff = 200   # a document loaded and rendered; its HTTP status event was never seen
+            # A refusal (403/429/503) that then returns 2xx is only genuine if we weren't bounced to a
+            # wall: still on the requested host+path, real text, no password field. Otherwise a 403
+            # that script-redirects to a sign-in / "not in your region" page would read as success. The
+            # legitimate case (a Cloudflare challenge clearing to the SAME page) keeps its path, so it
+            # still passes. (Matches ACS da1cbdb.)
+            if self._overturn_blocks(refusal_status, eff, dead, url, final_url, html):
+                dead = True
+                eff = refusal_status
             return Result(url=url, final_url=final_url, status=eff, html=html,
                           ok=(not dead) and bool(html) and (eff is None or eff < 400),
                           screenshot_b64=shot, ms=int((time.monotonic() - t0) * 1000))
@@ -368,6 +381,12 @@ class Engine:
                       "access denied", "access to this page has been denied", "attention required",
                       "you have been blocked", "request unsuccessful") + _CF_MARKERS
 
+    @staticmethod
+    def _visible_len(html: str) -> int:
+        """Rough count of visible text (tags + script/style stripped)."""
+        return len(re.sub(r"<[^>]+>", " ", re.sub(
+            r"<(script|style)[^>]*>.*?</\1>", " ", html or "", flags=re.S | re.I)))
+
     @classmethod
     def _looks_dead(cls, html: str) -> bool:
         """True if the HTML is a Chrome net-error page or a bot wall (not real content). A page that
@@ -377,18 +396,60 @@ class Engine:
         low = html.lower()
         if any(m in low for m in cls._ERROR_PAGE):
             return True
-        visible = len(re.sub(r"<[^>]+>", " ", re.sub(
-            r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.S | re.I)))
-        return visible < 4000 and any(m in low for m in cls._BLOCK_MARKERS)
+        return cls._visible_len(html) < 4000 and any(m in low for m in cls._BLOCK_MARKERS)
+
+    _PW_FIELD = re.compile(r"""type\s*=\s*["']?\s*password""", re.I)
+
+    @classmethod
+    def _has_password(cls, html: str) -> bool:
+        # Strip script/style first so inline CSS (input[type=password]{}) or JS (el.type="password")
+        # don't read as a login field. A genuinely hidden login form can still match -- accepted: it
+        # matches ACS's "no password field" rule and only matters once a refusal was overturned.
+        stripped = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html or "", flags=re.S | re.I)
+        return bool(cls._PW_FIELD.search(stripped))
+
+    @staticmethod
+    def _same_path(requested: str, final: str) -> bool:
+        """True if final is on the same host+path as requested (scheme/www/query/fragment/trailing
+        slash and percent-encoding ignored). Empty final (URL unreadable) gets the benefit of doubt."""
+        if not final:
+            return True
+        from urllib.parse import urlparse, unquote
+        a, b = urlparse(requested), urlparse(final)
+        if (a.hostname or "").removeprefix("www.").lower() != (b.hostname or "").removeprefix("www.").lower():
+            return False   # a redirect to a different host is not "the requested page"
+        pa = unquote(a.path).rstrip("/") or "/"
+        pb = unquote(b.path).rstrip("/") or "/"
+        return pa == pb
+
+    @classmethod
+    def _redirected_to_wall(cls, requested: str, final: str, html: str) -> bool:
+        """For a refusal later 'overturned' by a 2xx: True if that 2xx is actually a sign-in / region /
+        redirect wall rather than the requested page -- off the requested host+path, OR a password
+        field (login wall), OR no real text. Known gap: a same-path, text-rich, no-password "not in
+        your region"/soft-consent page served at the requested URL is not distinguishable here and
+        still passes -- these signals can't catch it."""
+        if not cls._same_path(requested, final) or cls._has_password(html):
+            return True
+        # collapse whitespace so an indented empty shell (lots of tag-gap spaces) doesn't read as text
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(
+            r"<(script|style)[^>]*>.*?</\1>", " ", html or "", flags=re.S | re.I))).strip()
+        return len(text) < 120
+
+    @classmethod
+    def _overturn_blocks(cls, refusal_status, eff, dead: bool,
+                         requested: str, final: str, html: str) -> bool:
+        """goto()'s overturn gate as a pure, offline-testable predicate: a main-frame refusal that a
+        later 2xx tried to overturn, where that 2xx is really a wall."""
+        return bool(not dead and refusal_status and eff is not None and 200 <= eff < 400
+                    and cls._redirected_to_wall(requested, final, html))
 
     async def _await_challenge(self, html: str, deadline: float) -> str:
         """A Cloudflare managed (non-interactive) challenge clears itself in a real browser in a few
         seconds. Re-read the DOM until the challenge markers are gone or we run out of time."""
         def is_challenge(h: str) -> bool:
             low = h.lower()
-            visible = len(re.sub(r"<[^>]+>", " ", re.sub(
-                r"<(script|style)[^>]*>.*?</\1>", " ", h, flags=re.S | re.I)))
-            return visible < 4000 and any(m in low for m in self._CF_MARKERS)
+            return self._visible_len(h) < 4000 and any(m in low for m in self._CF_MARKERS)
         while is_challenge(html) and time.monotonic() < deadline:
             await asyncio.sleep(2.5)
             html = await self._outer_html()
