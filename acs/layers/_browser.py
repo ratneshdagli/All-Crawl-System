@@ -9,6 +9,7 @@ Adds on top of a plain page load:
 """
 import asyncio
 import contextlib
+from urllib.parse import urlsplit
 import base64
 import random
 import time
@@ -193,6 +194,17 @@ async def started(pw_cm):
         await asyncio.shield(_stop(pw_cm))
 
 
+async def content_of(page) -> str:
+    """page.content(), tried again when the page is in the middle of moving on (Playwright refuses to read then)."""
+    for attempt in range(4):
+        try:
+            return await page.content()
+        except Exception as e:
+            if attempt == 3 or "navigating" not in str(e):
+                raise
+            await asyncio.sleep(0.5 * (attempt + 1))
+
+
 async def browse(pw_cm, layer: str, req: CrawlRequest, launch_args=None,
                  human: bool = False) -> Optional[CrawlResult]:
     t0 = time.monotonic()
@@ -217,6 +229,14 @@ async def browse(pw_cm, layer: str, req: CrawlRequest, launch_args=None,
                         profile = None  # malformed jar; start a fresh profile
                 page = await ctx.new_page()
                 await guard_page(page, req)
+                statuses = []       # of the pages the tab itself showed: a challenge answers 403, then moves on to 200
+
+                def answered(r):
+                    if r.request.is_navigation_request() and r.frame == page.main_frame and not (
+                            300 <= r.status < 400 or r.status == 204
+                            or "attachment" in r.headers.get("content-disposition", "")):   # saved, not shown
+                        statuses.append(r.status)
+                page.on("response", answered)
                 if req.task in ("text", "markdown", "html", "links"):
                     # Text-only jobs: skip images/video/fonts - less memory per tab and faster loads.
                     await page.route("**/*", lambda r: r.abort() if r.request.resource_type in
@@ -228,7 +248,7 @@ async def browse(pw_cm, layer: str, req: CrawlRequest, launch_args=None,
                 if req.wait_ms:
                     await asyncio.sleep(req.wait_ms / 1000)
                 action_log = await run_actions(page, req) if (req.scroll or req.actions) else []
-                html = await page.content()
+                html = await content_of(page)
 
                 seen = captcha.detect(html) if is_bot_challenge(html, status) or "sitekey" in html else None
                 note = seen["kind"] if seen else None
@@ -237,12 +257,18 @@ async def browse(pw_cm, layer: str, req: CrawlRequest, launch_args=None,
                     if token:
                         await page.evaluate(captcha.INJECT_JS, [seen["kind"], token])
                         await asyncio.sleep(4)
-                        html = await page.content()
+                        html = await content_of(page)
                         note = f"{seen['kind']}:solved"
                 elif is_bot_challenge(html, status):
                     await asyncio.sleep(6)  # managed challenges often clear themselves in a stealth browser
-                    html = await page.content()
+                    html = await content_of(page)
 
+                later = statuses[-1] if statuses else status
+                # a refusal is only taken back when the tab is still on the page asked for (a challenge reloads it; a
+                # sign-in or "not in your region" page is somewhere else) and that page says something
+                if later >= 400 or status < 400 or (urlsplit(page.url)[1:3] == urlsplit(resp.url)[1:3]
+                        and visible_text(html).strip() and 'type="password"' not in html.lower()):
+                    status = later
                 if is_bot_challenge(html):
                     session.mark_bad(domain, profile)
                     return CrawlResult(url=req.url, task=req.task, success=False, layer=layer,
