@@ -1,5 +1,7 @@
 import asyncio
 
+import pytest
+
 from acs import router
 from acs.models import CrawlRequest, CrawlResult
 from acs.utils import detect
@@ -67,3 +69,41 @@ def test_a_layer_that_declines_is_not_the_one_render(monkeypatch):
     router._domain_memory.clear()
     got = asyncio.run(router._layer_chain(CrawlRequest(url="https://thin.example/", task="text")))
     assert got.layer == "playwright" and not any(x.startswith("own_engine") for x in got.layers_tried)
+
+
+def test_comments_false_leaves_reader_comments_out():
+    body = "".join(f"<p>Paragraph {i} of the story, with enough words to be an article paragraph here.</p>" for i in range(12))
+    page = CrawlResult(url="https://e.example/a", task="text", success=True, layer="x", html=
+                       f"<html><head><meta property='og:type' content='article'><script type='application/ld+json'>{{\"@type\":\"NewsArticle\"}}</script></head><body><article><h1>Story</h1>{body}</article><div id='comments' class='comments'>"
+                       "<div class='comment'><p>A reader writes that the zebra crossing was repainted yesterday.</p></div></div></body></html>")
+    assert "zebra" in router._postprocess_text(page).html
+    assert "zebra" not in router._postprocess_text(page, comments=False).html
+    assert router._cache_key(CrawlRequest(url="https://e.example/a", comments=False)) != \
+        router._cache_key(CrawlRequest(url="https://e.example/a"))
+
+
+@pytest.mark.parametrize("task,extra", [("text", {}), ("markdown", {}), ("text", {"main_content": False}), ("text", {"question": "zebra story"})])
+def test_comments_false_covers_every_way_to_the_text(monkeypatch, task, extra):
+    body = "".join(f"<p>Paragraph {i} of the story, with enough words to be a real paragraph here.</p>" for i in range(12))
+    said = "".join(f"<li class='comment'><p>Reader {i} writes about the zebra crossing again and again.</p></li>" for i in range(40))
+    html = (f"<html><body><article><h1>Story</h1>{body}</article>"
+            f"<div id='comments' class='comments-area'><ol class='comment-list'>{said}</ol></div></body></html>")
+    monkeypatch.setitem(router.LAYER_MODULES, "httpx", layer("httpx", html))
+    router._page_cache.clear(); router._raw_cache.clear()
+    def got(**kw):
+        req = CrawlRequest(url="https://example.com/a", task=task, force_layer="httpx", **extra, **kw)
+        return asyncio.run(router.run(req)).html
+    assert "zebra crossing" not in got(comments=False)
+    assert "Paragraph 3 of the story" in got(comments=False) or extra.get("question")
+    assert "zebra crossing" in got(comments=True) or not extra     # the default still reads the page as before
+
+
+def test_comment_removal_keeps_deep_pages_and_documentation_chapters():
+    box = "<div class='comments'><p>ZEBRA</p></div>"
+    deep = "<html><body>" + box + "<div>" * 300 + "REAL" + "</div>" * 300 + "</body></html>"
+    xml = '<?xml version="1.0" encoding="UTF-8"?><html><body>' + box + "<p>caf\u00e9</p></body></html>"
+    docs = "<html><body><section id='comments'><h2>Comments</h2><p>REAL</p></section></body></html>"
+    assert "REAL" in router._without_comments(deep) and "ZEBRA" not in router._without_comments(deep)
+    assert "ZEBRA" not in router._without_comments(xml) and "caf" in router._without_comments(xml)
+    assert "REAL" in router._without_comments(docs)
+    assert "REAL" not in router._without_comments(docs.replace("id='comments'", "id='comments' class='comments-area'"))

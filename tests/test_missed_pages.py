@@ -105,7 +105,7 @@ def test_slow_text_cleanup_does_not_stall_other_requests(monkeypatch):
     async def fetched(req):
         return CrawlResult(url=req.url, task=req.task, success=True, layer="httpx", html="<p>x</p>")
 
-    def slow(result, article=False):
+    def slow(result, article=False, comments=True):
         time.sleep(1)
         return result
 

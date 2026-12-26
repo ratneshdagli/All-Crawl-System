@@ -132,7 +132,7 @@ def _cache_key(req: CrawlRequest) -> str:
     # M1: include wait_ms/proxy/timeout so different call options don't share a cache entry
     return hashlib.sha1(
         f"{req.url}|{req.task}|{req.mobile}|{req.stealth}|{req.force_layer or ''}|{req.wait_ms}|{req.proxy or ''}|{req.timeout}"
-        f"|{req.scroll}|{req.actions}|{req.main_content}|{req.article}|{req.question}|{req.part}|{req.use_cookies}".encode()
+        f"|{req.scroll}|{req.actions}|{req.main_content}|{req.article}|{req.comments}|{req.question}|{req.part}|{req.use_cookies}".encode()
     ).hexdigest()
 
 
@@ -353,7 +353,8 @@ async def _route(req: CrawlRequest) -> CrawlResult:
     asks = bool(req.question or req.part) and req.task in ("text", "markdown")
     reads = req.task in ("text", "markdown")     # one download serves both, trimmed or whole, and follow-up questions
     raw_key = _cache_key(req.model_copy(update={"task": "markdown" if reads else req.task, "question": None,
-                                                "part": None, "main_content": True, "article": False}))
+                                                "part": None, "main_content": True, "article": False,
+                                                "comments": True}))
     if reads and not req.force_layer and raw_key in _raw_cache:
         result = _raw_cache[raw_key].model_copy(update={"task": req.task, "cached": True, "layers_tried": ["<cache>"]})
     else:
@@ -370,6 +371,8 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         # H2: post-process for text/markdown regardless of force_layer
         # (skip only for layers that already return processed text: jina, trafilatura)
         _already_processed = result.layer in ("jina", "trafilatura") or "+trafilatura" in (result.layer or "") or "+markdown" in (result.layer or "") or "+reader" in (result.layer or "")
+        if not req.comments and req.task in ("text", "markdown") and result.html and not _already_processed:
+            result = result.model_copy(update={"html": _without_comments(result.html)})   # every path below reads this
         read = None
         if asks and result.html and not _already_processed:
             read = await asyncio.to_thread(_read, result, req.task == "markdown", req.question, req.part)
@@ -381,9 +384,9 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         elif not req.main_content and req.task in ("text", "markdown") and result.html and not _already_processed:
             result = await asyncio.to_thread(_whole_page, result, req.task == "markdown")
         elif req.task == "text" and result.html and not _already_processed:
-            result = await asyncio.to_thread(_postprocess_text, result, req.article)
+            result = await asyncio.to_thread(_postprocess_text, result, req.article, req.comments)
         elif req.task == "markdown" and result.html and not _already_processed:
-            result = await asyncio.to_thread(_postprocess_markdown, result, req.article)
+            result = await asyncio.to_thread(_postprocess_markdown, result, req.article, req.comments)
         elif req.task == "visible_text" and result.html and "+" not in (result.layer or ""):
             result = result.model_copy(update={"html": visible_lines(result.html),
                                                "layer": result.layer + "+visible_text"})
@@ -401,6 +404,32 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         if result.error and "All layers exhausted" not in result.error and not transient:
             _neg_cache[_nk] = result.error
     return result
+
+
+# exact ids and class names that hold a whole comment section; a bare "comment" can be a forum post
+_COMMENT_BOXES = {"comments", "comments-area", "comment-list", "commentlist", "comment-section", "comments-section",
+                  "disqus_thread", "respond"}
+
+
+def _without_comments(html: str) -> str:
+    """The page without its reader-comment section; the page as it was when there is none or it cannot be parsed."""
+    try:
+        # bytes: a page with an XML declaration is refused as str; huge_tree: a deeply nested page is not cut short
+        tree = lxml.html.fromstring(html.encode("utf-8", "replace"),
+                                    parser=lxml.html.HTMLParser(encoding="utf-8", huge_tree=True))
+        boxes = []
+        for el in tree.iter(lxml.etree.Element):
+            names = set(el.get("class", "").lower().split())
+            # a documentation chapter called "Comments" is a <section> (or class "section") with only the id
+            by_id = el.get("id", "").lower() in _COMMENT_BOXES and el.tag != "section" and "section" not in names
+            if el.tag not in ("html", "body", "main", "article") and (by_id or names & _COMMENT_BOXES):
+                boxes.append(el)
+        for el in boxes:
+            if el.getparent() is not None:
+                el.drop_tree()
+        return lxml.html.tostring(tree, encoding="unicode") if boxes else html
+    except Exception:
+        return html
 
 
 _CJK = re.compile("[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
@@ -601,14 +630,14 @@ def _read(result: CrawlResult, markdown: bool, question: str = None, part: int =
         return None
 
 
-def _postprocess_text(result: CrawlResult, article: bool = False) -> CrawlResult:
+def _postprocess_text(result: CrawlResult, article: bool = False, comments: bool = True) -> CrawlResult:
     if not article and (read := _read(result, False)):      # article=True keeps its older, narrower meaning
         return read
     try:
         import re
         from acs.utils.extract import extract
         text = extract(_without_consent(result.html), include_links=True, include_images=False,
-                                   favor_recall=True, include_tables=True)
+                                   favor_recall=True, include_tables=True, include_comments=comments)
         if text:
             upd = {"html": _with_title(text, result.html), "layer": result.layer + "+trafilatura"}
             if not article and _kept_too_little(text, result.html):
@@ -636,7 +665,7 @@ def _postprocess_text(result: CrawlResult, article: bool = False) -> CrawlResult
     return result
 
 
-def _postprocess_markdown(result: CrawlResult, article: bool = False) -> CrawlResult:
+def _postprocess_markdown(result: CrawlResult, article: bool = False, comments: bool = True) -> CrawlResult:
     if not article and (read := _read(result, True)):      # article=True keeps its older, narrower meaning
         return read
     try:
@@ -644,7 +673,7 @@ def _postprocess_markdown(result: CrawlResult, article: bool = False) -> CrawlRe
         from acs.utils.extract import extract
         md = extract(_keep_headings(_without_consent(result.html)), output_format="markdown", include_links=True,
                                  include_images=False, include_tables=True, include_formatting=True,
-                                 favor_recall=True, url=result.url)
+                                 favor_recall=True, url=result.url, include_comments=comments)
         if md and len(md) > 200:
             md = re.sub(r"^\\(#{1,6} )", r"\1", md, flags=re.M)      # undo trafilatura's escaping of our heading marks
             upd = {"html": _with_title(md.strip(), result.html, "# "), "layer": result.layer + "+markdown"}
