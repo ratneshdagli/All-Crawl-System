@@ -19,7 +19,7 @@ pyyaml>=6.0
 mcp>=1.30,<2          # 2.x changes the server API ACS uses
 markdownify>=0.12
 pdfplumber>=0.11
-edgeparse>=0.3.2
+liteparse==2.26.0
 trafilatura>=1.8
 apscheduler>=3.10,<4
 pillow>=10

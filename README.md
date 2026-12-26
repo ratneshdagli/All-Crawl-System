@@ -189,7 +189,8 @@ ACS drives your real, logged-in Chrome in a minimized window; the other two ran 
 Chrome DevTools MCP's: 11,729). It is much slower than the headless tools: 33 s per run against their 2 to 23 s.
 
 **PDF to Markdown** ([opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench), 200 PDFs,
-2026-12-24): ACS 0.827, level with edgeparse (0.837) and opendataloader (0.831), behind docling (0.882).
+2026-12-26): ACS 0.900 (it uses [liteparse](https://github.com/run-llama/liteparse)), above docling (0.882), behind the
+best published 0.907. OCR reads English only.
 
 **[scrapingbench](https://github.com/opencoredev/scraping-bench)** (2026-12-24; ACS was fixed against these tasks, so
 not blind): scrape 39/40 (best published 38), map 15/15 (14), crawl 12/12 (12), search 24/27 and `research` 22/27
