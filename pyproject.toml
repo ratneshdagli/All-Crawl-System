@@ -7,7 +7,7 @@ name = "all-crawl-system"
 version = "2.1.0"
 description = "A web-access router for AI agents: one MCP server that tries the cheapest way to read a page first and moves up only when it is blocked."
 readme = "README.md"
-license = "MIT"
+license = "AGPL-3.0-only"
 requires-python = ">=3.11"
 keywords = ["mcp", "web-scraping", "crawler", "ai-agents", "browser-automation", "llm"]
 classifiers = [
