@@ -9,13 +9,14 @@
 | 3 | go_trafilatura | 0.960 ± 0.007 | 0.940 | 0.980 |
 | 4 | trafilatura | 0.958 ± 0.006 | 0.938 | 0.978 |
 | 5 | Diffbot | 0.951 ± 0.010 | 0.958 | 0.944 |
+| - | **ACS text, without the headline it adds** | 0.950 ± 0.006 | 0.921 | 0.981 |
 | 6 | newspaper | 0.949 ± 0.008 | 0.964 | 0.934 |
 | 7 | news_please | 0.948 ± 0.008 | 0.964 | 0.933 |
 | 8 | readability_js | 0.947 ± 0.005 | 0.914 | 0.982 |
 | 9 | go_readability_fork | 0.947 ± 0.005 | 0.914 | 0.982 |
-| 10 | **ACS text** | 0.942 ± 0.006 | 0.905 | 0.981 |
+| 10 | **ACS text** | 0.943 ± 0.006 | 0.907 | 0.981 |
 | 11 | go_readability | 0.934 ± 0.009 | 0.900 | 0.971 |
-| 12 | **ACS markdown** | 0.929 ± 0.007 | 0.888 | 0.973 |
+| 12 | **ACS markdown** | 0.929 ± 0.007 | 0.889 | 0.973 |
 | 13 | go_domdistiller | 0.927 ± 0.007 | 0.901 | 0.956 |
 | 14 | readability | 0.922 ± 0.013 | 0.913 | 0.931 |
 | 15 | dragnet | 0.907 ± 0.014 | 0.925 | 0.889 |
@@ -41,4 +42,4 @@
 | 35 | htmd | 0.184 ± 0.013 | 0.102 | 0.970 |
 | 36 | html2md_rs | 0.150 ± 0.021 | 0.142 | 0.160 |
 
-ACS time per page: ACS text 91 ms, ACS markdown 91 ms.
+ACS time per page: ACS text 93 ms, ACS markdown 95 ms.

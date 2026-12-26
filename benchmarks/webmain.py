@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import acs  # noqa: E402,F401
 from acs import router  # noqa: E402
 from acs.models import CrawlResult  # noqa: E402
+from extraction import unlinked  # noqa: E402
 
 _stub = types.ModuleType("webmainbench.extractors")     # the package imports every rival extractor; only metrics are needed
 _stub.BaseExtractor = _stub.ExtractorFactory = _stub.ExtractionResult = _stub.extractor = object
@@ -27,6 +28,11 @@ KEYS = ["overall", "text_edit", "code_edit", "formula_edit", "table_edit", "tabl
 
 
 def predict(engine: str, html: str, url: str) -> str:
+    # ACS keeps [words](address); the answers are (bar 6 pages) words only. Every row gets the same clean-up
+    return unlinked(extracted(engine, html, url))
+
+
+def extracted(engine: str, html: str, url: str) -> str:
     if engine == "trafilatura":          # configured as the benchmark's own trafilatura extractor is
         from trafilatura import extract
         return extract(html, url=url, favor_precision=True, favor_recall=True, include_comments=False,

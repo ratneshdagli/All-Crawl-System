@@ -16,6 +16,9 @@ other people's scoring rules**, run every engine on one machine, and keep the ra
 The licences of the two copied evaluators are next to them in `third_party/`. Datasets are downloaded at pinned versions
 (except the protected list, which follows its repository's main branch) into `benchmarks/data/`, which is not committed.
 
+`extraction.py` prints a second, unranked ACS row without the headline ACS adds on top of the text: the Scrapinghub
+answers hold the body alone (none of the 181 begins with the page's title). ACS itself keeps the headline.
+
 `run.py --suite india` uses `india.csv`, our own list of public Indian sites (no public benchmark covers them), scored
 like the protected suite on visible text. We picked the sites and the expected strings, and seven strings were corrected
 after the first run because every tool had fetched the page. Bot walls depend heavily on the country and network you
@@ -61,20 +64,22 @@ and behind the ones that run layout models.
 ## Main-content extraction: WebMainBench (not ours)
 
 [WebMainBench](https://github.com/opendatalab/WebMainBench), 545 saved pages (English and Chinese) with hand-made
-Markdown, its own metric code (`webmain.py`), 2026-12-24.
+Markdown, its own metric code (`webmain.py`).
 
 | Output | text_edit | overall |
 |---|---|---|
-| trafilatura, as the benchmark configures it | **0.782** | 0.563 |
-| ACS `text` (the default) | 0.743 | 0.587 |
-| ACS `markdown` | 0.739 | 0.575 |
-| ACS `text`, `article=true` | 0.752 | 0.542 |
-| ACS `markdown`, `article=true` | 0.745 | 0.544 |
+| trafilatura, as the benchmark configures it | 0.782 | 0.590 |
+| ACS `text` (the default) | 0.794 | 0.614 |
+| ACS `markdown` | 0.792 | 0.624 |
+| ACS `text`, `article=true` | 0.795 | 0.565 |
+| ACS `markdown`, `article=true` | 0.794 | 0.599 |
 
-The first two rows are 2026-12-25, with the reader below; `overall` rose from 0.532 and 0.529 mostly on tables and code
-blocks. **ACS is still behind plain trafilatura on text.** Every page it lost badly came out too long, none too short:
-when the main content of an article looks like a small part of a big page, ACS returns the whole page so nothing is cut
-silently. `article=true` turns that off. `text_edit` for trafilatura matches the published 0.783; `overall` does not
+Measured 2026-12-26. `text` and `markdown` keep links as `[words](address)` and the answer keys are words only (6 of
+545 hold links), so every row, trafilatura's included, gets the same clean-up as in `extraction.py`: addresses out,
+`\[` unescaped. **On `text_edit` ACS and trafilatura are level**: +0.012 is within the noise (paired 95% interval
+-0.003 to +0.028; 273 pages better, 246 worse). `overall` favours ACS mostly on code and tables. Until that day this
+runner scored the addresses as page text and we reported ACS behind (0.743): the fault was in our runner. Most of the
+weakest ACS pages come out much too long. `text_edit` for trafilatura matches the published 0.783; `overall` does not
 (published 0.401), probably because their run adds a language-model step for formulas. Do not compare these `overall`
 numbers with their leaderboard.
 
@@ -93,7 +98,7 @@ The pass marks were written down before the test pages were opened:
 | WCXB test, 511 pages, `text` | F1 up 0.015 or more | +0.038 | +0.029 (0.866 to 0.895) |
 | WCXB test, `markdown` | up 0.010 or more | +0.044 | +0.034 (0.859 to 0.893) |
 | Scrapinghub, 181 articles | falls 0.005 at most | **failed: -0.018** | -0.002 |
-| WebMainBench, 545 pages, `markdown` text_edit | falls 0.010 at most | +0.002 | +0.010 |
+| WebMainBench, 545 pages, `markdown` text_edit (addresses counted, as then) | falls 0.010 at most | +0.002 | +0.010 |
 | Median time per page | 20 ms more at most | **failed: +82 ms** | **failed: about +55 ms** (p95 370 ms) |
 | Confidence shown to the caller | each band within 0.07 | **failed** | no number is shown |
 
