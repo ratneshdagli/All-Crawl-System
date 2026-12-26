@@ -85,6 +85,7 @@ class Result:
     layer: str = "own_engine"
     screenshot_b64: Optional[str] = None
     error: Optional[str] = None
+    blocked: bool = False   # refused by the SSRF guard (private/local host or bad scheme), NOT a bot wall
     ms: int = 0
 
 
@@ -93,7 +94,7 @@ class Engine:
 
     def __init__(self, fingerprint: Optional[Fingerprint] = None, proxy: Optional[str] = None,
                  headless: bool = True, profile_dir: Optional[str] = None, noise: bool = False,
-                 hidden: bool = False, cookies: Optional[list] = None):
+                 hidden: bool = False, cookies: Optional[list] = None, guard=None):
         self.fp = fingerprint or generate()
         self.proxy = proxy
         # Cookies (CDP format) to inject before navigation -- e.g. a saved cf_clearance so a repeat
@@ -121,6 +122,12 @@ class Engine:
         self._reader_task: Optional[asyncio.Task] = None
         self.session_id: Optional[str] = None
         self.target_id: Optional[str] = None
+        # Optional injected SSRF guard: async guard(url) -> str | None (a reason means refuse). When
+        # set, EVERY request is paused via CDP Fetch and checked, so none reaches a private/local host.
+        # own_stack never imports a guard -- it stays decoupled; ACS injects netguard.private_host_reason.
+        self.guard = guard
+        self._guard_block_reason: Optional[str] = None   # set if the MAIN document itself was refused
+        self._main_frame_id: Optional[str] = None
 
     # --- launch / connect -------------------------------------------------------------------------
     def _flags(self, port: int) -> list[str]:
@@ -168,12 +175,19 @@ class Engine:
         self.proc = subprocess.Popen(
             [chrome, *self._flags(port)],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        ws_url = await self._wait_ws(port)
-        self.ws = await websockets.connect(ws_url, max_size=None, ping_interval=None)
-        self._reader_task = asyncio.create_task(self._reader())
-        await self._attach()
-        await self._prepare()
-        return self
+        try:
+            ws_url = await self._wait_ws(port)
+            self.ws = await websockets.connect(ws_url, max_size=None, ping_interval=None)
+            self._reader_task = asyncio.create_task(self._reader())
+            await self._attach()
+            await self._prepare()
+            return self
+        except BaseException:
+            # Cancelled (ACS cancels on timeout) or failed before the context is usable: __aexit__
+            # won't run, so the Chrome we just launched + its temp profile would leak. Clean up and
+            # re-raise. __aexit__ is safe with partial state (ws/reader may be None).
+            await self.__aexit__(None, None, None)
+            raise
 
     async def _wait_ws(self, port: int, timeout: float = 20.0) -> str:
         deadline = time.monotonic() + timeout
@@ -197,11 +211,33 @@ class Engine:
                 # the proxy's auth challenge. Fire-and-forget (no future) so we never await inside the
                 # read loop (that would deadlock, since only this loop delivers responses).
                 if method == "Fetch.requestPaused":
-                    await self._raw_send("Fetch.continueRequest",
-                                         {"requestId": msg["params"]["requestId"]})
+                    sid = msg.get("sessionId")   # the (possibly child) session this request belongs to
+                    if self.guard is not None:
+                        # Run the guard OFF the read loop: awaiting DNS here would stall every other CDP
+                        # response. The request stays paused until the task continues or fails it.
+                        asyncio.create_task(self._guard_request(msg["params"], sid))
+                    else:
+                        await self._raw_send("Fetch.continueRequest",
+                                             {"requestId": msg["params"]["requestId"]}, sid=sid)
                     continue
                 if method == "Fetch.authRequired":
-                    await self._fetch_auth(msg["params"])
+                    await self._fetch_auth(msg["params"], msg.get("sessionId"))
+                    continue
+                if method == "Target.attachedToTarget" and self.guard is not None:
+                    # A child target (out-of-process iframe or worker) auto-attached. Enable Fetch
+                    # on ITS session, then release it: a cross-site iframe/worker is a SEPARATE CDP
+                    # target the page session's Fetch does NOT cover, so without this it reaches the
+                    # network unguarded. CDP runs per-session commands in order, so Fetch.enable lands
+                    # before runIfWaitingForDebugger releases the child -- no unguarded first request.
+                    csid = msg["params"]["sessionId"]
+                    await self._raw_send("Fetch.enable", {"patterns": [{"urlPattern": "*"}]}, sid=csid)
+                    # Recurse: setAutoAttach on the page session reaches only DIRECT children, so a
+                    # nested out-of-process iframe (A->B->C) would escape. Re-arm auto-attach on THIS
+                    # child so its own children attach too -- before releasing it.
+                    await self._raw_send("Target.setAutoAttach",
+                                         {"autoAttach": True, "waitForDebuggerOnStart": True,
+                                          "flatten": True}, sid=csid)
+                    await self._raw_send("Runtime.runIfWaitingForDebugger", {}, sid=csid)
                     continue
                 mid = msg.get("id")
                 if mid is not None:
@@ -214,31 +250,75 @@ class Engine:
         except Exception:
             pass
 
-    async def _raw_send(self, method: str, params: dict):
+    async def _raw_send(self, method: str, params: dict, sid: Optional[str] = None):
         """Send a command WITHOUT registering a future (id in a disjoint range). For use from inside
-        _reader, where awaiting a real _send would deadlock."""
+        _reader, where awaiting a real _send would deadlock. sid targets a specific (child) session;
+        defaults to the main page session."""
         self._fetch_id += 1
         payload = {"id": self._fetch_id, "method": method, "params": params}
-        if self.session_id:
-            payload["sessionId"] = self.session_id
+        sid = sid or self.session_id
+        if sid:
+            payload["sessionId"] = sid
         with contextlib.suppress(Exception):
             await self.ws.send(json.dumps(payload))
 
-    async def _fetch_auth(self, params: dict):
+    async def _fetch_auth(self, params: dict, sid: Optional[str] = None):
         if params.get("authChallenge", {}).get("source") == "Proxy" and self._proxy_user is not None:
             resp = {"response": "ProvideCredentials",
                     "username": self._proxy_user, "password": self._proxy_pass or ""}
         else:
             resp = {"response": "Default"}   # server (non-proxy) auth: let the browser handle it
         await self._raw_send("Fetch.continueWithAuth",
-                             {"requestId": params["requestId"], "authChallengeResponse": resp})
+                             {"requestId": params["requestId"], "authChallengeResponse": resp}, sid=sid)
+
+    # --- request guard (SSRF / scheme) ------------------------------------------------------------
+    @staticmethod
+    def _scheme_ok(url: str) -> bool:
+        return url.lower().startswith(("http://", "https://"))
+
+    async def _request_reason(self, url: str) -> Optional[str]:
+        """Reason to refuse this request, or None to allow. Non-http(s) is always refused; otherwise the
+        injected guard decides. A guard that raises fails CLOSED (refuse) -- never leak on a guard bug."""
+        if not self._scheme_ok(url):
+            return "Blocked non-http(s) URL"
+        if self.guard is None:
+            return None
+        try:
+            return await self.guard(url)
+        except Exception as e:
+            return f"guard error (refused): {str(e)[:80]}"
+
+    async def _guard_request(self, params: dict, sid: Optional[str] = None):
+        """Fetch.requestPaused handler when a guard is set: allow or fail each request. Covered: the
+        top page, its out-of-process iframes (incl. NESTED, via recursive auto-attach), dedicated
+        workers, and every redirect hop (each re-pauses). Records the reason when the MAIN document is
+        refused, so goto() reports ok=False with it.
+        KNOWN RESIDUAL (page-tree CDP Fetch cannot reach these): SHARED workers (browser-scope, not a
+        page child), POPUPS (window.open -> a new page target, not a child of this session), WebSocket
+        handshakes, <script type=speculationrules> prefetch, and DNS rebinding between the guard's
+        lookup and Chrome's. A COMPLETE SSRF boundary needs network-level
+        enforcement (a guarding local proxy with pinned DNS) -- see DESIGN.md. This layer is
+        defense-in-depth for http(s) requests, not the whole boundary."""
+        rid = params.get("requestId")
+        url = params.get("request", {}).get("url", "")
+        reason = await self._request_reason(url)
+        if reason:
+            if (params.get("resourceType") == "Document"
+                    and params.get("frameId") == self._main_frame_id):
+                self._guard_block_reason = reason
+            await self._raw_send("Fetch.failRequest",
+                                 {"requestId": rid, "errorReason": "AccessDenied"}, sid=sid)
+        else:
+            await self._raw_send("Fetch.continueRequest", {"requestId": rid}, sid=sid)
 
     async def _send(self, method: str, params: dict | None = None,
-                    session: bool = True, timeout: float = 30.0) -> dict:
+                    session: bool = True, timeout: float = 30.0, sid: Optional[str] = None) -> dict:
         self._id += 1
         mid = self._id
         payload = {"id": mid, "method": method, "params": params or {}}
-        if session and self.session_id:
+        if sid:
+            payload["sessionId"] = sid
+        elif session and self.session_id:
             payload["sessionId"] = self.session_id
         fut = asyncio.get_running_loop().create_future()
         self._pending[mid] = fut
@@ -275,11 +355,25 @@ class Engine:
         disguise = stealth_js.build(fp, noise=self.noise)
         if disguise:   # default mode injects nothing (see stealth_js) — skip the empty registration
             await self._send("Page.addScriptToEvaluateOnNewDocument", {"source": disguise})
-        if self._proxy_user is not None:
-            # Only for an authenticated proxy. Fetch interception is CDP-side (invisible to page JS,
-            # unlike Runtime.enable), so it keeps the clean stealth posture. _reader answers the
-            # proxy's auth challenge and lets every request through unmodified.
-            await self._send("Fetch.enable", {"handleAuthRequests": True})
+        if self.guard is not None or self._proxy_user is not None:
+            # Fetch interception is CDP-side (invisible to page JS, unlike Runtime.enable), so it keeps
+            # the clean stealth posture. With a guard, intercept EVERY request (patterns ["*"]) so each
+            # one -- tab, iframe, worker, every redirect hop -- is checked before it leaves. For a bare
+            # authenticated proxy (no guard), only the auth challenge is handled; requests pass through.
+            enable: dict = {"handleAuthRequests": self._proxy_user is not None}
+            if self.guard is not None:
+                enable["patterns"] = [{"urlPattern": "*"}]
+            await self._send("Fetch.enable", enable)
+        if self.guard is not None:
+            # Auto-attach child targets (out-of-process iframes, dedicated workers) so _reader enables
+            # Fetch on each: the page session's Fetch does NOT cover a cross-site iframe/worker, which
+            # is a separate CDP target. waitForDebuggerOnStart holds the child until we enable Fetch.
+            # (Popups open as NEW page targets, not children of this session, so they are NOT covered
+            # here -- see the residual list in _guard_request / DESIGN.md.)
+            await self._send("Target.setAutoAttach",
+                             {"autoAttach": True, "waitForDebuggerOnStart": True, "flatten": True})
+            # Downloads off. NO suppress: a guarded fetch must fail rather than silently keep downloads on.
+            await self._send("Browser.setDownloadBehavior", {"behavior": "deny"}, session=False)
         if self.cookies:
             # Restore a prior session (Network is enabled above). setCookies is CDP-side, invisible to
             # page JS. One bad cookie would reject the whole array, so suppress and carry on: worst
@@ -291,11 +385,16 @@ class Engine:
     async def goto(self, url: str, timeout: float = 30.0, behavior: bool = True,
                    settle: float = 1.5, screenshot: bool = False) -> Result:
         t0 = time.monotonic()
+        if self.guard is not None and not self._scheme_ok(url):
+            return Result(url=url, final_url=url, status=None, html="", ok=False,
+                          error="Blocked non-http(s) URL", blocked=True, ms=0)
+        self._guard_block_reason = None
         status: Optional[int] = None
         main_frame = None
         with contextlib.suppress(Exception):
             ft = await self._send("Page.getFrameTree")
             main_frame = ft["frameTree"]["frame"]["id"]
+        self._main_frame_id = main_frame
         loaded = asyncio.get_running_loop().create_future()
 
         any_status = None
@@ -338,6 +437,12 @@ class Engine:
                 await asyncio.sleep(0.4)
             html = await self._await_challenge(await self._outer_html(), deadline=time.monotonic() + 12)
             final_url = await self._current_url()
+            if self._guard_block_reason:
+                # The MAIN document itself was refused by the guard (private/local host, bad scheme).
+                # Report the reason, never a fabricated status.
+                return Result(url=url, final_url=final_url or url, status=None, html="", ok=False,
+                              error=self._guard_block_reason, blocked=True,
+                              ms=int((time.monotonic() - t0) * 1000))
             shot = await self._screenshot() if screenshot else None
             eff = status if status is not None else any_status
             dead = bool(nav_error) or self._looks_dead(html)
@@ -364,8 +469,9 @@ class Engine:
                           error=str(e)[:300], ms=int((time.monotonic() - t0) * 1000))
         finally:
             watcher.cancel()
-            with contextlib.suppress(asyncio.CancelledError, Exception):
-                await watcher
+            # asyncio.wait, not a bare await: don't swallow an outer cancel landing here (see __aexit__).
+            with contextlib.suppress(Exception):
+                await asyncio.wait([watcher])
 
     # Interstitial markers only (the block page itself), NOT the turnstile widget script — a page
     # that merely embeds a Turnstile widget is not a challenge (nowsecure.nl's pass page has one).
@@ -532,38 +638,54 @@ class Engine:
         return res.get("result", {}).get("value")
 
     async def __aexit__(self, *exc):
-        with contextlib.suppress(Exception):
+        try:
+            # Suppress only ordinary errors here, NOT CancelledError: an outer task.cancel() (e.g. a
+            # caller's wait_for timeout) must propagate, not be swallowed -- swallowing it let crawl go
+            # on to launch a retry. The finally below still guarantees the hard cleanup regardless.
             if self.target_id:
-                await self._send("Target.closeTarget", {"targetId": self.target_id}, session=False)
-        if self._reader_task:
-            self._reader_task.cancel()
-            with contextlib.suppress(asyncio.CancelledError, Exception):
-                await self._reader_task
-        with contextlib.suppress(Exception):
-            await self.ws.close()
-        if self.proc:
+                with contextlib.suppress(Exception):
+                    await self._send("Target.closeTarget", {"targetId": self.target_id}, session=False)
+            if self._reader_task:
+                self._reader_task.cancel()
+                # asyncio.wait (not a bare await) so the reader's OWN CancelledError isn't raised here,
+                # yet an OUTER cancel arriving during the wait still propagates (wait is cancelled) --
+                # a bare `await` under suppress(CancelledError) would swallow that outer cancel.
+                with contextlib.suppress(Exception):
+                    await asyncio.wait([self._reader_task])
+            if self.ws is not None:
+                with contextlib.suppress(Exception):
+                    await self.ws.close()
+        finally:
+            # HARD cleanup -- must run even if the graceful close above is cancelled. ACS cancels on
+            # timeout; a skipped terminate/rmtree leaked a Chrome process + temp profile with Playwright.
+            # terminate/wait/rmtree are synchronous, so a CancelledError here can't skip them.
+            if self.proc:
+                with contextlib.suppress(Exception):
+                    self.proc.terminate()
+                with contextlib.suppress(Exception):
+                    self.proc.wait(timeout=5)
+                with contextlib.suppress(Exception):
+                    self.proc.kill()   # terminate didn't take within 5s
             with contextlib.suppress(Exception):
-                self.proc.terminate()
-            with contextlib.suppress(Exception):
-                self.proc.wait(timeout=5)
-        with contextlib.suppress(Exception):
-            import shutil
-            shutil.rmtree(self.profile_dir, ignore_errors=True)
+                import shutil
+                shutil.rmtree(self.profile_dir, ignore_errors=True)
 
 
 async def fetch(url: str, *, proxy: Optional[str] = None, geo: str = "US",
                 seed: Optional[str] = None, behavior: bool = True, noise: bool = False,
                 hidden: bool = False, screenshot: bool = False, timeout: float = 30.0,
                 cookies: Optional[list] = None, save_host: Optional[str] = None,
-                save_context: str = "") -> Result:
+                save_context: str = "", guard=None) -> Result:
     """One-shot: open Chrome, load the page under a coherent disguise, return the rendered HTML.
 
     cookies: CDP cookies to inject before navigation (session reuse). save_host/save_context: if set
     and the fetch succeeds, persist the resulting cookies for that (host, context) via the cookie jar.
-    All default off, so the plain call (run.py / the own_engine ACS evaluates) stays stateless."""
+    All default off, so the plain call (run.py / the own_engine ACS evaluates) stays stateless.
+    guard: optional async guard(url) -> str|None applied to every request (SSRF / scheme); None = off."""
     from urllib.parse import urlparse
     fp = generate(seed=seed or urlparse(url).hostname, geo=geo)
-    async with Engine(fingerprint=fp, proxy=proxy, noise=noise, hidden=hidden, cookies=cookies) as eng:
+    async with Engine(fingerprint=fp, proxy=proxy, noise=noise, hidden=hidden,
+                      cookies=cookies, guard=guard) as eng:
         r = await eng.goto(url, timeout=timeout, behavior=behavior, screenshot=screenshot)
         if save_host and r.ok:
             from . import cookies as _ck

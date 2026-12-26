@@ -107,3 +107,29 @@ human pointer `movementX/Y`, which synthetic CDP input cannot produce. Not an ow
 - Canvas/audio noise is JS-level, not C++-level like Camoufox. Detectable in theory by a site that
   diffs the toDataURL across reads; we keep it stable within a session to avoid that.
 - No from-scratch TLS/JA4 stack; curl_cffi's impersonation is reused and version-matched.
+
+## Request guard / SSRF (ponytail: named, not hidden)
+
+`engine.fetch(..., guard=callable)` takes an optional injected async `guard(url) -> str|None` (a
+reason means refuse). own_stack imports no guard — ACS injects `acs.utils.netguard.private_host_reason`
+— so the two stay decoupled. When set it is applied to every request via CDP `Fetch` interception
+(the page target, and child targets — out-of-process iframes and dedicated workers — via `Target.setAutoAttach`
++ per-child `Fetch.enable`), to each redirect hop (each re-pauses), and in `net.py` to each curl_cffi
+redirect hop (`_guarded_get` follows manually; `allow_redirects=True` would skip the check). Non-http(s)
+schemes are refused, downloads are denied, and a refused main document returns `ok=False, blocked=True`
+with the reason. Default `guard=None` leaves the measured engine path behaviorally unchanged.
+
+Covered (verified by adversarial probe against loopback): the top page, out-of-process iframes
+including NESTED ones (recursive `setAutoAttach` on each child session), dedicated workers, and
+every http(s) redirect hop (browser and curl). A `302`→`file://` on the curl path is refused too
+(scheme is re-checked each hop).
+
+**This is defense-in-depth for http(s), NOT a complete SSRF boundary.** Page-tree CDP `Fetch` cannot
+reach SHARED workers (browser-scope, not a page child), POPUPS (`window.open` makes a new page target,
+not a child of this session), WebSocket handshakes, or `<script type=speculationrules>` prefetch, and
+the guard resolves DNS separately from Chrome/curl (a rebinding gap) — all confirmed still reachable.
+A COMPLETE boundary is
+network-level: route Chrome (`--proxy-server`) and curl through a local guarding proxy that resolves,
+checks and PINS the IP for every connection — one enforcement point that covers all target types,
+WebSockets and rebinding at once. That is an ACS-side integration decision (ACS owns the wrapping and
+egress); this layer closes the common http(s) paths without it.

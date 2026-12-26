@@ -31,6 +31,7 @@ class NetResult:
     ok: bool
     layer: str = "own_net"
     error: Optional[str] = None
+    blocked: bool = False   # refused by the SSRF guard on a redirect hop, NOT a network error
     ms: int = 0
 
 
@@ -86,8 +87,32 @@ def _impersonate() -> str:
     return _pick(installed_chrome_major(), _supported_chrome())
 
 
+async def _guarded_get(s, url: str, guard, imp: str, timeout: float, proxies, headers, max_hops: int = 30):
+    """GET with the redirect chain checked hop-by-hop: curl_cffi's own allow_redirects=True would
+    follow a 30x to a private/local host unguarded (SSRF via redirect-to-metadata), and following
+    manually also loses curl's own refusal of non-http schemes -- so a 302 to file:// would read a
+    local file. We check scheme AND the guard on every hop, including the first. A refusal (bad scheme
+    or guard) raises PermissionError(reason) -> a block; exceeding max_hops raises a plain error ->
+    treated as a transport failure (escalate), matching the unguarded path."""
+    from urllib.parse import urljoin
+    for _ in range(max_hops):
+        if not url.lower().startswith(("http://", "https://")):   # independent of the guard
+            raise PermissionError("Blocked non-http(s) URL")
+        reason = await guard(url)
+        if reason:
+            raise PermissionError(reason)
+        r = await s.get(url, impersonate=imp, timeout=timeout, proxies=proxies,
+                        headers=headers, allow_redirects=False)
+        loc = r.headers.get("location")
+        if r.status_code in (301, 302, 303, 307, 308) and loc:
+            url = urljoin(url, loc)
+            continue
+        return r
+    raise RuntimeError("too many redirects")   # NOT a block -> net.fetch leaves blocked=False
+
+
 async def fetch(url: str, *, proxy: Optional[str] = None, mobile: bool = False,
-                timeout: float = 20.0) -> NetResult:
+                timeout: float = 20.0, guard=None) -> NetResult:
     if not _AVAILABLE:
         return NetResult(url=url, status=None, html="", ok=False, error="curl_cffi not installed")
     t0 = time.monotonic()
@@ -107,10 +132,16 @@ async def fetch(url: str, *, proxy: Optional[str] = None, mobile: bool = False,
         # (even "*") makes curl fetch DIRECT, exposing the real IP with no error. With an explicit
         # proxy we mean the proxy, always.
         async with AsyncSession(trust_env=proxy is None) as s:
-            r = await s.get(url, impersonate=_impersonate(), timeout=timeout,
-                            proxies=proxies, headers=headers or None, allow_redirects=True)
+            if guard is not None:
+                r = await _guarded_get(s, url, guard, _impersonate(), timeout, proxies, headers or None)
+            else:
+                r = await s.get(url, impersonate=_impersonate(), timeout=timeout,
+                                proxies=proxies, headers=headers or None, allow_redirects=True)
             return NetResult(url=url, status=r.status_code, html=r.text,
                              ok=r.status_code < 400, ms=int((time.monotonic() - t0) * 1000))
+    except PermissionError as e:   # the guard refused a hop -- a block, not a network error
+        return NetResult(url=url, status=None, html="", ok=False, blocked=True,
+                         error=str(e)[:300], ms=int((time.monotonic() - t0) * 1000))
     except Exception as e:
         return NetResult(url=url, status=None, html="", ok=False, error=str(e)[:300],
                          ms=int((time.monotonic() - t0) * 1000))

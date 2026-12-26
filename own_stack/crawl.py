@@ -64,7 +64,7 @@ def _hard_block(e) -> bool:
 
 async def fetch(url: str, *, render: Optional[bool] = None, proxy: Optional[str] = None,
                 geo: str = "US", behavior: bool = True, hidden: bool = False,
-                reuse_session: bool = True, timeout: float = 30.0) -> Fetch:
+                reuse_session: bool = True, timeout: float = 30.0, guard=None) -> Fetch:
     """render=False forces net-only, render=True forces the engine, None auto-escalates.
     hidden=True runs the engine as a real (non-headless) Chrome kept off-screen.
     reuse_session=True (default) re-injects this (host, identity)'s saved cookies -- e.g. a
@@ -74,6 +74,13 @@ async def fetch(url: str, *, render: Optional[bool] = None, proxy: Optional[str]
     replayed through a proxy (that would link identities). Set False for a clean stateless measurement."""
     import hashlib
     from urllib.parse import urlparse
+    # SSRF guard (injected, e.g. ACS netguard): refuse an obviously-bad entry URL up front so we launch
+    # nothing for it. Redirect hops are still re-checked inside net.fetch and the engine's Fetch
+    # interception -- this is just the cheap early exit.
+    if guard is not None:
+        reason = await guard(url)
+        if reason:
+            return Fetch(url, None, "", False, "guard", 0, error=reason)
     host = urlparse(url).hostname or ""
     use_jar = reuse_session and bool(host)
     # Scope by identity: a cf_clearance is bound to the IP+fingerprint it was minted under, so direct
@@ -83,14 +90,19 @@ async def fetch(url: str, *, render: Optional[bool] = None, proxy: Optional[str]
     save_host = host if use_jar else None
 
     if render is not True:
-        n = await net.fetch(url, proxy=proxy, timeout=min(timeout, 20))
+        n = await net.fetch(url, proxy=proxy, timeout=min(timeout, 20), guard=guard)
+        if n.blocked:   # guard refused a redirect hop: a block, not a bot wall -- do not escalate
+            return Fetch(url, None, "", False, "guard", n.ms, error=n.error)
         if render is False:
             return Fetch(url, n.status, n.html, n.ok, n.layer, n.ms, error=n.error)
         if _net_is_real(n):
             return Fetch(url, n.status, n.html, True, n.layer, n.ms)
 
     e = await engine.fetch(url, proxy=proxy, geo=geo, behavior=behavior, hidden=hidden,
-                           timeout=timeout, cookies=jar or None, save_host=save_host, save_context=ctx)
+                           timeout=timeout, cookies=jar or None, save_host=save_host,
+                           save_context=ctx, guard=guard)
+    if e.blocked:   # guard refused the main doc: a block, not a bot wall -- don't clear the jar or retry
+        return Fetch(url, None, "", False, "guard", e.ms, escalated=True, error=e.error)
     if _hard_block(e):
         # The injected session (if any) did not get us in -- it may be stale or flagged, so drop it so
         # it can't poison every future visit. Then retry with a FRESH identity: many walls flag the
@@ -99,7 +111,7 @@ async def fetch(url: str, *, render: Optional[bool] = None, proxy: Optional[str]
         if jar and save_host:
             cookies.clear(host, ctx)
         e2 = await engine.fetch(url, proxy=proxy, geo=geo, behavior=behavior, hidden=hidden,
-                                seed=f"retry::{host}", timeout=timeout)
+                                seed=f"retry::{host}", timeout=timeout, guard=guard)
         got2 = e2.status and 200 <= e2.status < 300
         got1 = e.status and 200 <= e.status < 300
         if (got2 and not got1) or (e2.ok and len(e2.html) > len(e.html)):

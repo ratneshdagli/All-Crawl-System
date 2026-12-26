@@ -1,11 +1,17 @@
 """Offline self-checks (no network, no Chrome). Live validation lives in bench.py.
 Run: python -m pytest own_stack/test_own_stack.py -q
 """
+import asyncio
+import os
 import time
 
 from own_stack.fingerprint import generate, installed_chrome_major
-from own_stack import stealth_js, crawl, cookies
+from own_stack import stealth_js, crawl, cookies, net
 from own_stack.engine import Engine, _parse_proxy
+
+
+def _run(coro):
+    return asyncio.run(coro)
 
 
 def test_fingerprint_stable_per_seed():
@@ -116,6 +122,179 @@ def test_overturn_gate_predicate():
     assert E._overturn_blocks(None, 200, False, url, "https://s.com/x", real) is False       # no refusal seen
     assert E._overturn_blocks(403, 403, False, url, "https://s.com/x", real) is False        # eff not 2xx
     assert E._overturn_blocks(403, 200, True, url, "https://s.com/x", real) is False         # already dead
+
+
+def test_request_reason_scheme_and_fail_closed():
+    e = Engine.__new__(Engine)   # no launch; exercise the pure guard logic only
+    assert Engine._scheme_ok("https://a.com") and not Engine._scheme_ok("file:///etc/passwd")
+    e.guard = None
+    assert _run(e._request_reason("ftp://a.com")) == "Blocked non-http(s) URL"
+    assert _run(e._request_reason("https://a.com")) is None          # no guard -> allow
+
+    async def ok(u): return None
+    async def no(u): return "nope: " + u
+    async def boom(u): raise RuntimeError("dns down")
+    e.guard = ok;   assert _run(e._request_reason("https://a.com")) is None
+    e.guard = no;   assert _run(e._request_reason("https://a.com")).startswith("nope")
+    e.guard = boom; assert "refused" in _run(e._request_reason("https://a.com"))   # fail closed
+
+
+def test_guard_request_blocks_main_doc_only():
+    e = Engine.__new__(Engine)
+    e._main_frame_id = "MAIN"
+    e._guard_block_reason = None
+    sent = []
+
+    async def fake_raw(method, params, sid=None): sent.append((method, params, sid))
+    e._raw_send = fake_raw
+
+    async def deny_private(u): return "Blocked private/local address" if "10.0.0.1" in u else None
+    e.guard = deny_private
+
+    _run(e._guard_request({"requestId": "1", "request": {"url": "http://10.0.0.1/"},
+                           "resourceType": "Document", "frameId": "MAIN"}))
+    assert sent[-1][0] == "Fetch.failRequest" and e._guard_block_reason          # main doc refused
+
+    e._guard_block_reason = None
+    _run(e._guard_request({"requestId": "2", "request": {"url": "http://10.0.0.1/ad"},
+                           "resourceType": "Document", "frameId": "IFRAME"}))
+    assert sent[-1][0] == "Fetch.failRequest" and e._guard_block_reason is None   # subframe: not main
+
+    _run(e._guard_request({"requestId": "3", "request": {"url": "https://public.com/x"},
+                           "resourceType": "XHR", "frameId": "MAIN"}, sid="CHILD"))
+    assert sent[-1][0] == "Fetch.continueRequest" and sent[-1][2] == "CHILD"        # allowed, child session
+
+
+def test_net_guarded_redirect_blocks_private_hop():
+    seen = []
+
+    class FakeResp:
+        def __init__(self, status, location=None):
+            self.status_code, self.text = status, "ok"
+            self.headers = {"location": location} if location else {}
+
+    class FakeSession:
+        def __init__(self, script): self.script, self.i = script, 0
+        async def get(self, url, **kw):
+            assert kw.get("allow_redirects") is False   # must follow manually, not let curl auto-follow
+            seen.append(url)
+            r = self.script[self.i]; self.i += 1; return r
+
+    async def guard(u):
+        from urllib.parse import urlparse
+        return "Blocked private/local address" if urlparse(u).hostname == "169.254.169.254" else None
+
+    # public -> 302 -> metadata IP: the private hop is refused BEFORE its GET
+    s = FakeSession([FakeResp(302, "http://169.254.169.254/latest/")])
+    try:
+        _run(net._guarded_get(s, "https://public.com/", guard, "chrome", 10, None, None))
+        assert False, "redirect to a private host must be refused"
+    except PermissionError as ex:
+        assert "private" in str(ex).lower()
+    assert seen == ["https://public.com/"]               # never fetched the private hop
+
+    # a relative Location is resolved against the current url, then allowed through
+    seen.clear()
+    s2 = FakeSession([FakeResp(302, "/page2"), FakeResp(200)])
+    r = _run(net._guarded_get(s2, "https://public.com/a", guard, "chrome", 10, None, None))
+    assert r.status_code == 200 and seen == ["https://public.com/a", "https://public.com/page2"]
+
+
+def test_net_guarded_blocks_file_scheme_and_hoplimit_escalates():
+    class FakeResp:
+        def __init__(self, status, location=None):
+            self.status_code, self.text = status, "x"
+            self.headers = {"location": location} if location else {}
+
+    class FakeSession:
+        def __init__(self, resp): self.resp = resp
+        async def get(self, url, **kw): return self.resp
+
+    async def allow(u): return None   # host guard allows all; the scheme check is independent of it
+
+    # 302 -> file:// must be refused as a BLOCK (PermissionError), not followed to read a local file
+    s = FakeSession(FakeResp(302, "file:///etc/secret"))
+    try:
+        _run(net._guarded_get(s, "https://pub.com/", allow, "chrome", 20, None, None))
+        assert False, "file:// hop must be refused"
+    except PermissionError:
+        pass
+
+    # an endless redirect loop -> RuntimeError (NOT PermissionError), so net leaves blocked=False -> escalate
+    s2 = FakeSession(FakeResp(302, "https://pub.com/loop"))
+    try:
+        _run(net._guarded_get(s2, "https://pub.com/", allow, "chrome", 20, None, None, max_hops=3))
+        assert False, "hop limit must raise"
+    except PermissionError:
+        assert False, "hop limit must not read as a guard block"
+    except RuntimeError:
+        pass
+
+
+def test_crawl_does_not_escalate_on_guard_block(monkeypatch):
+    from own_stack import engine as _eng, net as _net
+    calls = {"engine": 0}
+
+    async def fake_net(url, **kw):
+        return _net.NetResult(url=url, status=None, html="", ok=False, blocked=True,
+                              error="Blocked private/local address")
+
+    async def fake_engine(url, **kw):
+        calls["engine"] += 1
+        return _eng.Result(url=url, final_url=url, status=None, html="", ok=False, blocked=True)
+
+    monkeypatch.setattr(_net, "fetch", fake_net)
+    monkeypatch.setattr(_eng, "fetch", fake_engine)
+    f = _run(crawl.fetch("https://pub.com/"))                    # net returns blocked...
+    assert f.layer == "guard" and not f.ok and calls["engine"] == 0   # ...so the engine is never launched
+
+
+def test_aexit_propagates_cancellation_but_still_cleans(tmp_path):
+    e = Engine.__new__(Engine)
+    prof = tmp_path / "p"; prof.mkdir()
+    e.profile_dir, e._reader_task, e.ws, e.target_id = str(prof), None, None, "T"
+
+    async def boom_send(*a, **k): raise asyncio.CancelledError()
+    e._send = boom_send   # the graceful closeTarget await is cancelled by an outer timeout
+
+    class FakeProc:
+        def __init__(self): self.terminated = False
+        def terminate(self): self.terminated = True
+        def wait(self, timeout=None): return 0
+        def kill(self): pass
+    e.proc = FakeProc()
+
+    try:
+        _run(e.__aexit__(None, None, None))
+        assert False, "CancelledError must propagate, not be swallowed"
+    except asyncio.CancelledError:
+        pass
+    assert e.proc.terminated and not os.path.exists(str(prof))   # ...yet still cleaned up
+
+
+def test_crawl_guard_refuses_entry_without_launching():
+    async def deny(u): return "Blocked private/local address"
+    f = _run(crawl.fetch("http://10.0.0.1/", guard=deny))   # returns before net/engine -> no network
+    assert not f.ok and f.layer == "guard" and "private" in (f.error or "").lower()
+
+
+def test_aexit_hard_cleanup_runs_even_on_error(tmp_path):
+    e = Engine.__new__(Engine)
+    prof = tmp_path / "prof"; prof.mkdir(); (prof / "f").write_text("x")
+    e.profile_dir, e.target_id, e._reader_task = str(prof), None, None
+
+    class FakeWS:
+        async def close(self): raise RuntimeError("ws broke")   # graceful close fails...
+
+    class FakeProc:
+        def __init__(self): self.terminated = False
+        def terminate(self): self.terminated = True
+        def wait(self, timeout=None): return 0
+        def kill(self): pass
+
+    e.ws, e.proc = FakeWS(), FakeProc()
+    _run(e.__aexit__(None, None, None))
+    assert e.proc.terminated and not os.path.exists(str(prof))   # ...yet proc killed + profile removed
 
 
 def test_extract_layer():
