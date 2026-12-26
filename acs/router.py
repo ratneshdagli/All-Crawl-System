@@ -28,7 +28,7 @@ from acs.utils.config import get as _cfg_get
 from acs.layers import (
     curlcffi_layer, httpx_layer, playwright_layer, patchright_layer,
     scrapling_layer, crawl4ai_layer, camoufox_layer, webcmd_layer, firecrawl_layer, chrome_layer, remote_layer,
-    endpoints_layer, vision_layer, jina_layer, trafilatura_layer, cdp_layer,
+    endpoints_layer, vision_layer, jina_layer, trafilatura_layer, cdp_layer, own_engine_layer,
 )
 from acs.layers import gemini_vision as gemini_vision_layer
 from acs.layers import agent_reach_layer
@@ -38,6 +38,7 @@ LAYER_MODULES = {
     "httpx":         httpx_layer,
     "playwright":    playwright_layer,
     "patchright":    patchright_layer,
+    "own_engine":    own_engine_layer,     # installed Chrome over raw DevTools Protocol
     "scrapling":     scrapling_layer,
     "crawl4ai":      crawl4ai_layer,
     "camoufox":      camoufox_layer,
@@ -59,12 +60,12 @@ RENDER_WAIT_MS = 2500      # only for the one re-render of a thin page
 STEALTH_CHAINS = {
     "none":   ["curl_cffi", "httpx"],
     "low":    ["curl_cffi", "playwright", "patchright"],
-    "medium": ["patchright", "scrapling", "crawl4ai"],
+    "medium": ["own_engine", "patchright", "scrapling", "crawl4ai"],
     "high":   ["scrapling", "crawl4ai", "camoufox", "webcmd", "firecrawl",
                "vision", "cdp", "chrome"],
     # C7: gemini_vision invents titles and links; removed from auto/high chains.
     # Use force_layer="gemini_vision" explicitly when you want it.
-    "auto":   ["curl_cffi", "playwright", "patchright", "scrapling",
+    "auto":   ["curl_cffi", "own_engine", "playwright", "patchright", "scrapling",
                "crawl4ai", "camoufox", "webcmd", "firecrawl", "vision", "cdp", "chrome"],
 }
 
@@ -97,7 +98,7 @@ TOTAL_BUDGET_S = _cfg_get("total_budget_s", 150)
 
 # Domains known to block lightweight layers immediately — skip straight to stealth
 # Layers that run a browser on THIS machine (each holds a limits.browser_slot while it runs).
-BROWSER_LAYERS = {"playwright", "patchright", "crawl4ai", "camoufox", "webcmd", "cdp", "scrapling", "chrome",
+BROWSER_LAYERS = {"own_engine", "playwright", "patchright", "crawl4ai", "camoufox", "webcmd", "cdp", "scrapling", "chrome",
                   "vision", "gemini_vision"}
 
 _HEAVY_BOT_WALL_DOMAINS = {
@@ -814,6 +815,8 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
             escalation_log.append(f"{layer_name}: exception — {str(e)[:300]}")
             continue
 
+        if result is None and layer_name == "own_engine":
+            continue    # it takes only some requests: a decline is not a try, a failure or the one re-render
         _global_timeouts.pop(layer_name, None)     # it finished: the timeouts were not consecutive
         _layer_answered[layer_name] = time.monotonic()
         # Bug B: attach content_confidence for HTML results before _classify runs
