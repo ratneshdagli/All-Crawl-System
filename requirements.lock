@@ -123,8 +123,6 @@ dateparser==1.5.1
     # via htmldate
 defusedxml==0.7.1
     # via nltk
-edgeparse==0.3.2
-    # via all-crawl-system (pyproject.toml)
 editor==2.0.1
     # via inquirer
 fake-useragent==2.2.0
@@ -226,6 +224,8 @@ lark==1.3.1
     # via crawl4ai
 lazy-importer==0.1.0 ; python_full_version < '3.15'
     # via importlib-metadata
+liteparse==2.26.0
+    # via all-crawl-system (pyproject.toml)
 lxml==6.2.1
     # via
     #   all-crawl-system (pyproject.toml)

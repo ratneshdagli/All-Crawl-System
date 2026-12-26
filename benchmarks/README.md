@@ -55,11 +55,13 @@ do not compare latency closely.
 ## PDF to Markdown: opendataloader-bench (not ours)
 
 [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench), 200 PDFs, deterministic scores.
-Its own evaluator on ACS's `pdf_to_text`, 2026-12-24: **0.827 overall** (reading order 0.889, tables 0.605, headings
-0.716). It was 0.564 with plain pdfplumber text; ACS now uses [edgeparse](https://github.com/raphaelmansuy/edgeparse)
-and falls back to pdfplumber. Their published table: docling-based hybrid 0.907, nutrient 0.885, docling 0.882,
-edgeparse 0.837, opendataloader 0.831, pymupdf4llm 0.732, markitdown 0.589. ACS is level with the light local parsers
-and behind the ones that run layout models.
+Its own evaluator on ACS's `pdf_to_text`, 2026-12-26: **0.900 overall** (reading order 0.930, tables 0.806, headings
+0.844), 0.6 s a file on CPU. ACS uses [liteparse](https://github.com/run-llama/liteparse) with Tesseract OCR (English
+only) and falls back to pdfplumber, so this is largely liteparse's score. It was 0.827 with edgeparse and 0.564 with
+plain pdfplumber text. Their published table: docling-based hybrid 0.907, nutrient 0.885, docling 0.882, edgeparse
+0.837, opendataloader 0.831, pymupdf4llm 0.732, markitdown 0.589. The converter was chosen by trying several on these
+same 200 files. On [olmOCR-bench](https://github.com/allenai/olmocr) (a fixed sample of 198 PDFs, math left out),
+which was not used to choose it, the same setup scores 0.462 against edgeparse's 0.306; GPU models score far higher.
 
 ## Main-content extraction: WebMainBench (not ours)
 
