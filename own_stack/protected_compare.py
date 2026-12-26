@@ -99,7 +99,8 @@ async def main() -> None:
             t0 = time.monotonic()
             try:
                 res = await asyncio.wait_for(
-                    crawl.fetch(row["url"], hidden=hidden, proxy=args.proxy, timeout=min(CAP_S, 45)), CAP_S)
+                    crawl.fetch(row["url"], hidden=hidden, proxy=args.proxy, reuse_session=False,
+                                timeout=min(CAP_S, 45)), CAP_S)   # stateless: each run is reproducible
                 status, html, layer, esc, err = res.status, res.html, res.layer, res.escalated, res.error
             except asyncio.TimeoutError:
                 status, html, layer, esc, err = None, "", "timeout", False, f"timeout after {CAP_S}s"

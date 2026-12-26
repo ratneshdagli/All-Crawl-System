@@ -93,9 +93,12 @@ class Engine:
 
     def __init__(self, fingerprint: Optional[Fingerprint] = None, proxy: Optional[str] = None,
                  headless: bool = True, profile_dir: Optional[str] = None, noise: bool = False,
-                 hidden: bool = False):
+                 hidden: bool = False, cookies: Optional[list] = None):
         self.fp = fingerprint or generate()
         self.proxy = proxy
+        # Cookies (CDP format) to inject before navigation -- e.g. a saved cf_clearance so a repeat
+        # visit skips the Cloudflare challenge. Empty by default: the Engine stays stateless.
+        self.cookies = cookies or []
         self._proxy_server, self._proxy_user, self._proxy_pass = (
             _parse_proxy(proxy) if proxy else (None, None, None))
         self.headless = headless
@@ -277,6 +280,12 @@ class Engine:
             # unlike Runtime.enable), so it keeps the clean stealth posture. _reader answers the
             # proxy's auth challenge and lets every request through unmodified.
             await self._send("Fetch.enable", {"handleAuthRequests": True})
+        if self.cookies:
+            # Restore a prior session (Network is enabled above). setCookies is CDP-side, invisible to
+            # page JS. One bad cookie would reject the whole array, so suppress and carry on: worst
+            # case we simply face the challenge again.
+            with contextlib.suppress(Exception):
+                await self._send("Network.setCookies", {"cookies": self.cookies})
 
     # --- navigation -------------------------------------------------------------------------------
     async def goto(self, url: str, timeout: float = 30.0, behavior: bool = True,
@@ -408,6 +417,14 @@ class Engine:
                 return entries[idx].get("url", "")
         return ""
 
+    async def read_cookies(self) -> list:
+        """Current browser cookies (CDP format), for persisting a cleared-challenge/login session.
+        Reads via the Network domain -- no Runtime.enable, so no stealth cost."""
+        with contextlib.suppress(Exception):
+            res = await self._send("Network.getCookies")
+            return res.get("cookies", [])
+        return []
+
     async def _screenshot(self) -> Optional[str]:
         with contextlib.suppress(Exception):
             res = await self._send("Page.captureScreenshot", {"format": "jpeg", "quality": 70})
@@ -475,9 +492,19 @@ class Engine:
 
 async def fetch(url: str, *, proxy: Optional[str] = None, geo: str = "US",
                 seed: Optional[str] = None, behavior: bool = True, noise: bool = False,
-                hidden: bool = False, screenshot: bool = False, timeout: float = 30.0) -> Result:
-    """One-shot: open Chrome, load the page under a coherent disguise, return the rendered HTML."""
+                hidden: bool = False, screenshot: bool = False, timeout: float = 30.0,
+                cookies: Optional[list] = None, save_host: Optional[str] = None,
+                save_context: str = "") -> Result:
+    """One-shot: open Chrome, load the page under a coherent disguise, return the rendered HTML.
+
+    cookies: CDP cookies to inject before navigation (session reuse). save_host/save_context: if set
+    and the fetch succeeds, persist the resulting cookies for that (host, context) via the cookie jar.
+    All default off, so the plain call (run.py / the own_engine ACS evaluates) stays stateless."""
     from urllib.parse import urlparse
     fp = generate(seed=seed or urlparse(url).hostname, geo=geo)
-    async with Engine(fingerprint=fp, proxy=proxy, noise=noise, hidden=hidden) as eng:
-        return await eng.goto(url, timeout=timeout, behavior=behavior, screenshot=screenshot)
+    async with Engine(fingerprint=fp, proxy=proxy, noise=noise, hidden=hidden, cookies=cookies) as eng:
+        r = await eng.goto(url, timeout=timeout, behavior=behavior, screenshot=screenshot)
+        if save_host and r.ok:
+            from . import cookies as _ck
+            _ck.save(save_host, await eng.read_cookies(), save_context)
+        return r

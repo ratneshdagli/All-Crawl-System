@@ -1,8 +1,10 @@
 """Offline self-checks (no network, no Chrome). Live validation lives in bench.py.
 Run: python -m pytest own_stack/test_own_stack.py -q
 """
+import time
+
 from own_stack.fingerprint import generate, installed_chrome_major
-from own_stack import stealth_js, crawl
+from own_stack import stealth_js, crawl, cookies
 from own_stack.engine import Engine, _parse_proxy
 
 
@@ -93,6 +95,30 @@ def test_extract_layer():
     assert extract(b"<html><article><p>raw bytes accepted here ok</p></article></html>", fmt="text")
     assert extract("", fmt="text") == ""                # empty -> empty, no crash
     assert extract("no tags here", fmt="text") == "no tags here"   # plain text passes through
+
+
+def test_cookie_jar_roundtrip_expiry_and_safety(tmp_path, monkeypatch):
+    import os
+    monkeypatch.setenv("OWN_STACK_COOKIE_DIR", str(tmp_path))
+    now = time.time()
+    jar = [
+        {"name": "cf_clearance", "value": "abc", "domain": ".x.com",
+         "expires": now + 600, "secure": True, "junk": "not a setCookies field"},
+        {"name": "sess", "value": "1", "domain": "x.com", "expires": -1},    # session cookie: kept
+        {"name": "old", "value": "2", "domain": "x.com", "expires": now - 10},  # expired: dropped
+        {"value": "noname"},                                                 # no name: dropped
+    ]
+    cookies.save("x.com", jar, "ctxA")
+    got = cookies.load("x.com", "ctxA")
+    assert {c["name"] for c in got} == {"cf_clearance", "sess"}              # expired + nameless gone
+    assert all("junk" not in c for c in got)                                 # only setCookies fields kept
+    assert cookies.load("x.com", "ctxB") == []                              # different identity -> own jar
+    assert cookies.load("never-seen.com", "ctxA") == []                     # missing host -> []
+    cookies.clear("x.com", "ctxA")
+    assert cookies.load("x.com", "ctxA") == []                              # clear() drops the jar
+    # a hostile host string stays inside the jar dir (never escapes via ../)
+    p = os.path.abspath(cookies._path("../../etc/passwd", "ctxA"))
+    assert os.path.dirname(p) == os.path.abspath(str(tmp_path))
 
 
 def test_parse_proxy_socks5h_translates_for_chrome():

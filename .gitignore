@@ -15,6 +15,8 @@ TUNNEL.md
 ACS_FINAL_REPORT.md
 ACS_REVIEW_*.md
 ACS_TESTING_GUIDE.md
+# own_stack per-host cookie jar (session tokens; local state, never commit)
+own_stack/.cache/
 # python
 __pycache__/
 *.pyc

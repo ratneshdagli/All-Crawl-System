@@ -142,7 +142,7 @@ async def run_sites(sem: asyncio.Semaphore) -> list:
         async with sem:
             t0 = time.monotonic()
             try:
-                f = await crawl.fetch(url, timeout=40)
+                f = await crawl.fetch(url, reuse_session=False, timeout=40)   # stateless: reproducible
                 verdict = classify(f)
                 vis = len(re.sub(r"<[^>]+>", " ", f.html)) if f.html else 0
                 print(f"[site] {url} -> {verdict} via {f.layer} "

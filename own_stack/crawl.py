@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-from . import net, engine
+from . import net, engine, cookies
 
 # Minimal, standalone block/shell detection (we do not import acs.utils.detect, to stay decoupled).
 # Only INTERSTITIAL markers — the ones that appear on the block page itself. NOT widget markers like
@@ -64,9 +64,24 @@ def _hard_block(e) -> bool:
 
 async def fetch(url: str, *, render: Optional[bool] = None, proxy: Optional[str] = None,
                 geo: str = "US", behavior: bool = True, hidden: bool = False,
-                timeout: float = 30.0) -> Fetch:
+                reuse_session: bool = True, timeout: float = 30.0) -> Fetch:
     """render=False forces net-only, render=True forces the engine, None auto-escalates.
-    hidden=True runs the engine as a real (non-headless) Chrome kept off-screen."""
+    hidden=True runs the engine as a real (non-headless) Chrome kept off-screen.
+    reuse_session=True (default) re-injects this (host, identity)'s saved cookies -- e.g. a
+    cf_clearance from a previously-cleared challenge -- before navigation and saves them after a
+    successful engine fetch. Whether that lets a later visit skip the challenge depends on the site and
+    the IP; it is not benchmarked here. Cookies are scoped by proxy+geo so a direct session is never
+    replayed through a proxy (that would link identities). Set False for a clean stateless measurement."""
+    import hashlib
+    from urllib.parse import urlparse
+    host = urlparse(url).hostname or ""
+    use_jar = reuse_session and bool(host)
+    # Scope by identity: a cf_clearance is bound to the IP+fingerprint it was minted under, so direct
+    # and each proxy/geo get a separate jar.
+    ctx = hashlib.sha1(f"{geo}|{proxy or 'direct'}".encode()).hexdigest()[:12] if use_jar else ""
+    jar = cookies.load(host, ctx) if use_jar else []
+    save_host = host if use_jar else None
+
     if render is not True:
         n = await net.fetch(url, proxy=proxy, timeout=min(timeout, 20))
         if render is False:
@@ -74,14 +89,17 @@ async def fetch(url: str, *, render: Optional[bool] = None, proxy: Optional[str]
         if _net_is_real(n):
             return Fetch(url, n.status, n.html, True, n.layer, n.ms)
 
-    e = await engine.fetch(url, proxy=proxy, geo=geo, behavior=behavior, hidden=hidden, timeout=timeout)
+    e = await engine.fetch(url, proxy=proxy, geo=geo, behavior=behavior, hidden=hidden,
+                           timeout=timeout, cookies=jar or None, save_host=save_host, save_context=ctx)
     if _hard_block(e):
-        # One retry with a fresh browser identity: many walls flag the first identity but let a
-        # different one through (observed: crunchbase, lululemon passed on a re-fetch). A new seed
-        # gives a new coherent fingerprint.
-        from urllib.parse import urlparse
+        # The injected session (if any) did not get us in -- it may be stale or flagged, so drop it so
+        # it can't poison every future visit. Then retry with a FRESH identity: many walls flag the
+        # first identity but let a different one through (observed: crunchbase, lululemon). The retry's
+        # cookies belong to a throwaway fingerprint, so they are NOT persisted under this host.
+        if jar and save_host:
+            cookies.clear(host, ctx)
         e2 = await engine.fetch(url, proxy=proxy, geo=geo, behavior=behavior, hidden=hidden,
-                                seed=f"retry::{urlparse(url).hostname}", timeout=timeout)
+                                seed=f"retry::{host}", timeout=timeout)
         got2 = e2.status and 200 <= e2.status < 300
         got1 = e.status and 200 <= e.status < 300
         if (got2 and not got1) or (e2.ok and len(e2.html) > len(e.html)):
