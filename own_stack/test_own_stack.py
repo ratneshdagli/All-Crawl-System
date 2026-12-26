@@ -121,6 +121,23 @@ def test_cookie_jar_roundtrip_expiry_and_safety(tmp_path, monkeypatch):
     assert os.path.dirname(p) == os.path.abspath(str(tmp_path))
 
 
+def test_net_impersonate_prefers_windows_preset():
+    from own_stack.net import _pick, _impersonate, _supported_chrome, _WINDOWS_PRESET_MAJORS
+    # curl_cffi 0.17: majors 151/152 are Windows; the rest (<=150) are macOS.
+    sup = [(152, "chrome152"), (151, "chrome151"), (150, "chrome150"),
+           (142, "chrome142"), (131, "chrome131")]   # newest first
+    assert _pick(159, sup) == "chrome152"   # newest Windows preset, closest to installed 159
+    assert _pick(151, sup) == "chrome151"   # exact Windows match
+    assert _pick(145, sup) == "chrome151"   # nearest WINDOWS preset to 145 (not the closer mac 142/150)
+    # no Windows preset available -> last-resort closest overall (documented OS-mismatch fallback)
+    assert _pick(159, [(142, "chrome142"), (131, "chrome131")]) == "chrome142"
+    assert _pick(159, []) == "chrome"
+    # live: curl_cffi 0.17 is installed here, so discovery is non-empty and the choice is a Windows preset
+    sup_live = _supported_chrome()
+    assert sup_live and all(not t.endswith(("_android", "_macos")) for _, t in sup_live)
+    assert int(_impersonate().replace("chrome", "").rstrip("a")) in _WINDOWS_PRESET_MAJORS
+
+
 def test_parse_proxy_socks5h_translates_for_chrome():
     # Chrome's --proxy-server has no socks5h; it must become socks5 (which still resolves at the proxy).
     server, user, pwd = _parse_proxy("socks5h://127.0.0.1:9050")

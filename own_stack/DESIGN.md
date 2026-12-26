@@ -71,8 +71,9 @@ So the whole thesis of this build: **combine all four, in one Chrome, with no Pl
   `Fetch` domain and answers the auth challenge with `continueWithAuth` (`--proxy-server` can't carry
   credentials). `Fetch` is CDP-side, invisible to page JS — no `Runtime.enable`-style tell; rebrowser
   stays 16🟢/0 with it on.
-- `net.py` — a no-JS fast loader: curl_cffi impersonating the *same* Chrome version as the
-  fingerprint (coherent TLS). Not a from-scratch TLS stack (rung 1: BoringSSL exists).
+- `net.py` — a no-JS fast loader: curl_cffi impersonating the **Windows** Chrome preset closest to the
+  installed Chrome major, so the fast path and the engine agree on platform (a small version gap can
+  remain — curl_cffi only ships specific majors). Not a from-scratch TLS stack (rung 1: BoringSSL exists).
 - `crawl.py` — `fetch()`: net first, escalate to engine on JS-shell/bot-wall. The public API.
 
 ## Benchmark results (recognized public tests, 2026-12-25)

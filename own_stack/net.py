@@ -8,18 +8,19 @@ the network layer and the JS layer sees one consistent browser.
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Optional
+
+from .fingerprint import installed_chrome_major
 
 try:
     from curl_cffi.requests import AsyncSession
     _AVAILABLE = True
 except ImportError:
     _AVAILABLE = False
-
-# curl_cffi 0.17 impersonation targets, newest first; we take the first it accepts.
-_IMPERSONATE_CANDIDATES = ["chrome131", "chrome133", "chrome124", "chrome120"]
 
 
 @dataclass
@@ -33,8 +34,56 @@ class NetResult:
     ms: int = 0
 
 
+@lru_cache(maxsize=1)
+def _supported_chrome() -> list:
+    """(major, target) for curl_cffi's DESKTOP Chrome impersonation targets, newest first. Discovered
+    at runtime so it self-adjusts when curl_cffi is upgraded -- the supported set is version-specific."""
+    names: list = []
+    try:
+        import typing
+        from curl_cffi.requests.impersonate import BrowserTypeLiteral
+        names = [a for a in typing.get_args(BrowserTypeLiteral) if isinstance(a, str)]
+    except Exception:
+        try:
+            from curl_cffi.requests import BrowserType
+            names = [b.value for b in BrowserType]
+        except Exception:
+            names = []
+    out = []
+    for n in names:
+        m = re.match(r"^chrome(\d+)a?$", n)   # desktop majors only: skip _android/_macos and bare 'chrome'
+        if m:
+            out.append((int(m.group(1)), n))
+    out.sort(key=lambda t: t[0], reverse=True)
+    return out
+
+
+# curl_cffi presets whose built-in identity is WINDOWS desktop -- the current ones. Verified
+# 2026-12-26 against tls.peet.ws for curl_cffi 0.17.0: the modern desktop presets 120-150 all ship a
+# *macOS* UA + client hints (which would contradict our Windows engine on the fast path -- a site
+# seeing a Mac fast path then a Windows engine from one IP); 151 and 152 ship Windows. (A few ancient
+# presets are also Windows but far too stale to impersonate.) Extend this set when curl_cffi adds
+# newer Windows presets; it is a small verified allowlist, not a guess.
+_WINDOWS_PRESET_MAJORS = {151, 152}
+
+
+def _pick(want: int, supported: list) -> str:
+    """Pick a curl_cffi impersonation target COHERENT with our Windows engine: the Windows preset
+    whose Chrome major is closest to the installed one. Each curl_cffi preset ships a self-consistent
+    UA + client-hints + TLS, so we keep its UA (not override it) -- a 7-or-so major gap to the engine
+    is like a browser mid-auto-update and is fine; a platform (Mac/Windows) mismatch is not, which is
+    why we filter to Windows presets first. Fallback (no Windows preset in this curl_cffi) is the
+    closest preset overall -- a last resort that reintroduces the OS mismatch."""
+    if not supported:
+        return "chrome"   # nothing discovered -> let curl_cffi choose its newest
+    win = [t for t in supported if t[0] in _WINDOWS_PRESET_MAJORS]
+    pool = win or supported
+    return min(pool, key=lambda t: abs(t[0] - want))[1]
+
+
+@lru_cache(maxsize=1)
 def _impersonate() -> str:
-    return _IMPERSONATE_CANDIDATES[0]
+    return _pick(installed_chrome_major(), _supported_chrome())
 
 
 async def fetch(url: str, *, proxy: Optional[str] = None, mobile: bool = False,
