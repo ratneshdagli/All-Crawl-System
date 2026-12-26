@@ -222,6 +222,54 @@ async def _crawl(url: str, task: str, stealth: str, timeout: float):
         return e
 
 
+def _good(r) -> bool:
+    return not isinstance(r, Exception) and r.success and bool(r.html)
+
+
+_stragglers: set = set()      # fetches no answer waits for any more; asyncio keeps only weak references to tasks
+_MAX_STRAGGLERS = 4           # they hold browser slots, so only a few may run behind everyone's back
+
+
+async def _crawl_until(coros: list, want: int, soft_wait: float) -> list:
+    """Run the page fetches together and stop as soon as more waiting cannot change the answer: the `want`
+    best-ranked pages that work are in. After soft_wait seconds, take what has arrived (if anything has).
+    A fetch that was not waited for comes back as None, in its place, and finishes in the background: cancelling
+    it mid-way can leave a browser driver running and loses what the router learns about the site."""
+    tasks = [asyncio.ensure_future(c) for c in coros]
+
+    def settled() -> bool:
+        n = 0
+        for t in tasks:                        # in search rank order: a slow better hit is still worth the wait
+            if not t.done():
+                return False
+            n += _good(t.result())
+            if n >= want:
+                break
+        return True
+
+    loop = asyncio.get_running_loop()
+    end = loop.time() + soft_wait
+    pending = set(tasks)
+    try:
+        while pending and not settled():
+            left = max(end - loop.time(), 0) if soft_wait else None
+            if left == 0:
+                if any(t.done() and _good(t.result()) for t in tasks):
+                    break
+                left = None                    # nothing usable yet: wait for the first page
+            _, pending = await asyncio.wait(pending, timeout=left, return_when=asyncio.FIRST_COMPLETED)
+        while len(pending) > max(_MAX_STRAGGLERS - len(_stragglers), 0):    # no room to leave them behind: wait
+            _, pending = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+    except BaseException:                      # the caller gave up: stop everything, as gather() did
+        for t in tasks:
+            t.cancel()
+        raise
+    for t in pending:
+        _stragglers.add(t)
+        t.add_done_callback(_stragglers.discard)
+    return [t.result() if t.done() else None for t in tasks]
+
+
 def _best_passages(text: str, query: str, limit: int) -> str:
     """At most `limit` characters of a long page: its opening, then the passages that best match the query (BM25),
     in page order, with "[...]" where text was left out. A page that shares no word with the query keeps its start."""
@@ -269,19 +317,22 @@ def extract_window(text: str, instruction: str, limit: int) -> str:
 
 async def research(query: str, language: str = "en", max_results: int = 5, task: str = "text",
                    stealth: str = "auto", per_page_chars: int = 4000, mode: str = "pages",
-                   page_timeout: float = 90) -> dict:
+                   page_timeout: float = 90, soft_wait: float = 20) -> dict:
     """Search, crawl the hits in parallel, keep the pages that crawled.
 
     mode="pages": the pages (content in `task` format: text | markdown | html = raw).
     mode="answer": also a short answer written only from those pages, citing them as [1], [2]...
+    soft_wait: after this many seconds, stop waiting for slow pages (0 = wait for each, up to page_timeout).
     """
     s = await search(query, language=language, max_results=max_results + 3)   # spares for failed crawls
     hits = s["results"]
-    crawled = await asyncio.gather(*[_crawl(h["url"], task, stealth, page_timeout) for h in hits])
+    crawled = await _crawl_until([_crawl(h["url"], task, stealth, page_timeout) for h in hits],
+                                 max_results, soft_wait)
     ok, failed = [], []
     for h, cr in zip(hits, crawled):
-        if isinstance(cr, Exception) or not cr.success or not cr.html:
-            err = (f"timed out after {page_timeout:.0f}s" if isinstance(cr, asyncio.TimeoutError)
+        if cr is None or not _good(cr):
+            err = (f"not waited for (slow page); call crawl(url='{h['url']}') for it" if cr is None
+                   else f"timed out after {page_timeout:.0f}s" if isinstance(cr, asyncio.TimeoutError)
                    else str(cr) if isinstance(cr, Exception) else cr.error)
             failed.append({**h, "crawled": False, "content": h.get("content", ""), "layer": None, "error": err})
             continue

@@ -238,3 +238,30 @@ def test_hard_sites_do_not_switch_a_working_layer_off(monkeypatch):
     for name in ("slow1", "fine", "slow2", "slow3", "slow4", "slow5"):
         crawl(f"https://{name}.example/")
     assert "curl_cffi" not in router._global_timeout_until
+
+
+def test_research_does_not_wait_for_pages_it_will_not_use(monkeypatch):
+    delays = {"a": 0.05, "b": 0.01, "c": 30, "d": 30}
+
+    async def search(q, **k):
+        return {"results": [{"title": u, "url": u, "content": "snippet"} for u in delays],
+                "source": "test", "errors": []}
+
+    async def crawl(url, task, stealth, timeout):
+        await asyncio.sleep(delays[url])
+        return CrawlResult(url=url, task=task, success=True, layer="x", html="page " + url)
+    monkeypatch.setattr(research, "search", search)
+    monkeypatch.setattr(research, "_crawl", crawl)
+
+    def run(**k):
+        return asyncio.run(asyncio.wait_for(research.research("q", **k), 5))["results"]
+    # the two best-ranked pages are in: nothing else is waited for, and the slower first hit is not skipped
+    assert [(r["url"], r["crawled"]) for r in run(max_results=2)] == [("a", True), ("b", True)]
+    # a slow page is given up on after soft_wait; its search snippet stays
+    rows = run(max_results=3, soft_wait=0.2)
+    assert [r["crawled"] for r in rows] == [True, True, False] and rows[2]["content"] == "snippet"
+    assert "slow page" in rows[2]["error"]
+    # no room left behind: the slow pages are waited for, so they cannot pile up
+    monkeypatch.setattr(research, "_MAX_STRAGGLERS", 0)
+    delays.update(c=0.3, d=0.3)
+    assert [r["url"] for r in run(max_results=3, soft_wait=0.05)] == ["a", "b", "c"]
