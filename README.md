@@ -119,10 +119,12 @@ show how much the reader changed; the default still loses 14 tasks in 100 to tri
 
 | **ACS** | Scrapling | curl_cffi | Crawl4AI | Firecrawl (self-hosted) | Playwright |
 |---|---|---|---|---|---|
-| **39** | 38 | 29 | 26 | 23 | 18 |
+| **68** | 38 | 29 | 26 | 23 | 18 |
 
-One run each, so a one-point lead is a tie. ACS was fixed using this same set, and the other tools ran once, untuned.
-ACS is slow here (median about 21 s).
+ACS is from 2026-12-26 ([run](benchmarks/results/protected-2026-12-26/report.md)), the others from an earlier day, and
+walls change from day to day. The same day, without its newest browser layer (`own_engine`, which needs Google Chrome
+installed), ACS opened 56. One run each. ACS was fixed using this same set, and the other tools ran once, untuned. ACS is
+slow here (median about 19 s).
 
 **Live pages, wanted text retrieved** (100 pages of Firecrawl's dataset):
 

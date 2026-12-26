@@ -18,6 +18,7 @@ def layer(name, html):
 def run(monkeypatch, plain, rendered):
     monkeypatch.setitem(router.LAYER_MODULES, "curl_cffi", layer("curl_cffi", plain))
     monkeypatch.setitem(router.LAYER_MODULES, "playwright", layer("playwright", rendered))
+    monkeypatch.setattr(router.own_engine_layer, "_AVAILABLE", False)      # no real browser in tests
     monkeypatch.setattr(router.offload, "OFFLOADABLE", set())
     monkeypatch.setattr(router.limits, "browser_slot", lambda wait=0: router.contextlib.nullcontext())
     router._domain_memory.clear()
@@ -53,3 +54,16 @@ def test_an_inline_script_that_fetches_counts_as_unrendered():
     page = "<html><body><h1>Service</h1><section></section><script>fetch('/c').then(show)</script></body></html>"
     assert detect.looks_unrendered(page)
     assert not detect.looks_unrendered(page.replace("fetch('/c').then(show)", "var a = 1"))
+
+
+def test_a_layer_that_declines_is_not_the_one_render(monkeypatch):
+    async def declines(req):
+        return None
+    monkeypatch.setitem(router.LAYER_MODULES, "own_engine", type("L", (), {"fetch": staticmethod(declines), "_AVAILABLE": True}))
+    monkeypatch.setitem(router.LAYER_MODULES, "curl_cffi", layer("curl_cffi", SHELL))
+    monkeypatch.setitem(router.LAYER_MODULES, "playwright", layer("playwright", FULL))
+    monkeypatch.setattr(router.offload, "OFFLOADABLE", set())
+    monkeypatch.setattr(router.limits, "browser_slot", lambda wait=0: router.contextlib.nullcontext())
+    router._domain_memory.clear()
+    got = asyncio.run(router._layer_chain(CrawlRequest(url="https://thin.example/", task="text")))
+    assert got.layer == "playwright" and not any(x.startswith("own_engine") for x in got.layers_tried)
