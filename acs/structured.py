@@ -2,6 +2,7 @@
 
 Only what the page declares is returned, each value with where it came from. Nothing is guessed: a missing field is
 missing. The first source that states a field wins: JSON-LD, then microdata, then meta tags."""
+import itertools
 import json
 import re
 
@@ -109,6 +110,76 @@ _BUY = re.compile(r"add[-_ ]?to[-_ ]?(cart|basket|bag)|addtocart|addtobasket", r
 _ITEM_URL = re.compile(r"amazon\.[a-z.]+/(?:.*/)?(?:dp|gp/product)/([A-Z0-9]{10})|ebay\.[a-z.]+/itm/(?:[^/]+/)?(\d{9,})")
 
 
+_PRICE_MARK = re.compile(r"(^|[-_ ])price(?![a-z])|priceblock", re.I)      # class, id or itemprop of the element
+_STOCK_MARK = re.compile(r"(^|[-_ ])(stock|availab)", re.I)
+# words in a class or id that say: someone else's price, or not what one pays for this item
+_OTHER = {"related", "recommend", "recommended", "recommendations", "carousel", "similar", "upsell", "crosssell",
+          "cross", "shipping", "ship", "delivery", "unit", "per", "was", "old", "strike", "regular", "list", "rrp",
+          "msrp", "saving", "savings", "save", "off", "discount", "compare", "comparison", "original", "before",
+          "installment", "instalment", "monthly", "cart", "minicart", "header", "nav", "footer", "size", "sizes",
+          "swatch", "variant", "variants", "option", "options", "upsells", "sells", "card", "bundle", "addon",
+          "addons", "warranty", "compareat", "strikethrough", "crossed", "previous", "retail", "deposit", "from",
+          "member", "none", "hidden", "hide", "invisible"}
+_CODES = {"\u00a3": "GBP", "\u20ac": "EUR", "\u20b9": "INR"}                  # signs that mean one currency
+_SIGN = r"(?:US\$|AU\$|CA\$|[$\u00a3\u20ac\u00a5\u20b9]|USD|EUR|GBP|INR|CHF|Rs\.?|z\u0142|kr|lei)"
+_AMOUNT = r"\d{1,3}(?:[ .,\u00a0']?\d{3})*(?:[.,]\d{1,2})?"
+_ONLY_PRICE = re.compile(rf"(?:{_SIGN}\s?{_AMOUNT}(?:\s?{_SIGN})?|{_AMOUNT}\s?{_SIGN})")     # one amount, nothing else
+_SOLD_OUT = re.compile(r"(?:availability:? )?(?:(?:temporarily |currently )?out[- ]of[- ]stock|sold out|not in stock|"
+                       r"no longer in stock|currently (?:unavailable|not available))[.!]?", re.I)
+_IN_STOCK = re.compile(r"(?:availability:? )?in stock[.!]?", re.I)
+
+
+def _marks(el) -> str:
+    return " ".join(filter(None, (el.get("class"), el.get("id"), el.get("itemprop"))))
+
+
+def _words(marks: str) -> set:
+    """"price--compareAt relatedProducts" -> price, compare, at, related, products (and compareat)."""
+    plain = re.split(r"[-_ ]+", marks.lower())
+    return set(plain) | set(re.split(r"[-_ ]+", re.sub(r"(?<=[a-z])(?=[A-Z])", " ", marks).lower()))
+
+
+def _not_this(el) -> bool:
+    """Is the element, or something around it, hidden, struck through or about another price or item?"""
+    for a in (el, *el.iterancestors()):
+        if a.tag in ("html", "body"):
+            break
+        style = (a.get("style") or "").replace(" ", "").lower()
+        if (a.tag in ("del", "s", "strike", "nav", "header", "footer", "template", "script", "style")
+                or a.get("hidden") is not None or "display:none" in style or "visibility:hidden" in style
+                or "line-through" in style or _OTHER & _words(_marks(a))):
+            return True
+    return False
+
+
+def _shown_price(tree) -> tuple:
+    """(amount, currency or "") when every element the page calls a price agrees on one amount; else ("", "")."""
+    found = {}
+    for el in tree.xpath('//*[contains(translate(concat(@class, " ", @id, " ", @itemprop), "PRICE", "price"), "price")]'):
+        if len(list(itertools.islice(el.iter(), 7))) > 6:
+            continue
+        # pieces joined with a space, so that "$49<sup>99</sup>" is read as no amount rather than as 4999
+        text = " ".join(" ".join(el.itertext()).split())
+        if len(text) > 30 or not _PRICE_MARK.search(_marks(el)) or not _ONLY_PRICE.fullmatch(text):
+            continue
+        if not _not_this(el) and (price := _price(text)):
+            found[price] = next((code for sign, code in _CODES.items() if sign in text), "")
+    return next(iter(found.items())) if len(found) == 1 else ("", "")
+
+
+def _shown_stock(tree) -> str:
+    seen = set()
+    for el in tree.xpath('//*[contains(translate(concat(@class, " ", @id), "SAOCKVIL", "saockvil"), "stock") or '
+                         'contains(translate(concat(@class, " ", @id), "SAOCKVIL", "saockvil"), "availab")]'):
+        if not _STOCK_MARK.search(_marks(el)) or len(list(itertools.islice(el.iter(), 9))) > 8:     # a short label
+            continue
+        text = " ".join(el.text_content().split())
+        state = "OutOfStock" if _SOLD_OUT.fullmatch(text) else "InStock" if _IN_STOCK.fullmatch(text) else ""
+        if state and not _not_this(el):
+            seen.add(state)
+    return seen.pop() if len(seen) == 1 else ""
+
+
 def _page(tree):
     """Weaker signs, for pages that declare nothing: the site's own item number and a working buy button."""
     out = {}
@@ -124,6 +195,10 @@ def _page(tree):
             if el.get("disabled") is None:
                 out["availability"] = "InStock"
                 break
+    if stock := _shown_stock(tree):      # what the page says in words beats a button that is merely there
+        out["availability"] = stock
+    if item or "availability" in out:                   # a price is read only on a page that sells something
+        out["price"], out["currency"] = _shown_price(tree)
     return out
 
 
@@ -136,7 +211,10 @@ def product(html: str) -> dict:
         return {}
     found, sources = {}, {}
     for source, read in (("json-ld", _json_ld), ("microdata", _microdata), ("meta", _meta), ("page", _page)):
-        for field, value in read(tree).items():
+        values = read(tree)
+        if source == "page" and values.get("currency") and found.get("currency") not in (None, values["currency"]):
+            values.pop("price", None)               # the amount shown is in another currency than the one declared
+        for field, value in values.items():
             if value and field not in found:
                 found[field], sources[field] = value, source
     # a name alone is every page's title; a product says at least what it costs, its stock number or whether it is sold

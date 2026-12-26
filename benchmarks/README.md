@@ -116,11 +116,15 @@ are F1 on the other half, 69 pages, 2026-12-25:
 
 | Field | ACS, no model | extruct baseline | Diffbot | Zyte |
 |---|---|---|---|---|
-| price | 0.719 | 0.661 | 0.824 | 0.879 |
+| price | 0.763 | 0.661 | 0.824 | 0.879 |
 | sku | 0.650 | 0.524 | 0.760 | 0.846 |
 | availability | 0.752 | 0.596 | 0.928 | 0.957 |
 
 Diffbot and Zyte are paid services that use models; their rows are the outputs that repository publishes.
+
+2026-12-26: a price the page only shows (in an element it calls a price, one amount, all such elements agreeing) is now
+read too, on pages that sell something. Price F1 went from 0.719 to 0.763, recall 0.612 to 0.672, precision 0.872 to
+0.882. A looser version scored 0.780 and was not shipped: it returned old prices and shipping charges as the price.
 
 ## Answering questions from the web: cloro's benchmark (not ours)
 
