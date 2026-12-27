@@ -354,6 +354,27 @@ def scroll_plan(rng: random.Random | None = None, bursts: int | None = None) -> 
     return out
 
 
+def key_delays(text: str, rng: random.Random | None = None) -> List[Tuple[float, float]]:
+    """Per-character (dwell_ms, flight_ms): human keystroke dynamics. dwell = key hold (~75ms); flight =
+    gap before this key is pressed (~110ms), longer when restarting after a space or punctuation, with an
+    occasional think-pause. No typos/backspaces -- those would corrupt a real form field."""
+    rng = rng or random
+    out: List[Tuple[float, float]] = []
+    for i, ch in enumerate(text):
+        dwell = rng.uniform(55, 110)
+        flight = 0.0 if i == 0 else rng.gauss(110, 35)
+        if i:
+            prev = text[i - 1]
+            if prev in " \t":
+                flight += rng.uniform(40, 160)          # restart after a word
+            elif prev in ".,!?;:":
+                flight += rng.uniform(60, 220)          # longer after punctuation
+            if rng.random() < 0.04:
+                flight += rng.uniform(250, 700)         # occasional think-pause
+        out.append((max(20.0, dwell), max(0.0, flight)))
+    return out
+
+
 # --------------------------------------------------------------------------------------------------
 def bot_score(trace: List[Step]) -> Tuple[float, dict]:
     """ROUGH dev smoke oracle in [0 human .. 1 bot] from motion features. Easily fooled (a noisy
@@ -490,6 +511,12 @@ def _demo() -> None:
     nets = [sum(dy for dy, _ in scroll_plan(random.Random(s))) for s in range(400)]
     assert sum(n > 0 for n in nets) >= 396, "almost every reading-scroll should net downward"
     assert sum(nets) / len(nets) > 300, "mean reading-scroll clearly downward"
+    # keystroke dynamics: one (dwell, flight) per char, first flight 0, all finite and human-sized
+    kd = key_delays("Hi there. Go now", random.Random(0))
+    assert len(kd) == len("Hi there. Go now")
+    assert kd[0][1] == 0.0 and all(d >= 20 and f >= 0 and math.isfinite(d) and math.isfinite(f) for d, f in kd)
+    md = sum(d for d, _ in kd) / len(kd); mf = sum(f for _, f in kd[1:]) / (len(kd) - 1)
+    assert 40 < md < 140 and 60 < mf < 450, (md, mf)      # dwell/flight in plausible human ranges
 
     # our move over several seeds: human-shaped (curved, early velocity peak), finite, usable.
     # Measured Balabit corpus (fit_warp_pca.py / the scratchpad parsers): straightness median ~0.83 over

@@ -680,12 +680,16 @@ class Engine:
             await self._send("Input.dispatchMouseEvent", {"type": "mouseReleased", **base})
 
     async def type_text(self, text: str):
-        """Type text with per-key human dwell. keyDown(text)+keyUp per char via the Input domain."""
-        for ch in text:
+        """Type text with human keystroke dynamics (humanize.key_delays): a flight gap before each key
+        and a key-hold dwell, longer after spaces/punctuation. keyDown(text)+keyUp per char via Input."""
+        for ch, (dwell, flight) in zip(text, humanize.key_delays(text)):
+            if flight:
+                await asyncio.sleep(flight / 1000.0)
             with contextlib.suppress(Exception):
                 await self._send("Input.dispatchKeyEvent", {"type": "keyDown", "text": ch})
+            await asyncio.sleep(dwell / 1000.0)
+            with contextlib.suppress(Exception):
                 await self._send("Input.dispatchKeyEvent", {"type": "keyUp", "text": ch})
-            await asyncio.sleep(random.uniform(0.06, 0.22))
 
     async def eval_isolated(self, expression: str) -> object:
         """Run JS in an isolated world (its own context id) — WITHOUT Runtime.enable, so no leak.
