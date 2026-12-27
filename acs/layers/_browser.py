@@ -289,7 +289,7 @@ async def browse(pw_cm, layer: str, req: CrawlRequest, launch_args=None,
                     session.save(domain, await ctx.cookies(), profile)
 
                 result = CrawlResult(url=req.url, task=req.task, success=True, layer=layer, html=html,
-                                     status_code=status, captcha=note, escalation_log=action_log,
+                                     status_code=status, captcha=note, escalation_log=action_log, final_url=page.url,
                                      latency_ms=int((time.monotonic() - t0) * 1000))
                 try:
                     # Resize to consistent viewport for DOM metrics — skip for

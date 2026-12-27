@@ -75,7 +75,8 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
                 error="bot challenge", status_code=status, html=html,
                 latency_ms=int((time.monotonic()-t0)*1000))
         return CrawlResult(url=req.url, task=req.task, success=True, layer="crawl4ai",
-            html=html, status_code=status, latency_ms=int((time.monotonic()-t0)*1000))
+            html=html, status_code=status, latency_ms=int((time.monotonic()-t0)*1000),
+            final_url=data.get("final_url") or None)
     except Exception as e:
         return CrawlResult(url=req.url, task=req.task, success=False, layer="crawl4ai",
             error=str(e)[:200], latency_ms=int((time.monotonic()-t0)*1000))

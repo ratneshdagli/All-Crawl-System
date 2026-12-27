@@ -236,6 +236,36 @@ def is_public() -> bool:
     return os.environ.get("ACS_PUBLIC") == "1"
 
 
+_LOGIN_PATH = re.compile(r"(?:^|/)(?:wp-|users?[_-])?(?:log[_-]?in|sign[_-]?in)(?:\.\w+)?(?:/|$)|/oauth2?/authorize(?:/|$)", re.I)   # a whole path part, not an article about it
+_HOME_PATH = re.compile(r"/?(?:[a-z]{2}(?:[-_][a-z]{2})?/?)?(?:(?:index|home)(?:\.\w+)?)?", re.I)   # "/", "/en-us/", "/index.html"
+
+
+_MISSING_PATH = re.compile(r"(?:^|/)(?:404|not[-_]?found)(?:$|[/.])", re.I)
+
+
+_ARTICLE_PATH = re.compile(r"/(?:wiki|docs?|blog|help|articles?|guides?)/", re.I)    # a page about signing in
+
+
+def _moved_note(asked: str, final: Optional[str]) -> Optional[str]:
+    """A redirect that ends on the home page or a login page is how many sites say "no such page" or "not for you"."""
+    if not final or final == asked:
+        return None
+    a, b = urllib.parse.urlparse(asked), urllib.parse.urlparse(final)
+    if not b.path and not b.netloc:
+        return None
+    if _MISSING_PATH.search(b.path) and not _MISSING_PATH.search(a.path):
+        what = "its \"not found\" page"
+    elif _LOGIN_PATH.search(b.path) and not _LOGIN_PATH.search(a.path) and not _ARTICLE_PATH.search(b.path):
+        what = "a login page"
+    elif (not _HOME_PATH.fullmatch(a.path) and _HOME_PATH.fullmatch(b.path) and not b.query and not b.fragment
+          and a.netloc.lower().removeprefix("www.") == b.netloc.lower().removeprefix("www.")):     # short links leave the site
+        what = "the site's home page"
+    else:
+        return None
+    return (f"NOT THE PAGE ASKED FOR, probably: the site redirected to {what} ({final}). "
+            "Do not answer from this text as if it were the requested page.")
+
+
 async def run(req: CrawlRequest) -> CrawlResult:
     # A video page's text is not the video: its transcript is what the caller wants.
     # yt-dlp (built in) first, then agent-reach inside _route, else a clear note.
@@ -363,6 +393,8 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         if result.success and req.task in ("text", "markdown") and 0 < len(result.html or "") < 3_000_000:
             _raw_cache[raw_key] = result
     if result.success:
+        if moved := _moved_note(req.url, result.final_url):
+            result = result.model_copy(update={"page_note": moved})
         if req.task in ("text", "markdown", "visible_text", "html") and result.html:
             # read the page as it arrived: trimming drops the comments and attributes such text hides in
             note = await asyncio.to_thread(injection.warning, result.html)

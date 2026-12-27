@@ -63,4 +63,4 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
     error = None if ok else ("bot challenge" if challenge else
                              r.error or (f"HTTP {r.status}" if r.status else "no page was loaded"))
     return CrawlResult(url=req.url, task=req.task, success=ok, layer="own_engine", html=r.html or None,
-                       status_code=r.status, latency_ms=r.ms, error=error)
+                       status_code=r.status, latency_ms=r.ms, error=error, final_url=r.final_url)
