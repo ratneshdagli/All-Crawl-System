@@ -99,7 +99,10 @@ class Engine:
                  traces: Optional[str] = None):
         self.fp = fingerprint or generate()
         self._mouse: Optional[tuple] = None     # last pointer position, for continuous human motion
-        self._traces = traces                   # optional path to a captured real-trace library (replay mode)
+        # Replay mode: path to a captured real-trace library (file or dir). Default: the package's own
+        # traces/ dir -- replay turns on automatically once it holds captures, else the parametric model
+        # runs (load_traces returns [] for an empty/missing dir). Pass traces="" to force parametric.
+        self._traces = traces if traces is not None else os.path.join(os.path.dirname(__file__), "traces")
         self._trace_lib: Optional[list] = None  # loaded lazily on first move
         self.proxy = proxy
         # Cookies (CDP format) to inject before navigation -- e.g. a saved cf_clearance so a repeat
@@ -620,13 +623,19 @@ class Engine:
         for _ in range(2):
             end = (random.uniform(w * .1, w * .9), random.uniform(h * .1, h * .9))
             await self.move_to(*end, target_w=random.uniform(16, 60))
-        px, py = self._mouse
-        for _ in range(random.randint(2, 4)):
-            with contextlib.suppress(Exception):
-                await self._send("Input.dispatchMouseEvent", {
-                    "type": "mouseWheel", "x": int(round(px)), "y": int(round(py)),
-                    "deltaX": 0, "deltaY": random.randint(300, 700)})
-            await asyncio.sleep(random.uniform(0.35, 0.9))
+        await self.scroll()
+
+    async def scroll(self, *, plan: Optional[list] = None):
+        """Human reading-scroll: small wheel-notch bursts with reading pauses (humanize.scroll_plan),
+        dispatched at the current pointer via the Input domain -- not one giant wheel jump."""
+        px, py = self._mouse or (self.fp.viewport_w / 2.0, self.fp.viewport_h / 2.0)
+        xi, yi = int(round(px)), int(round(py))
+        for (dy, dt) in (plan if plan is not None else humanize.scroll_plan()):
+            if dy:
+                with contextlib.suppress(Exception):
+                    await self._send("Input.dispatchMouseEvent", {
+                        "type": "mouseWheel", "x": xi, "y": yi, "deltaX": 0, "deltaY": dy})
+            await asyncio.sleep(dt / 1000.0)
 
     async def move_to(self, x: float, y: float, *, target_w: float = 24.0):
         """Human mouse move to (x, y), tracking pointer state in self._mouse. Reuses the same

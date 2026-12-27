@@ -29,6 +29,7 @@ Pure stdlib, no browser: engine.py drives the (x, y, dt_ms) list, rounding/clamp
 from __future__ import annotations
 
 import math
+import os
 import random
 from typing import List, Tuple
 
@@ -239,6 +240,11 @@ def _normalize_trace(xs: list, ys: list, ts: list):
     ux, uy = (xs[-1] - xs[0]) / chord, (ys[-1] - ys[0]) / chord
     pts = [(((x - xs[0]) * ux + (y - ys[0]) * uy) / chord,
             (-(x - xs[0]) * uy + (y - ys[0]) * ux) / chord) for x, y in zip(xs, ys)]
+    # Quality envelope: a clean goal-directed reach stays near the start->end corridor. Keep overshoot
+    # (nx up to 1.4) and real bows (|ny| up to 0.6); drop a "reach" that wandered far off the chord (a
+    # tiny net chord with big travel -> huge normalized coords -> flies off-screen when replayed).
+    if max(p[0] for p in pts) > 1.5 or min(p[0] for p in pts) < -0.25 or max(abs(p[1]) for p in pts) > 0.65:
+        return None
     raw = []
     for i in range(n - 1):
         d = ts[i + 1] - ts[i]
@@ -252,22 +258,34 @@ def _normalize_trace(xs: list, ys: list, ts: list):
 
 
 def load_traces(path: str) -> list:
-    """Load a captured trace library: JSON list of reaches {"x":[...],"y":[...],"t":[...]}
-    (as own_stack/capture/record.html saves). Returns normalized entries; a bad entry is skipped (one
-    malformed reach never discards the rest)."""
+    """Load a captured trace library from a JSON file, OR from a directory (every *.json in it merged),
+    each a list of reaches {"x":[...],"y":[...],"t":[...]} as own_stack/capture/record.html saves.
+    Returns normalized entries; a bad file or entry is skipped (one malformed reach or file never
+    discards the rest). An empty/missing path returns [] so the caller falls back to the parametric model."""
     import json
-    with open(path, encoding="utf-8") as fh:
-        data = json.load(fh)
-    if not isinstance(data, list):
-        return []
+    import glob
+    if os.path.isdir(path):
+        files = sorted(glob.glob(os.path.join(glob.escape(path), "*.json")))   # escape [] in the path
+    elif path and os.path.exists(path):
+        files = [path]
+    else:
+        files = []
     lib = []
-    for r in data:
+    for fp in files:
         try:
-            nrm = _normalize_trace(r.get("x", []), r.get("y", []), r.get("t", [])) if isinstance(r, dict) else None
+            with open(fp, encoding="utf-8") as fh:
+                data = json.load(fh)
         except Exception:
-            nrm = None
-        if nrm:
-            lib.append(nrm)
+            continue
+        if not isinstance(data, list):
+            continue
+        for r in data:
+            try:
+                nrm = _normalize_trace(r.get("x", []), r.get("y", []), r.get("t", [])) if isinstance(r, dict) else None
+            except Exception:
+                nrm = None
+            if nrm:
+                lib.append(nrm)
     return lib
 
 
@@ -280,6 +298,9 @@ def replay_path(start: Point, end: Point, *, rng: random.Random | None = None, l
     rng = rng or random
     x0, y0 = start
     x1, y1 = end
+    if bound is not None:                      # a cursor can't move off-screen: clamp both ends into it
+        x0 = min(max(x0, 0.0), bound[0]); y0 = min(max(y0, 0.0), bound[1])
+        x1 = min(max(x1, 0.0), bound[0]); y1 = min(max(y1, 0.0), bound[1])
     D = math.hypot(x1 - x0, y1 - y0)
     if not math.isfinite(D):
         raise ValueError("non-finite distance")
@@ -291,25 +312,45 @@ def replay_path(start: Point, end: Point, *, rng: random.Random | None = None, l
     ang = math.atan2(y1 - y0, x1 - x0)
     ca, sa = math.cos(ang), math.sin(ang)
     lat = rng.uniform(0.82, 1.15)                                       # per-replay bow-magnitude wobble
-    if bound is not None:                      # shrink the lateral bow so every warped point stays on-screen
+    nx_lo, nx_hi = float("-inf"), float("inf")
+    w = h = 0.0
+    if bound is not None:
         w, h = bound
-        for nx, ny in pts:
-            if not ny:
-                continue
-            bx = min(max(x0 + D * nx * ca, 0.0), w)   # base point on the chord axis, clamped into the box
-            by = min(max(y0 + D * nx * sa, 0.0), h)
-            want = abs(D * ny * lat)
-            allowed = _fit(bx, by, -sa, ca, want, w, h)
-            if allowed < want:
-                lat *= allowed / want
+        # chord-axis cap: overshoot past the end / backtrack before the start piles AT the viewport edge,
+        # never off-screen -- a real cursor stops at the edge, it can't leave the screen.
+        nx_hi = 1.0 + _fit(x1, y1, ca, sa, 1e18, w, h) / D
+        nx_lo = -_fit(x0, y0, -ca, -sa, 1e18, w, h) / D
     out: List[Step] = []
-    n = len(pts)
     for i, (nx, ny) in enumerate(pts):
-        wx = x0 + D * (nx * ca - ny * lat * sa)
-        wy = y0 + D * (nx * sa + ny * lat * ca)
+        nxc = min(max(nx, nx_lo), nx_hi)
+        bx, by = x0 + D * nxc * ca, y0 + D * nxc * sa       # base guaranteed inside the box
+        off = D * ny * lat                                  # signed lateral offset along (-sa, ca)
+        if bound is not None and off:                       # clamp THIS point's bow to ITS OWN room --
+            sgn = 1.0 if off > 0 else -1.0                  # a shared shrink would flatten the whole curve
+            off = sgn * min(abs(off), _fit(bx, by, -sa * sgn, ca * sgn, abs(off), w, h))
+        wx = bx - off * sa
+        wy = by + off * ca
         dt = frac[i] * mt if i < len(frac) else max(1.0, rng.gauss(13.0, 3.0))
         out.append((wx, wy, max(1.0, dt)))
     out[-1] = (float(x1), float(y1), out[-1][2])     # land exactly on target
+    return out
+
+
+def scroll_plan(rng: random.Random | None = None, bursts: int | None = None) -> List[Tuple[int, float]]:
+    """A human reading-scroll as a list of wheel events (deltaY_px, dt_ms_to_wait_after). Real wheel
+    input is a burst of small ~one-notch (~100px) deltas with a short cadence, a reading pause between
+    bursts, and the occasional short scroll-up -- NOT one 300-700px jump. deltaY 0 means a pause with no
+    wheel event. Positive deltaY scrolls the page down."""
+    rng = rng or random
+    if bursts is None:
+        bursts = rng.randint(2, 4)
+    out: List[Tuple[int, float]] = []
+    for b in range(bursts):
+        if b:                                                    # reading pause BETWEEN bursts only
+            out.append((0, rng.uniform(250, 900)))               # (no trailing pause -> no dead latency)
+        for _ in range(rng.randint(2, 5)):                       # notches in this burst
+            dy = -rng.randint(60, 110) if rng.random() < 0.06 else rng.randint(90, 130)
+            out.append((dy, rng.uniform(16, 70)))                # inter-notch cadence
     return out
 
 
@@ -415,9 +456,40 @@ def _demo() -> None:
     # a long edge move stays on-screen (bow clamped to bound), not slid along the edge
     edge = replay_path((40, 8), (1240, 8), rng=random.Random(1), library=lib, target_w=30, bound=(1280, 720))
     assert all(0 <= x <= 1280 and 0 <= y <= 720 for x, y, _ in edge), "replay bow left the viewport"
+    # chord cap: a reach that overshoots the end AND backtracks before the start, replayed toward a corner,
+    # stays on-screen yet keeps a bow (the per-point clamp must not flatten it to a dead-straight line)
+    ov = [_normalize_trace([-30, 40, 120, 210, 300, 330, 300], [0, 40, 55, 50, 20, 6, 0],
+                           [0, 20, 45, 70, 95, 110, 130])]
+    assert ov[0] is not None
+    for sd in range(60):
+        cp = replay_path((1270, 712), (20, 12), rng=random.Random(sd), library=ov, target_w=24, bound=(1280, 720))
+        assert all(-0.5 <= x <= 1280.5 and -0.5 <= y <= 720.5 for x, y, _ in cp), (sd, "chord-cap leak")
+    # not collinear: for an interior-friendly move the replayed bow has real lateral spread
+    mid = replay_path((300, 360), (980, 360), rng=random.Random(2), library=lib, target_w=30, bound=(1280, 720))
+    assert max(abs(y - 360) for _, y, _ in mid) > 3.0, "replay bow was flattened to a straight line"
     assert _normalize_trace([0, 1, 2], [0, 1, 2], [0, 1, 2]) is None          # too few points rejected
     assert _normalize_trace([0, 5], [0], [0, 5]) is None                      # length mismatch rejected
     assert _normalize_trace([0, 1, 2, 3, 4, 5], [0]*6, [0, 1, 2, 3, 4, 5]) is None  # chord too small
+    # load_traces: merges every *.json in a directory; empty/missing path -> [] (parametric fallback)
+    import tempfile, json as _json
+    reach = [{"x": [0, 10, 25, 45, 70, 100], "y": [0, 8, 12, 12, 7, 0], "t": [0, 18, 40, 62, 82, 100]}]
+    with tempfile.TemporaryDirectory() as _d:
+        for nm in ("a.json", "b.json"):
+            with open(os.path.join(_d, nm), "w", encoding="utf-8") as fh:
+                _json.dump(reach, fh)
+        with open(os.path.join(_d, "bad.json"), "w", encoding="utf-8") as fh:
+            fh.write("{not json")                       # a broken file must not sink the rest
+        assert len(load_traces(_d)) == 2, "dir merge"
+    assert load_traces("") == [] and load_traces(os.path.join(_d, "gone")) == []
+    # scroll plan: human notch-sized wheel events with reading pauses; net-downward is a DISTRIBUTION
+    # property (a human may scroll up sometimes), so check it over many seeds, not one lucky seed.
+    pl = scroll_plan(random.Random(0))
+    assert len(pl) >= 4
+    assert all(abs(dy) <= 140 for dy, _ in pl), "wheel delta too big (not a human notch)"
+    assert any(dy == 0 for dy, _ in pl) and all(dt > 0 for _, dt in pl), "needs reading pauses, positive dt"
+    nets = [sum(dy for dy, _ in scroll_plan(random.Random(s))) for s in range(400)]
+    assert sum(n > 0 for n in nets) >= 396, "almost every reading-scroll should net downward"
+    assert sum(nets) / len(nets) > 300, "mean reading-scroll clearly downward"
 
     # our move over several seeds: human-shaped (curved, early velocity peak), finite, usable.
     # Measured Balabit corpus (fit_warp_pca.py / the scratchpad parsers): straightness median ~0.83 over

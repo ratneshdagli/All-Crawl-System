@@ -132,13 +132,24 @@ magnitude + duration per replay so a reused reach is never identical. dt is stor
 shape is a real human shape, a shape discriminator can't lean on parametric regularity: measured **AUC
 ~0.70 vs the parametric 0.963** on the Balabit corpus (`own_stack/replay_validate.py`). The 0.70 (not
 0.50) is the artifact of resampling sparse ~100ms Balabit logs up to browser cadence; our own
-browser-cadence captures need no resample and go lower. Replay is OPTIONAL and OFF by default:
-`Engine(traces="path/to/traces.json")` turns it on, else the parametric PCA model (always works, needs
-no data) runs. The library is never shipped (Balabit is research-shared with no redistribution license);
-`own_stack/capture/record.html` is a standalone page that records our own browser-cadence reaches
-(coalesced pointer events for full sample rate) into a `traces.json` to drop in `own_stack/traces/`
-(gitignored). So: the architecture + the capture tool ship now; replay activates once the owned library
-is populated.
+browser-cadence captures need no resample and go lower. Replay AUTO-ACTIVATES: the engine loads
+`own_stack/traces/` (its own dir) by default, so replay runs the moment that dir holds captures and the
+parametric PCA model (always works, needs no data) runs when it is empty -- `Engine(traces="file_or_dir")`
+overrides the path, `Engine(traces="")` forces parametric. `own_stack/traces/` is GITIGNORED, so a clone
+without captures behaves differently from a machine that has them (replay there, parametric on the clone)
+-- intentional: the library is never committed (Balabit is research-shared with no redistribution
+license; our own captures are local/owned). `own_stack/capture/record.html` is a standalone page that
+records our own browser-cadence reaches (coalesced pointer events for full sample rate) into a
+`traces.json` to drop in `own_stack/traces/`. A reach is replayed only through a quality envelope
+(near-straight corridor; wanderers dropped) and every warped point is kept on-screen (lateral bow shrunk,
+overshoot piled at the edge like a real cursor), so replay never slides or jumps off the viewport.
+
+Measured on the owner's own capture (113 browser-cadence reaches, 2026-12-27; ~101 pass the envelope):
+replayed motion scores **AUC ~0.65** vs held-out-real on the shape discriminator, averaged over 12
+random splits (sd 0.07, range 0.54-0.77; `own_stack/validate_captured.py`) -- versus parametric 0.963 and
+Balabit-replay 0.70. A single split swings 0.54-0.77, so the honest figure is the ~0.65 mean, not a lucky
+0.54. Small library (101 reaches) is the current limit; more captures add shape variety and push it toward
+0.5. The drop from parametric 0.96 is unambiguous either way.
 
 Live end-to-end (2026-12-27). The engine's new `move_to`/`click`/`type_text` drove incolumitas' own
 bot-challenge form (navigate -> fill text fields -> check -> radio -> submit) with human motion.
