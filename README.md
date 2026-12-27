@@ -242,19 +242,156 @@ your Chrome, or when you want its guards and the rest of ACS (search, crawl, ext
 
 ## Benchmarks
 
-**ACS wins some of these and loses others.** Everything run here used one home PC (16 threads, 16 GB) on 2026-12-23,
-with other people's data and scoring code unless it says otherwise (newer suites are dated). How to rerun each one, and who made each dataset:
-[benchmarks/README.md](benchmarks/README.md).
+Other people's datasets and scoring code unless it says otherwise. ACS ran on one home PC (16 threads, 16 GB) in December
+2026; other tools' published figures come from their own machines and dates.
+Where ACS comes first and where it comes near last are both here.
 
-| Where ACS does best | ACS | Compared with | Read this with it |
-|---|---|---|---|
-| Bot-protected pages opened, 100 URLs | **68** | 56 without ACS's own engine | median about 19 s |
-| Live agent tasks (LexBench), whole page | **48 to 56 %** | Crawl4AI 39 to 41 % | needs `main_content=false` |
-| Product price without a model (F1) | **0.763** | extruct 0.661 | paid services with models score higher |
+### Scoreboard
 
-**Where others beat ACS:** default (main-content) output on LexBench, success against paid cloud services, article text
-(trafilatura), PDF to Markdown (narrowly) and speed on bot-protected pages (median about 19 s). Hard multi-step questions
-are weak too: 7 to 8 % with one search. Every result, with its source and catches: [benchmarks/README.md](benchmarks/README.md#results).
+| Benchmark | What it tests | Leader | ACS | ACS rank |
+|---|---|---|---|---|
+| [web-data-frontier](https://github.com/usestring/web-data-frontier-benchmark), open tools ² | 100 bot-protected pages | **ACS** 68% | 68% | 🥇 **1 of 6** |
+| [web-data-frontier](https://github.com/usestring/web-data-frontier-benchmark), paid services ² | the same pages | string 99.8% | 68% | 9 of 18 |
+| [scrapingbench](https://github.com/opencoredev/scraping-bench) scrape ² | facts from a given page | **ACS** 39/40 | 39/40 | 🥇 **1 of 11** |
+| [scrapingbench](https://github.com/opencoredev/scraping-bench) map ² | finding a site's pages | **ACS** 15/15 | 15/15 | 🥇 **1 of 4** |
+| [scrapingbench](https://github.com/opencoredev/scraping-bench) crawl ² | reading across a site | **ACS** 12/12 | 12/12 | 🥇 1 of 4, tied |
+| [scrapingbench](https://github.com/opencoredev/scraping-bench) search ² | current facts from the web | TinyFish 25/27 | 24/27 | 🥈 2 of 8 |
+| [LexBench-Web-Fetch](https://arxiv.org/abs/2612.28703) | live tasks an agent has to finish, whole page | **ACS** 56% | 48 to 56% | 🥇 **1 of 5** |
+| [WCXB](https://arxiv.org/abs/2605.21097), held-out | main text of 511 pages, 7 types | rs-trafilatura 0.903 | 0.895 | 🥈 2 of 3 |
+| [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench) | PDF to Markdown, 200 files | opendataloader hybrid 0.907 | 0.900 | 🥉 3 of 14 |
+| [Firecrawl scrape-content](https://huggingface.co/datasets/firecrawl/scrape-content-dataset-v1) | wanted text from 100 live pages | Scrapling 0.660 | 0.617 | 🥈 2 of 8 |
+| [WebCrawlerAPI harness](https://github.com/WebCrawlerAPI/scraping-benchmark), F1 | text quality, 806 URLs, against paid clouds | WebCrawlerAPI 0.623 | 0.603 | 🥈 2 of 8 |
+| [WebCrawlerAPI harness](https://github.com/WebCrawlerAPI/scraping-benchmark), success | pages opened, same run | Context.dev 92.1% | 81.0% | 7 of 8 |
+| [Zyte product extraction](https://github.com/scrapinghub/product-extraction-benchmark) | product price, without a model | Zyte 0.879 | 0.763 | 🥉 3 of 4 |
+| [browser-benchmark](https://github.com/BeLazy167/browser-benchmark), bytes | how much an agent has to read | e2e 5,994 | 8,142 | 5 of 12 |
+| [browser-benchmark](https://github.com/BeLazy167/browser-benchmark), time | how long seven browser tasks take | agent-browser 2.2 s | 33 s | 12 of 12 |
+| [Scrapinghub articles](https://github.com/scrapinghub/article-extraction-benchmark) | article text, 181 pages | AutoExtract 0.970 | 0.943 | 10 of 35 |
+| [SimpleQA](https://github.com/cloro-dev/web-search-api-benchmark) ¹ | short factual questions, one search | cloro 96.5% | 67% | 10 of 11 |
+| [FRAMES](https://github.com/cloro-dev/web-search-api-benchmark) ¹ | multi-step questions, one search | cloro 79.1% | 8% | 10 of 11, level with last |
+| [BrowseSafe-Bench](https://huggingface.co/datasets/perplexity-ai/browsesafe-bench) | spotting instructions hidden in pages | gpt-oss-safeguard 20B 0.790 | 0.676 | behind (no model used) |
+| [WebMainBench](https://github.com/opendatalab/WebMainBench) | main content, 545 pages | mineru-html 0.862 | 0.794 | 🥈 2 of 6 |
+| [Indian websites](benchmarks/india.csv), our own list | 48 public pages | ACS and Scrapling, 44 | 44 | 🥇 1 of 5, tied |
+
+¹ ACS ran the first 100 questions with free search engines (the better of `search` and `research` for each); the published figures use the full sets and paid services.
+
+² ACS: its latest of several runs (bot pages: 2026-12-26; the other open tools: 2026-12-23), search answers checked
+against that day's. Others: one run each.
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/lexbench.svg" alt="LexBench-Web-Fetch: ACS whole page 56%, Crawl4AI 39%, ACS default 37%, Firecrawl 35%, Scrapling 32%, curl_cffi 27%" width="700">
+
+**Other checks:**
+
+| Benchmark | ACS |
+|---|---|
+| [olmOCR-bench](https://github.com/allenai/olmocr), 198 scanned and complex PDFs | 0.462 (edgeparse 0.306; GPU models score far higher) |
+| [Browser tasks](benchmarks/browser/), our own 24 | 24 of 24 (Playwright MCP 24, Chrome DevTools MCP 23) |
+| [Tools with no public benchmark](benchmarks/COVERAGE.md), our own check | 23 of 23 |
+
+### Chart by chart
+
+<details>
+<summary><b>Bot-protected pages: web-data-frontier</b></summary>
+<br>
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/frontier-tools.svg" alt="Pages opened of 100: ACS 68, Scrapling 38, curl_cffi 29, Crawl4AI 26, Firecrawl 23, Playwright 18" width="700">
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/frontier-paid.svg" alt="Success: string 99.8%, scrapedo 91.2%, ACS 68% (9th of 18), zyte 67.4%" width="700">
+
+Made by string, who sell an unblocking service. ACS opened 56 without its own browser engine; its median page took about 19 s. ACS tried each page once; the paid services five times.
+
+</details>
+
+<details>
+<summary><b>scrapingbench: scrape, search, map, crawl</b></summary>
+<br>
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/sb-scrape.svg" alt="Scrape: ACS 39, Context.dev 38, Spider 38, String 38" width="700">
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/sb-search.svg" alt="Search: TinyFish 25, ACS 24, Linkup 23, Context.dev 23" width="700">
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/sb-map.svg" alt="Map: ACS 15, String 14, Firecrawl 13, Context.dev 12" width="700">
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/sb-crawl.svg" alt="Crawl: ACS 12, Scrapfly 12, Firecrawl 12, Context.dev 11" width="700">
+
+This is the model-free measure, whether the answer is in what the tool returned. The benchmark's headline score puts a model on top, which we did not run. Against the answer key frozen on 2026-10-19, ACS's search score is 15 of 27.
+
+</details>
+
+<details>
+<summary><b>Fetching for agents: LexBench, live pages</b></summary>
+<br>
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/live-pages.svg" alt="Firecrawl dataset F1: Scrapling 0.660, ACS 0.617, Firecrawl 0.584, Crawl4AI 0.580" width="700">
+
+**LexBench** (the chart under the scoreboard) is made by Lexmount, who sell a fetch tool. ACS returns the main content by default; pass `main_content=false` for the whole page, which is what Crawl4AI returns. Two more sets of 100 tasks no earlier run had used: ACS whole page 48% and 53%, Crawl4AI 41% and 39%.
+
+**The Firecrawl dataset** is made by Firecrawl, one of the tools compared. On a second 100 pages ACS scored 0.567 and Scrapling 0.528.
+
+</details>
+
+<details>
+<summary><b>Against paid cloud services: WebCrawlerAPI harness, 806 URLs</b></summary>
+<br>
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/harness-f1.svg" alt="F1: WebCrawlerAPI 0.623, ACS 0.603, Crawl4AI Cloud 0.562" width="700">
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/harness-success.svg" alt="Success: Context.dev 92.1%, Firecrawl cloud 89.7%, ACS 81.0%" width="700">
+
+The other rows are the runs that harness publishes, on those companies' own networks; ACS ran at home. Most of its misses are bot checks a home connection does not get past. Context.dev's main-content run scores 0.567.
+
+</details>
+
+<details>
+<summary><b>Text from saved pages: WCXB, WebMainBench, Scrapinghub</b></summary>
+<br>
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/wcxb.svg" alt="WCXB F1: rs-trafilatura 0.903, ACS 0.895, trafilatura 0.864" width="700">
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/webmain.svg" alt="WebMainBench: mineru-html 0.862, ACS 0.794, trafilatura 0.783" width="700">
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/articles.svg" alt="Scrapinghub F1: AutoExtract 0.970, trafilatura 0.958, ACS 0.943 (10th of 35)" width="700">
+
+ACS puts the page's headline on top and no Scrapinghub answer begins with it; without the headline ACS scores 0.950.
+
+</details>
+
+<details>
+<summary><b>Documents and products: PDF, price</b></summary>
+<br>
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/pdf.svg" alt="opendataloader-bench: hybrid 0.907, LiteParse with PaddleOCR 0.901, ACS 0.900, nutrient 0.885" width="700">
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/product-price.svg" alt="Price F1: Zyte 0.879, Diffbot 0.824, ACS 0.763, extruct 0.661" width="700">
+
+ACS reads PDFs with [liteparse](https://github.com/run-llama/liteparse) and Tesseract (English only), so the PDF score rests on their work; the 0.901 is the figure in their README.
+
+</details>
+
+<details>
+<summary><b>Browser control: browser-benchmark</b></summary>
+<br>
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/browser-bytes.svg" alt="Bytes read per flow: e2e 5,994, ACS 8,142, Playwright MCP 20,032" width="700">
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/browser-speed.svg" alt="Seconds per flow: agent-browser 2.2, Playwright MCP 8.5, ACS 33" width="700">
+
+ACS passed 70 of 70 tasks. It is the slowest because it drives your own logged-in Chrome in a minimized window and moves like a person; the others run headless.
+
+</details>
+
+<details>
+<summary><b>Search and answers: SimpleQA, FRAMES</b></summary>
+<br>
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/simpleqa.svg" alt="SimpleQA: cloro 96.5%, ACS 67%" width="700">
+
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/frames.svg" alt="FRAMES: cloro 79.1%, ACS 8%" width="700">
+
+ACS has no search index of its own: it asks free engines. Pages that copy SimpleQA's questions with their answers turn up in search results, so read those figures as too high.
+
+</details>
+
+How to rerun each one and who made each dataset: [benchmarks/README.md](benchmarks/README.md#results).
 
 ## Which tool should you use?
 
