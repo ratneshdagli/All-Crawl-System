@@ -115,6 +115,14 @@ fixed the speed profile (above) and proved the parametric ceiling. Matching the 
 needs replay/data-driven motion (warping real traces), the open upgrade path if a live detector flags the
 parametric motion.
 
+Owned warp model (the one structural win). The velocity warp is now an OWNED PCA model (logit/softmax
+space, mean + 3 components, learned from 6443 real reaches; `own_stack/fit_warp_pca.py`, numbers only):
+each move samples its own strictly-increasing warp from the human distribution, so the per-move velocity
+profile has the human spread instead of one fixed curve. This cut the discriminator from AUC 1.0 to
+**0.963** and removed the speed-profile tell entirely (sampled sp-profile now tracks human). The residual
+separation is the curvature *distribution* (our reaches are straighter/less variable than humans, and
+curvature can't widen without bows leaving the viewport) -- the parametric ceiling, not a fixable bug.
+
 Live end-to-end (2026-12-27). The engine's new `move_to`/`click`/`type_text` drove incolumitas' own
 bot-challenge form (navigate -> fill text fields -> check -> radio -> submit) with human motion.
 incolumitas automation detection: **35 OK / 1 FAIL, `flagged: false`** -- not flagged as a bot.
