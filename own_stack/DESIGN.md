@@ -113,7 +113,18 @@ not safety"). So **AUC against our own discriminator is NOT the target** — eva
 (incolumitas `behavioralClassificationScore`, DataDome) is. The discriminator's value was diagnostic: it
 fixed the speed profile (above) and proved the parametric ceiling. Matching the full human distribution
 needs replay/data-driven motion (warping real traces), the open upgrade path if a live detector flags the
-parametric motion. Next proof: drive a live behavioral detector end-to-end and read its real score.
+parametric motion.
+
+Live end-to-end (2026-12-27). The engine's new `move_to`/`click`/`type_text` drove incolumitas' own
+bot-challenge form (navigate -> fill text fields -> check -> radio -> submit) with human motion.
+incolumitas automation detection: **35 OK / 1 FAIL, `flagged: false`** -- not flagged as a bot.
+`navigator.webdriver` is `false`; the one FAIL is fpscanner's legacy WEBDRIVER test, which flags
+`'webdriver' in navigator` being *present* (it is, value false, on EVERY modern real Chrome) -- a
+false-positive that fails real browsers too, not a tell. incolumitas' behavioral sub-widget
+(`#botBehavior`) renders only its heading and never populates `behavioralClassificationScore` in this
+(or an earlier) run -- a site-side/beta limitation, so it is not a usable motion grade. Motion is
+therefore validated against the human corpus (velocity profile arc-length-matched), not a live
+behavioral score; finding a live behavioral detector that actually returns a score is the open item.
 
 ## Known ceilings (ponytail: named, not hidden)
 
