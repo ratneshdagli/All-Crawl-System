@@ -29,6 +29,7 @@ from acs.layers import (
     curlcffi_layer, httpx_layer, playwright_layer, patchright_layer,
     scrapling_layer, crawl4ai_layer, camoufox_layer, webcmd_layer, firecrawl_layer, chrome_layer, remote_layer,
     endpoints_layer, vision_layer, jina_layer, trafilatura_layer, cdp_layer, own_engine_layer,
+    blood_layer,
 )
 from acs.layers import gemini_vision as gemini_vision_layer
 from acs.layers import agent_reach_layer
@@ -39,6 +40,7 @@ LAYER_MODULES = {
     "playwright":    playwright_layer,
     "patchright":    patchright_layer,
     "own_engine":    own_engine_layer,     # installed Chrome over raw DevTools Protocol
+    "blood":         blood_layer,          # Blood Browser, if you run it (ACS_BLOOD_URL); shortcut only
     "scrapling":     scrapling_layer,
     "crawl4ai":      crawl4ai_layer,
     "camoufox":      camoufox_layer,
@@ -65,7 +67,7 @@ STEALTH_CHAINS = {
                "vision", "cdp", "chrome"],
     # C7: gemini_vision invents titles and links; removed from auto/high chains.
     # Use force_layer="gemini_vision" explicitly when you want it.
-    "auto":   ["curl_cffi", "own_engine", "playwright", "patchright", "scrapling",
+    "auto":   ["curl_cffi", "blood", "own_engine", "playwright", "patchright", "scrapling",
                "crawl4ai", "camoufox", "webcmd", "firecrawl", "vision", "cdp", "chrome"],
 }
 
@@ -98,7 +100,7 @@ TOTAL_BUDGET_S = _cfg_get("total_budget_s", 150)
 
 # Domains known to block lightweight layers immediately — skip straight to stealth
 # Layers that run a browser on THIS machine (each holds a limits.browser_slot while it runs).
-BROWSER_LAYERS = {"own_engine", "playwright", "patchright", "crawl4ai", "camoufox", "webcmd", "cdp", "scrapling", "chrome",
+BROWSER_LAYERS = {"blood", "own_engine", "playwright", "patchright", "crawl4ai", "camoufox", "webcmd", "cdp", "scrapling", "chrome",
                   "vision", "gemini_vision"}
 
 _HEAVY_BOT_WALL_DOMAINS = {
@@ -428,7 +430,8 @@ async def _route(req: CrawlRequest) -> CrawlResult:
                 "the page may be empty, blocked or still loading"]})
         _page_cache[key] = result
         # H5: don't pin domain to a forced or CDP layer — that biases future unforced requests
-        if domain and not req.force_layer and result.layer != "cdp":
+        # nor to blood: a remembered layer is rotated to the front, which would leave curl_cffi last
+        if domain and not req.force_layer and result.layer.split("+")[0] not in ("cdp", "blood"):
             _domain_memory[domain] = (result.layer or "").split("+")[0]   # "chrome+trafilatura" -> "chrome"
     else:
         # Only cache confirmed bot challenges, not transient "All layers exhausted" failures
@@ -736,9 +739,10 @@ def _scrapling_next(chain: list, layer: str) -> None:
     """A plain fetch failed: Scrapling passes most walls, so it goes next, before the lighter browsers use up the time.
     Moving a later item to just after the current one is safe while the caller iterates the list."""
     pos = chain.index(layer)
-    if layer not in BROWSER_LAYERS and "scrapling" in chain[pos + 2:]:
+    at = pos + 1 + (chain[pos + 1:pos + 2] == ["blood"])     # blood is the cheap try: it keeps its place
+    if layer not in BROWSER_LAYERS and "scrapling" in chain[at + 1:]:
         chain.remove("scrapling")
-        chain.insert(pos + 1, "scrapling")
+        chain.insert(at, "scrapling")
 
 
 async def _layer_chain(req: CrawlRequest) -> CrawlResult:
@@ -772,6 +776,8 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
         # stealth="high" has few public-safe layers; fall back to the public part of "auto"
         chain = ([l for l in chain if l in _PUBLIC_LAYERS]
                  or [l for l in STEALTH_CHAINS["auto"] if l in _PUBLIC_LAYERS and l not in skip])
+    if req.force_layer != "blood" and "blood" in chain and not blood_layer.wants(req):
+        chain.remove("blood")
     best = _domain_memory.get(domain)
     if best and best in chain and not req.force_layer:
         idx = chain.index(best)
@@ -814,6 +820,8 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
             layers_tried.append(f"{layer_name}:global_timeout_cooldown")
             escalation_log.append(f"{layer_name}: skipped (global timeout cooldown)")
             continue
+        if layer_name == "blood" and thin is not None:
+            continue    # a thin page is waiting for its one render, which is Chrome's to judge
         module = LAYER_MODULES[layer_name]
         if getattr(module, "_AVAILABLE", True) is False and not await selfheal.try_install(layer_name, module):
             layers_tried.append(f"{layer_name}:missing")
@@ -845,11 +853,16 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
                     limits.light_check()     # chrome runs inside the user's open Chrome: no new process, no slot
                     gate = contextlib.nullcontext()
                 else:
-                    gate = limits.browser_slot(wait=remaining) if layer_name in BROWSER_LAYERS else contextlib.nullcontext()
+                    gate = (limits.browser_slot(wait=min(remaining, 2) if layer_name == "blood" else remaining)
+                            if layer_name in BROWSER_LAYERS else contextlib.nullcontext())
                 async with gate:
                     layer_timeout = min(60 + extra, max(1.0, deadline - time.monotonic()))
+                    if layer_name == "blood" and not req.force_layer:
+                        layer_timeout = min(layer_timeout, max(1.0, remaining / 3))    # leave time for the others
                     result = await asyncio.wait_for(module.fetch(layer_req), timeout=layer_timeout)
         except limits.Busy as e:
+            if layer_name == "blood" and not req.force_layer:
+                continue        # a shortcut with no room is simply not taken
             # no room here after waiting: last chance, the worker (unless it was already tried)
             if layer_name in offload.OFFLOADABLE and not on_worker and offload._unsuitable(layer_name, layer_req) is None:
                 result = await offload.run_on_worker(layer_name, layer_req, max(5.0, deadline - time.monotonic()))
@@ -858,6 +871,9 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
                 escalation_log.append(f"{layer_name}: skipped, {e}")
                 continue
         except asyncio.TimeoutError:
+            if layer_name == "blood" and not req.force_layer:
+                logging.getLogger("acs.router").warning("blood timed out on %s", req.url)
+                continue        # nor is a slow one held against the page
             layers_tried.append(f"{layer_name}:timeout")
             escalation_log.append(f"{layer_name}: timed out after {int(layer_timeout)}s")
             # H6: only count toward global cooldown when the layer had a fair budget (≥ 20 s)
@@ -876,7 +892,7 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
             escalation_log.append(f"{layer_name}: exception — {str(e)[:300]}")
             continue
 
-        if result is None and layer_name == "own_engine":
+        if result is None and layer_name in ("own_engine", "blood"):
             continue    # it takes only some requests: a decline is not a try, a failure or the one re-render
         _global_timeouts.pop(layer_name, None)     # it finished: the timeouts were not consecutive
         _layer_answered[layer_name] = time.monotonic()
@@ -948,6 +964,7 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
             # others have eaten the time budget: the user's real Chrome, then Scrapling (it solves Cloudflare).
             # Moving later items to just after the current one is safe while iterating the list.
             pos = chain.index(layer_name)
+            pos += chain[pos + 1:pos + 2] == ["blood"]   # one quick, honest try stays ahead of them
             for stealthy in ("scrapling", "chrome"):     # inserted in turn, so chrome ends up first
                 if stealthy in chain[pos + 2:]:
                     chain.remove(stealthy)
@@ -1080,6 +1097,8 @@ def domain_stats() -> list:
 
 async def health_check() -> dict:
     layers = {name: getattr(mod, "_AVAILABLE", True) is not False for name, mod in LAYER_MODULES.items()}
+    if not (os.environ.get("ACS_BLOOD_URL") and os.environ.get("ACS_BLOOD_TOKEN")):
+        del layers["blood"]        # optional and not set up: not a method that is "down"
     # vision layers: only report true when keys are configured, not just importable
     layers["vision"] = vision_layer.enabled()
     layers["gemini_vision"] = gemini_vision_layer.enabled()
