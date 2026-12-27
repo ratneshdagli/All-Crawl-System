@@ -447,6 +447,7 @@ searches, downloads and gets transcripts.
 | `FIRECRAWL_URL` / `FIRECRAWL_CLOUD_KEY` | A self-hosted Firecrawl, or hosted Firecrawl as a last resort for the hardest bot walls (uses credits) |
 | `SEARXNG_URL` | Your SearXNG for search (default `http://127.0.0.1:8080`) |
 | `CAMOUFOX_URL` | A Camoufox server on another machine (otherwise Camoufox runs locally) |
+| `ACS_BLOOD_URL` / `ACS_BLOOD_TOKEN` | Optional [Blood Browser](https://github.com/context-dot-dev/blood-browser), a small browser ACS usually tries before the Chrome-based ones, to save time; if its page is not clean ACS carries on as usual. Start it with `docker run -d --restart unless-stopped --memory 1g -p 127.0.0.1:9333:9222 -e BLOOD_BROWSER_TOKEN=<token> ghcr.io/context-dot-dev/blood-browser serve --host=0.0.0.0` then set `ACS_BLOOD_URL=http://127.0.0.1:9333` and the same token. Redirects and page requests to private addresses are blocked by Blood Browser's own guard, not ACS's. It is new and has had no security audit, so run it only in a container |
 | `ACS_WORKER_URL` | A second machine running ACS: the `remote` layer, and where browser work is sent (see above) |
 | `ACS_OFFLOAD` | `spill` (default: this PC first, the worker only when this PC is at its peak) \| `auto` (worker first, this PC when the worker cannot) \| `off` |
 | `ACS_MAX_BROWSERS`, `ACS_MAX_MEMORY_PCT` | How hard ACS may push this machine (defaults: 2 browsers, 96 % RAM) |
