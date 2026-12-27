@@ -27,6 +27,143 @@ like the protected suite on visible text. We picked the sites and the expected s
 after the first run because every tool had fetched the page. Bot walls depend heavily on the country and network you
 run it from.
 
+## Results
+
+Everything run here used one home PC (16 threads, 16 GB) on 2026-12-23, with other people's data and scoring code
+unless it says otherwise (newer suites are dated).
+
+**Task success on [LexBench-Web-Fetch](https://arxiv.org/abs/2612.28703)** (made by Lexmount, who sell a fetch tool),
+100 live tasks:
+
+| ACS, whole page | Crawl4AI | ACS, default | Firecrawl | Scrapling | curl_cffi |
+|---|---|---|---|---|---|
+| **56 %** | 39 % | 37 % | 35 % | 32 % | 27 % |
+
+ACS returns the main content by default, and tasks that need menus, lists or comments then fail. Pass
+`main_content=false` for the whole page, which is what Crawl4AI returns.
+
+Repeated on 2026-12-25 with 100 tasks no earlier run of ours had used: ACS whole page **48 %**, Crawl4AI 41 %,
+ACS default 33 % ([run](results/lexbench-fresh/report.md)). The gap between the two ACS numbers is what
+main-content trimming costs here.
+
+A third set of 100 untouched tasks, run with the reader described below: ACS whole page **53 %**, ACS default 39 %,
+Crawl4AI 39 % ([run](results/lexbench-reader/report.md)). Different tasks from the run above, so the two do not
+show how much the reader changed; the default still loses 14 tasks in 100 to trimming.
+
+**Bot-protected pages** ([web-data-frontier-benchmark](https://github.com/usestring/web-data-frontier-benchmark), 100 URLs):
+
+ACS opened **68 of 100** (2026-12-26, [run](results/protected-2026-12-26/report.md)). The same day, without its
+newest browser layer (`own_engine`, which needs Google Chrome installed), it opened 56. One run each; walls change from
+day to day. ACS is slow here (median about 19 s).
+
+**Live pages, wanted text retrieved** (100 pages of Firecrawl's dataset):
+
+| | Got at least half | F1 | Median time | Peak RAM |
+|---|---|---|---|---|
+| **ACS** | 57 % | 0.567 | 2.2 s | 2.6 GB |
+
+**The same dataset against published runs** (806 URLs, scored by WebCrawlerAPI's
+[open harness](https://github.com/WebCrawlerAPI/scraping-benchmark)). The other rows are paid cloud services on their
+own networks; ACS ran at home:
+
+| Tool | Success | F1 | Median |
+|---|---|---|---|
+| Context.dev | 92.1 % | 0.176 | 2.9 s |
+| Firecrawl cloud | 89.7 % | 0.539 | 3.6 s |
+| Crawl4AI Cloud | 88.0 % | 0.562 | 1.4 s |
+| WebCrawlerAPI | 88.0 % | 0.623 | 8.5 s |
+| Jina | 86.8 % | 0.184 | 5.5 s |
+| Spider | 84.0 % | 0.520 | 5.4 s |
+| **ACS** (2026-12-24) | **81.0 %** | 0.603 | 2.2 s |
+| Crawlbase | 70.0 % | 0.493 | 10.1 s |
+
+ACS loses to the cloud services on success: most of its misses are bot checks that a home connection does not get past.
+On the same PC and the same 806 URLs, counting every answer a tool called a success: Scrapling 83.3 %, ACS whole page
+83.0 %, ACS default 81.0 %, Crawl4AI 74.4 %. Without error pages counted as success: ACS whole page 82.9 %, ACS default
+80.9 %, Scrapling 78.2 %, Crawl4AI 73.0 %. ACS was run on 2026-12-24, the other two on 2026-12-23; between two ACS
+runs a day apart, 12 pages that had passed failed and 14 that had failed passed, mostly bot checks.
+
+**Text from saved pages**, no network (higher F1 is better):
+
+| | [WCXB](https://arxiv.org/abs/2605.21097) held-out, 511 pages, 7 types | [Scrapinghub](https://github.com/scrapinghub/article-extraction-benchmark), 181 articles |
+|---|---|---|
+| trafilatura | 0.864 | 0.958 |
+| ACS text | 0.895 | 0.943 |
+| ACS markdown | 0.893 | 0.929 |
+
+ACS puts the page's headline on top, and no Scrapinghub answer begins with it. Scored without the headline ACS adds,
+ACS `text` is 0.950.
+
+For pages that are not articles (forums, products, category and service pages), ACS uses its own reader: a small model
+that scores every block of the page, plain Python, no model call ([how it was tested](#the-reader-which-blocks-of-a-page-are-its-content)). Articles
+stay on trafilatura. The best published figure on the WCXB test pages is rs-trafilatura's 0.903, so ACS is close to it,
+not ahead. On the 309 test pages from sites the model never saw in training, the gain over ACS without the reader is
+smaller: 0.881 to 0.892.
+
+**Main content of saved pages** ([WebMainBench](https://github.com/opendatalab/WebMainBench), 545 pages, 2026-12-26,
+text match, link addresses left out): ACS `text` 0.794, ACS `markdown` 0.792, trafilatura 0.782. That is level:
+the difference is within the noise.
+
+**Browser control** ([our own 24 tasks](browser/), judged by the test site, no AI model):
+
+| | ACS `browser` | Playwright MCP | Chrome DevTools MCP |
+|---|---|---|---|
+| Tasks passed | 24 | 24 | 23 |
+| Median time per task | 7.6 s | 6.3 s | 0.6 s |
+
+ACS drives your real, logged-in Chrome in a minimized window; the other two ran headless. We wrote this test.
+
+**Browser control on an independent test** ([browser-benchmark](https://github.com/BeLazy167/browser-benchmark),
+2026-12-24, 10 runs): ACS passed 70 of 70 tasks reading 8,142 bytes per run (Playwright MCP's published figure: 20,032,
+Chrome DevTools MCP's: 11,729). It is much slower than the headless tools: 33 s per run against their 2 to 23 s.
+
+**PDF to Markdown** ([opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench), 200 PDFs,
+2026-12-26): ACS 0.900 (it uses [liteparse](https://github.com/run-llama/liteparse)), behind the
+best published 0.907. OCR reads English only.
+
+**[scrapingbench](https://github.com/opencoredev/scraping-bench)** (2026-12-24): scrape 39/40, map 15/15,
+crawl 12/12, search 24/27 and `research` 22/27, graded against that day's real answers. Search has no index of its own: the engines alone score 12 and 10, and the
+rest comes from reading versions, releases and founding years at their official source. Open-ended questions get only
+what free engines return.
+
+**Indian websites** (our own list, [48 public pages](india.csv): government, finance, shopping, travel, news,
+Indian-language pages; 2026-12-24). A page passes with a 2xx answer and a string only the real page has:
+
+| ACS | Scrapling | curl_cffi | Crawl4AI | Playwright |
+|---|---|---|---|---|
+| **44** | **44** | 39 | 38 | 26 |
+
+A tie on count; ACS's median was 1.4 s against Scrapling's 8.5 s, with half the peak memory (2.1 GB, 4.3 GB). Seven
+expected strings were wrong on the first run (every tool got the page) and were corrected before this scoring.
+
+**Product fields without a model** ([product-extraction-benchmark](https://github.com/scrapinghub/product-extraction-benchmark) by Zyte,
+F1 on the 69 product pages the rules were not written from, 2026-12-25). Diffbot and Zyte are paid services that use
+models; their rows are their published outputs:
+
+| Field | ACS | extruct | Diffbot | Zyte |
+|---|---|---|---|---|
+| price | 0.763 | 0.661 | 0.824 | 0.879 |
+| sku | 0.650 | 0.524 | 0.760 | 0.846 |
+| availability | 0.752 | 0.596 | 0.928 | 0.957 |
+
+**Answering questions from the web** ([cloro's benchmark](https://github.com/cloro-dev/web-search-api-benchmark), 100
+SimpleQA questions, one search each, graded by Claude Haiku, 2026-12-25): `search` 67 % correct (median 1.1 s),
+`research` 65 % (18 s). After that run `research` was changed to return the passages that match the question; on the same
+saved pages, on questions it was not tried on, correct answers went from 63 % to 73 %. On 100 FRAMES questions, which
+need several facts chained together: `search` 7 %, `research` 8 %. **Read the SimpleQA figures as too high:** pages that
+copy the test questions with their answers turn up in search results. In a later check of 80 questions, the answer was
+in the top five results for 45 with those copies and 35 without them.
+
+**Hidden instructions in pages** ([BrowseSafe-Bench](https://huggingface.co/datasets/perplexity-ai/browsesafe-bench),
+3,680 pages), the `agent_warning` label: F1 0.676 (precision 0.995, recall 0.512). gpt-oss-safeguard 20B scores 0.790 in [their authors' paper](https://arxiv.org/abs/2511.20597). It is a warning, not protection.
+
+**Scanned and complex PDFs** ([olmOCR-bench](https://github.com/allenai/olmocr), a fixed sample of 198, math left out):
+ACS 0.462, edgeparse 0.306. GPU models score far higher.
+
+**Tools no public benchmark covers** (`download`, `screenshot`, `page_metrics`, `discover_endpoints`, `social`): our own
+check of each against something that is not ACS, 23 of 23 passed (2026-12-24). It shows they work, not that they beat
+anyone. What tests each tool: [benchmarks/COVERAGE.md](COVERAGE.md).
+
 ## Run them
 
 ```bash
