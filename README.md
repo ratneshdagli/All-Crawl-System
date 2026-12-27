@@ -17,6 +17,15 @@ site pushes back, up to your own Chrome.**
 
 <img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/router.gif" alt="ACS trying one method after another until the page comes through" width="760">
 
+| Test | ACS | Next best open tool |
+|---|---|---|
+| 100 bot-protected pages opened ([web-data-frontier](#benchmarks)) | 🥇 **68%** | Scrapling 38%, Crawl4AI 26%, Firecrawl self-hosted 23% |
+| 100 live fetch tasks ([LexBench](#benchmarks), whole-page mode) | 🥇 **56%** | Crawl4AI 39% |
+| Facts read from a given page ([scrapingbench](#benchmarks)) | 🥇 **39/40** | first of 11, paid services included |
+
+<sub>Run on one home PC. Paid services lead on bot-protected pages, where ACS is 9th of 18:
+[full scoreboard, losses included](#benchmarks).</sub>
+
 </div>
 
 ---
@@ -35,6 +44,9 @@ Add it to any MCP client with command `acs` and argument `mcp`:
 ```
 
 (In Claude Code: `claude mcp add acs -- acs mcp`.)
+
+**Using it at work?** Running ACS is free, companies included. The [AGPL-3.0](#license) asks for source code only if you
+pass ACS on to others, or change it and let others use your version over a network.
 
 Then ask your agent to read any page. Prefer a server you can also call over HTTP?
 
