@@ -208,3 +208,39 @@ network-level: route Chrome (`--proxy-server`) and curl through a local guarding
 checks and PINS the IP for every connection — one enforcement point that covers all target types,
 WebSockets and rebinding at once. That is an ACS-side integration decision (ACS owns the wrapping and
 egress); this layer closes the common http(s) paths without it.
+
+## Live commercial-detector validation (2026-12-28)
+
+The engine was built and tuned offline against our own discriminators; this is its first run against
+real, third-party bot detectors. `detector_check.py` reproduces the fingerprint half
+(`python -m own_stack.detector_check`).
+
+**Fingerprint — PASS on two detectors.**
+- incolumitas.com (intoli + fp-scanner + "new tests"): 35/35 real checks OK. The one FAIL,
+  `fpscanner.WEBDRIVER`, fires on every modern Chrome (it flags the mere *presence* of
+  `navigator.webdriver`, which real Chrome defines as `false`); it is a known false positive, not a
+  leak. Hiding the property would be worse — it would trip the newer `webdriverPresent` and
+  `inconsistent*` checks that currently pass. So we leave `navigator.webdriver = false` (the honest,
+  real-Chrome value) and accept the annotation.
+- deviceandbrowserinfo.com/are_you_a_bot: `isBot: false`, "You are human!".
+
+**Behavioural — the hard signals pass a live commercial detector.** deviceandbrowserinfo.com's
+`/are_you_a_bot_interactions` login test is backed by **Castle.io** (`@castleio/castle-js`) and
+explicitly "does not use IP reputation or any persistent user behaviour", so it isolates
+fingerprint + behaviour. Against it, own_stack's raw-CDP motion is clean on **every** hard signal:
+`hasCDPMouseLeak=false`, `isAutomatedWithCDP=false`, `isAutomatedWithCDPInWebWorker=false`,
+`superHumanSpeed=false`, `isHeadlessChrome=false`, `hasWebdriverTrue=false`, `isPlaywright=false`,
+`hasAutomationFrameworkStackTrace=false`, and all fingerprint-consistency checks false. This is the
+first external confirmation that raw CDP input is *not* detected as CDP automation and that the mouse
+motion does not trip the "inconsistent coordinates" CDP-mouse-leak check — the engine's core bet.
+
+**Caveat (honest):** the page returned `isBot: true` with exactly one true signal,
+`suspiciousClientSideBehavior`. But that result is confounded by the harness, not a demonstrated motion
+failure: the page's genuine click→submit flow would not fire reliably over CDP on that unusual form, so
+the verdict was obtained by driving the detection POST ourselves with a thin interaction payload (the
+page's `collectAsyncInteractions` returned empty in our hands). A login submitted with near-empty
+client-side interaction data reads as suspicious on its own. The trustworthy part is the hard-signal
+table above (all clean); whether `suspiciousClientSideBehavior` survives a full natural-interaction
+submit is unresolved and would need either a working real-click submit on that page or a real-browser
+control. Dead free behavioural oracles found along the way: incolumitas's ABS score is decommissioned
+(HTTP 410); Google's reCAPTCHA v3 demo returns a deliberately sandboxed, meaningless score.

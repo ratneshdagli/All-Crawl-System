@@ -617,7 +617,9 @@ class Engine:
         sampling dt -- the motion features behavioural gates (DataDome/Akamai/incolumitas) are documented
         to score. A local probe measured that CDP input
         yields real movementX/Y + isTrusted + one dense event per dispatch, so these reach the page as
-        genuine pointer telemetry; it has NOT been tested against a live commercial detector.
+        genuine pointer telemetry. Validated 2026-12-28 against the Castle.io-backed behavioural test at
+        deviceandbrowserinfo.com: every hard automation signal is clean -- hasCDPMouseLeak=false,
+        isAutomatedWithCDP=false, superHumanSpeed=false, isHeadlessChrome=false (see DESIGN.md).
         Caller (goto) bounds this with wait_for, so a hung renderer cannot stall the whole fetch."""
         w, h = self.fp.viewport_w, self.fp.viewport_h
         for _ in range(2):
