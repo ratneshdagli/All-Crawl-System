@@ -242,7 +242,7 @@ if _MCP_OK:
                         use_cdp: bool = False) -> dict:
         """
         LLM-driven browser agent: navigates, clicks, types, scrolls to accomplish a task.
-        ai_backend: claude | gemini | groq | lmstudio (leave out: your API key if set, else your Claude plan)
+        ai_backend: claude | gemini | groq (or your ACS_AI_BASE_URL provider) | lmstudio. Leave out to use what is configured
         use_cdp: connect to the user's real Chrome (preserves logins; bypasses bot detection on travel/social sites)
         Returns steps taken + final extracted result.
         """
@@ -290,7 +290,7 @@ if _MCP_OK:
         page's own markup without a model, with the source of each value: trust it over result when they disagree.
         Reads up to 12,000 chars of page text (menus, headers and footers removed first); longer pages get a truncated_note saying so.
         For many pages: crawl_batch, then extract(html=...) per page.
-        ai_backend: claude | gemini | groq | lmstudio (leave out: your API key if set, else your Claude plan)
+        ai_backend: claude | gemini | groq (or your ACS_AI_BASE_URL provider) | lmstudio. Leave out to use what is configured
         """
         if crawl_router.is_public():
             ai_model = None   # it is spliced into the key gateway's URL path ("../" reaches other routes)
@@ -322,7 +322,7 @@ if _MCP_OK:
                     f"and read it yourself, or call extract(html=<a later part of that text>).")             if len(cleaned_html) > max_chars else None
         prompt = (f"Extract from page text: {instruction}\nReturn ONLY valid JSON.\n\nTEXT:\n{truncated}")
 
-        from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL
+        from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL, need_model
         from acs.utils import claude_cli
 
         async def _call_llm(content_str: str):
@@ -341,6 +341,7 @@ if _MCP_OK:
                 base = GROQ_BASE if ai_backend == "groq" else "http://localhost:1235/v1"
                 model = ai_model or (GROQ_MODEL if ai_backend == "groq" else "local-model")
                 auth = GROQ_HEADERS if ai_backend == "groq" else {"Authorization": "Bearer dummy"}
+                need_model(model)
                 async with _hx.AsyncClient(timeout=30) as c:
                     r = await c.post(f"{base}/chat/completions",
                                      headers=auth,
@@ -362,7 +363,7 @@ if _MCP_OK:
 
         try:
             raw = await _call_llm(prompt)
-            raw = raw.strip()
+            raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.S).strip()
             if raw.startswith("```"):
                 parts = raw.split("```"); raw = (parts[1][4:] if parts[1].startswith("json") else parts[1]).strip()
             parsed = _j.loads(raw)

@@ -109,7 +109,7 @@ def test_transcript_picks_one_track():
 def test_ai_keys_call_providers_directly_else_gateway(monkeypatch):
     import importlib
     from acs import config
-    for k in ("GROQ_API_KEY", "GEMINI_API_KEY", "GROQ_GATEWAY", "GEMINI_GATEWAY"):
+    for k in ("GROQ_API_KEY", "GEMINI_API_KEY", "GROQ_GATEWAY", "GEMINI_GATEWAY", "ACS_AI_BASE_URL"):
         monkeypatch.delenv(k, raising=False)
     c = importlib.reload(config)
     assert "127.0.0.1:8795" in c.GROQ_BASE and "127.0.0.1:8795" in c.GEMINI_BASE and c.GEMINI_HEADERS == {}

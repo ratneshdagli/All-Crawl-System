@@ -62,10 +62,25 @@ GROQ_BASE = os.environ.get("GROQ_GATEWAY") or (
 GROQ_HEADERS = {"Authorization": f"Bearer {_GROQ_KEY or 'dummy'}"}
 GROQ_MODEL = os.environ.get("ACS_GROQ_MODEL", "qwen/qwen3.8-27b")
 
+# Any other provider with an OpenAI-compatible API takes the "groq" backend's place. It gets ACS_AI_API_KEY only,
+# never the Groq key.
+_AI_URL = os.environ.get("ACS_AI_BASE_URL", "").rstrip("/")
+if _AI_URL:
+    GROQ_BASE = _AI_URL
+    GROQ_HEADERS = {"Authorization": f"Bearer {os.environ.get('ACS_AI_API_KEY') or 'dummy'}"}
+    GROQ_MODEL = os.environ.get("ACS_AI_MODEL", "")
+AI_NAME = "custom" if _AI_URL else "groq"     # what replies call that backend
+
+
+def need_model(model: str) -> str:
+    if not model:
+        raise RuntimeError("Set ACS_AI_MODEL in .env to a model name your ACS_AI_BASE_URL provider offers")
+    return model
+
 # Which model the AI tools use when the caller does not say: your API key if you set one, else your Claude Code plan.
 from acs.utils import claude_cli
 DEFAULT_AI = os.environ.get("ACS_AI_BACKEND") or (
-    "groq" if _GROQ_KEY else "gemini" if _GEMINI_KEY else "claude" if claude_cli.available() else "groq")
+    "groq" if _AI_URL or _GROQ_KEY else "gemini" if _GEMINI_KEY else "claude" if claude_cli.available() else "groq")
 GEMINI_BASE = os.environ.get("GEMINI_GATEWAY") or (
     "https://generativelanguage.googleapis.com/v1beta" if _GEMINI_KEY else "http://127.0.0.1:8795/gemini/acs/v1beta")
 GEMINI_HEADERS = {"x-goog-api-key": _GEMINI_KEY} if _GEMINI_KEY else {}

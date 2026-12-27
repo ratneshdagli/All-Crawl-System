@@ -25,8 +25,16 @@ site pushes back, up to your own Chrome.**
 
 ```bash
 pip install all-crawl-system          # light: HTTP fetching, search, MCP. No browser download
-claude mcp add acs -- acs mcp         # Claude Code; other clients are listed below
+acs mcp                               # the MCP server; your agent's client starts this for you
 ```
+
+Add it to any MCP client with command `acs` and argument `mcp`:
+
+```json
+{ "mcpServers": { "acs": { "command": "acs", "args": ["mcp"] } } }
+```
+
+(In Claude Code: `claude mcp add acs -- acs mcp`.)
 
 Then ask your agent to read any page. Prefer a server you can also call over HTTP?
 
@@ -51,6 +59,8 @@ docker run -p 127.0.0.1:8900:8900 ghcr.io/ratneshdagli/all-crawl-system:lite
 - **Built for agents.** 15 MCP tools and a REST API; errors say what happened and what to do next.
 - **More than pages.** Search, cited research, structured extraction, PDFs, video transcripts, downloads, screenshots.
 - **Your own browser, with guards.** Real clicks and typing in your logged-in Chrome, local only.
+- **Bring any model.** Any OpenAI-compatible provider, Gemini, a local model, or your Claude Code plan.
+- **Works with any MCP client**, and over plain HTTP without one.
 - **Runs on your machine.** No account and no API key needed for crawling, search, downloads and transcripts.
 
 ## Why
@@ -122,11 +132,11 @@ Keep the `127.0.0.1:` in front of the port: the API has no login. Your-own-Chrom
 
 | Client | How |
 |---|---|
+| Any MCP client | command `acs`, argument `mcp` (stdio), or the address `http://127.0.0.1:8900/mcp` (server running) |
 | Claude Code | `claude mcp add --transport http -s user acs http://127.0.0.1:8900/mcp` (server running), or `claude mcp add acs -- acs mcp` |
 | Claude Desktop | [docs/clients/claude-desktop.json](docs/clients/claude-desktop.json) |
 | Cursor | [docs/clients/cursor.json](docs/clients/cursor.json) |
 | VS Code | [docs/clients/vscode.json](docs/clients/vscode.json) |
-| Codex and other stdio clients | command `acs`, argument `mcp` |
 
 ## What it can do
 
@@ -399,7 +409,7 @@ ACS runs several of these inside it, so their limits are partly its limits.
 - The DNS-rebinding guard does not cover your Chrome, Camoufox, Firecrawl, Jina or yt-dlp ([SECURITY.md](SECURITY.md)).
 - `search` is weak: it has no index of its own, and free engines rate-limit one home address after a burst of queries.
   A SearXNG instance with working engines (`SEARXNG_URL`) helps.
-- `extract` and `run_agent` need a model (an API key, or your Claude Code plan), and their accuracy is not benchmarked.
+- `extract` and `run_agent` need a model (any provider above, or your Claude Code plan), and their accuracy is not benchmarked.
 - The Scrapling layer tries to pass Cloudflare's "verify you are human" check. Other CAPTCHAs are not solved: the page
   is returned as such, unless you configure a paid solver.
 - A page that looks unfinished is rendered once; content that appears only after scrolling or clicking can still be missed.
@@ -413,8 +423,9 @@ searches, downloads and gets transcripts.
 
 | Setting | What it turns on |
 |---|---|
-| `GROQ_API_KEY`, `GEMINI_API_KEY` | AI features: cited answers, `extract`, `run_agent`, the Gemini vision layer. Both have free tiers ([Groq](https://console.groq.com), [Google AI Studio](https://aistudio.google.com)) |
-| `ACS_AI_BACKEND`, `ACS_CLAUDE_MODEL` | With neither key, cited answers, `extract` and `run_agent` use the `claude` command of a logged-in [Claude Code](https://claude.com/claude-code), on your plan (model `haiku`; it gets no tools; never used by the public endpoint) |
+| `ACS_AI_BASE_URL`, `ACS_AI_API_KEY`, `ACS_AI_MODEL` | AI features (cited answers, `extract`, `run_agent`) on **any provider with an OpenAI-compatible API**, hosted or on your own machine. `run_agent` needs a model that reads images. The model must accept the `temperature` setting |
+| `GROQ_API_KEY`, `GEMINI_API_KEY` | Shortcuts for those two providers, no address or model needed. A Gemini key is also what the Gemini vision layer uses (`force_layer="gemini_vision"`) |
+| `ACS_AI_BACKEND`, `ACS_CLAUDE_MODEL` | `ACS_AI_BACKEND` forces one backend. With no provider set, cited answers, `extract` and `run_agent` use the `claude` command of a logged-in [Claude Code](https://claude.com/claude-code), on your plan (model `haiku`; it gets no tools; never used by the public endpoint) |
 | `ACS_GOOGLE_GAP_S` | `ask_google` spacing: question starts are 2.5 to 5 seconds apart (this is the upper value); they still run two at a time. After Google's unusual-traffic page it stops for 30 minutes and never tries to solve it |
 | `SEARXNG_EXTRA_ENGINES` | SearXNG engines asked for on top of your instance's own (default `yandex,mwmbl`; queries go to those services; empty to stop) |
 | `ANTHROPIC_API_KEY` | The Claude vision layer (reads a screenshot when the HTML is useless) |
