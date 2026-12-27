@@ -7,7 +7,7 @@ import asyncio, base64, json, os, re, time
 from typing import AsyncIterator, Optional
 import httpx
 
-from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL
+from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL, need_model
 from acs.utils import claude_cli
 LM_BASE = os.environ.get("LM_STUDIO_URL", "http://localhost:1234/v1")
 
@@ -122,6 +122,7 @@ async def _gemini(shot: str, task: str, url: str, elements: str, history: list, 
 
 async def _openai_compat(shot: Optional[str], task: str, url: str, elements: str,
                           history: list, model: str, base: str) -> dict:
+    need_model(model)
     prompt = _build_prompt(task, url, elements, history)
     content = []
     if shot:

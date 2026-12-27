@@ -450,7 +450,7 @@ async def extract(req: ExtractRequest) -> dict:
 
     model = req.ai_model
 
-    from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL
+    from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL, need_model
     from acs.utils import claude_cli
 
     async def _call_llm(content_str: str):
@@ -469,6 +469,7 @@ async def extract(req: ExtractRequest) -> dict:
             base = GROQ_BASE if req.ai_backend == "groq" else req.lmstudio_url
             m = model or (GROQ_MODEL if req.ai_backend == "groq" else "local-model")
             auth = GROQ_HEADERS if req.ai_backend == "groq" else {"Authorization": "Bearer dummy"}
+            need_model(m)
             async with _httpx.AsyncClient(timeout=30) as c:
                 r = await c.post(f"{base}/chat/completions",
                                  headers=auth,
@@ -487,7 +488,7 @@ async def extract(req: ExtractRequest) -> dict:
         raw, model = await _call_llm(prompt)
 
         import re as _re
-        raw = raw.strip()
+        raw = _re.sub(r"<think>.*?</think>", "", raw, flags=_re.S).strip()
         if raw.startswith("```"):
             parts = raw.split("```")
             raw = parts[1][4:].strip() if parts[1].startswith("json") else parts[1].strip()

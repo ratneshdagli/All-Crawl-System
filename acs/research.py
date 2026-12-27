@@ -183,10 +183,10 @@ async def search(query: str, language: str = "en", max_results: int = 10, engine
 
 
 async def _llm(prompt: str) -> tuple[str, str]:
-    """Groq, then Gemini (your keys in .env, or a local key gateway: see acs.config)."""
+    """Your provider or Groq, then Gemini (settings in .env, or a local key gateway: see acs.config)."""
     import httpx
     from acs.config import GEMINI_BASE, GEMINI_HEADERS, GROQ_BASE, GROQ_HEADERS, GROQ_MODEL
-    from acs.config import DEFAULT_AI
+    from acs.config import AI_NAME, DEFAULT_AI, need_model
     from acs.utils import claude_cli
     errs = []
     if DEFAULT_AI == "claude":
@@ -197,13 +197,13 @@ async def _llm(prompt: str) -> tuple[str, str]:
     async with httpx.AsyncClient(timeout=60) as c:
         try:
             r = await c.post(f"{GROQ_BASE}/chat/completions", headers=GROQ_HEADERS,
-                             json={"model": GROQ_MODEL, "temperature": 0.2,
+                             json={"model": need_model(GROQ_MODEL), "temperature": 0.2,
                                    "messages": [{"role": "user", "content": prompt}]})
             r.raise_for_status()
             text = r.json()["choices"][0]["message"]["content"]
-            return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip(), "groq"
+            return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip(), AI_NAME
         except Exception as e:
-            errs.append(f"groq: {str(e)[:120]}")
+            errs.append(f"{AI_NAME}: {str(e)[:120]}")
         try:
             r = await c.post(f"{GEMINI_BASE}/models/gemini-2.0-flash:generateContent", headers=GEMINI_HEADERS,
                              json={"contents": [{"parts": [{"text": prompt}]}],
