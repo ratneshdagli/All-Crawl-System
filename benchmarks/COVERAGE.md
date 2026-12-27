@@ -20,7 +20,7 @@ Every MCP tool, what tests it, and whether anyone outside this project wrote tha
 | Benchmark | Why not |
 |---|---|
 | Model-graded agent and extraction sets (WebVoyager-style, MCP-Universe, MCP-RADAR, LLMStructBench, WebLists) | need a model API key |
-| ParseBench, olmOCR-bench | built for OCR and vision models; ACS does no OCR |
+| ParseBench | built for OCR and vision models (olmOCR-bench was run on a sample, see README.md) |
 | techinz/browsers-benchmark (anti-bot) | not run yet |
 | Crawler throughput tests | each measures its own server and hardware, so results do not compare |
 
