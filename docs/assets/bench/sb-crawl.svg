@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="166" viewBox="0 0 700 166" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="scrapingbench: crawl">
+<rect width="700" height="166" rx="10" fill="#0d1117"/>
+<text x="16" y="24" fill="#f0f6fc" font-size="15" font-weight="600">scrapingbench: crawl</text>
+<text x="16" y="43" fill="#8b949e" font-size="12">answer was in the response, of 12</text>
+<text x="182" y="73" fill="#f0f6fc" font-size="12" font-weight="700" text-anchor="end">ACS</text>
+<rect x="190" y="62" width="420" height="15" rx="3" fill="#f78166"/>
+<text x="618" y="74" fill="#f0f6fc" font-size="12" font-weight="700">12</text>
+<text x="182" y="97" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">Scrapfly</text>
+<rect x="190" y="86" width="420" height="15" rx="3" fill="#3d4654"/>
+<text x="618" y="98" fill="#c9d1d9" font-size="12" font-weight="400">12</text>
+<text x="182" y="121" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">Firecrawl</text>
+<rect x="190" y="110" width="420" height="15" rx="3" fill="#3d4654"/>
+<text x="618" y="122" fill="#c9d1d9" font-size="12" font-weight="400">12</text>
+<text x="182" y="145" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">Context.dev</text>
+<rect x="190" y="134" width="385" height="15" rx="3" fill="#3d4654"/>
+<text x="583" y="146" fill="#c9d1d9" font-size="12" font-weight="400">11</text>
+</svg>

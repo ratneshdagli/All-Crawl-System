@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="214" viewBox="0 0 700 214" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="WebMainBench">
+<rect width="700" height="214" rx="10" fill="#0d1117"/>
+<text x="16" y="24" fill="#f0f6fc" font-size="15" font-weight="600">WebMainBench</text>
+<text x="16" y="43" fill="#8b949e" font-size="12">plain-text similarity, 545 pages</text>
+<text x="182" y="73" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">mineru-html</text>
+<rect x="190" y="62" width="420" height="15" rx="3" fill="#3d4654"/>
+<text x="618" y="74" fill="#c9d1d9" font-size="12" font-weight="400">0.862</text>
+<text x="182" y="97" fill="#f0f6fc" font-size="12" font-weight="700" text-anchor="end">ACS</text>
+<rect x="190" y="86" width="387" height="15" rx="3" fill="#f78166"/>
+<text x="585" y="98" fill="#f0f6fc" font-size="12" font-weight="700">0.794</text>
+<text x="182" y="121" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">htmlsift mini</text>
+<rect x="190" y="110" width="382" height="15" rx="3" fill="#3d4654"/>
+<text x="580" y="122" fill="#c9d1d9" font-size="12" font-weight="400">0.783</text>
+<text x="182" y="145" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">trafilatura</text>
+<rect x="190" y="134" width="382" height="15" rx="3" fill="#3d4654"/>
+<text x="580" y="146" fill="#c9d1d9" font-size="12" font-weight="400">0.783</text>
+<text x="182" y="169" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">magic-html</text>
+<rect x="190" y="158" width="380" height="15" rx="3" fill="#3d4654"/>
+<text x="578" y="170" fill="#c9d1d9" font-size="12" font-weight="400">0.780</text>
+<text x="182" y="193" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">resiliparse</text>
+<rect x="190" y="182" width="363" height="15" rx="3" fill="#3d4654"/>
+<text x="561" y="194" fill="#c9d1d9" font-size="12" font-weight="400">0.744</text>
+</svg>
