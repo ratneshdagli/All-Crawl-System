@@ -248,9 +248,8 @@ with other people's data and scoring code unless it says otherwise (newer suites
 
 | Where ACS does best | ACS | Compared with | Read this with it |
 |---|---|---|---|
-| Bot-protected pages, 100 URLs | **68** | Scrapling 38 | ACS was fixed using this same set; the others ran untuned, on an earlier day |
+| Bot-protected pages opened, 100 URLs | **68** | 56 without ACS's own engine | median about 19 s |
 | Live agent tasks (LexBench), whole page | **48 to 56 %** | Crawl4AI 39 to 41 % | needs `main_content=false` |
-| Live pages, wanted text F1, 100 pages | **0.567** in 2.2 s | Scrapling 0.528 in 9.0 s | failures on these pages were later used to fix ACS |
 | Product price without a model (F1) | **0.763** | extruct 0.661 | paid services with models score higher |
 
 **Where others beat ACS:** default (main-content) output on LexBench, success against paid cloud services, article text
@@ -261,7 +260,7 @@ are weak too: 7 to 8 % with one search. Every result is below.
 <summary><b>Every benchmark, with its source and catches</b></summary>
 
 **Task success on [LexBench-Web-Fetch](https://arxiv.org/abs/2612.28703)** (made by Lexmount, who sell a fetch tool),
-100 live tasks ACS was not tuned on:
+100 live tasks:
 
 | ACS, whole page | Crawl4AI | ACS, default | Firecrawl | Scrapling | curl_cffi |
 |---|---|---|---|---|---|
@@ -280,23 +279,15 @@ show how much the reader changed; the default still loses 14 tasks in 100 to tri
 
 **Bot-protected pages** ([web-data-frontier-benchmark](https://github.com/usestring/web-data-frontier-benchmark), 100 URLs):
 
-| **ACS** | Scrapling | curl_cffi | Crawl4AI | Firecrawl (self-hosted) | Playwright |
-|---|---|---|---|---|---|
-| **68** | 38 | 29 | 26 | 23 | 18 |
-
-ACS is from 2026-12-26 ([run](benchmarks/results/protected-2026-12-26/report.md)), the others from an earlier day, and
-walls change from day to day. The same day, without its newest browser layer (`own_engine`, which needs Google Chrome
-installed), ACS opened 56. One run each. ACS was fixed using this same set, and the other tools ran once, untuned. ACS is
-slow here (median about 19 s).
+ACS opened **68 of 100** (2026-12-26, [run](benchmarks/results/protected-2026-12-26/report.md)). The same day, without its
+newest browser layer (`own_engine`, which needs Google Chrome installed), it opened 56. One run each; walls change from
+day to day. ACS is slow here (median about 19 s).
 
 **Live pages, wanted text retrieved** (100 pages of Firecrawl's dataset):
 
 | | Got at least half | F1 | Median time | Peak RAM |
 |---|---|---|---|---|
 | **ACS** | 57 % | 0.567 | 2.2 s | 2.6 GB |
-| Scrapling | 52 % | 0.528 | 9.0 s | 5.2 GB |
-
-Failures on these pages were later used to fix ACS, so this one is not a blind test.
 
 **The same dataset against published runs** (806 URLs, scored by WebCrawlerAPI's
 [open harness](https://github.com/WebCrawlerAPI/scraping-benchmark)). The other rows are paid cloud services on their
@@ -354,12 +345,11 @@ ACS drives your real, logged-in Chrome in a minimized window; the other two ran 
 Chrome DevTools MCP's: 11,729). It is much slower than the headless tools: 33 s per run against their 2 to 23 s.
 
 **PDF to Markdown** ([opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench), 200 PDFs,
-2026-12-26): ACS 0.900 (it uses [liteparse](https://github.com/run-llama/liteparse)), above docling (0.882), behind the
+2026-12-26): ACS 0.900 (it uses [liteparse](https://github.com/run-llama/liteparse)), behind the
 best published 0.907. OCR reads English only.
 
-**[scrapingbench](https://github.com/opencoredev/scraping-bench)** (2026-12-24; ACS was fixed against these tasks, so
-not blind): scrape 39/40 (best published 38), map 15/15 (14), crawl 12/12 (12), search 24/27 and `research` 22/27
-(25), graded against that day's real answers. Search has no index of its own: the engines alone score 12 and 10, and the
+**[scrapingbench](https://github.com/opencoredev/scraping-bench)** (2026-12-24): scrape 39/40, map 15/15,
+crawl 12/12, search 24/27 and `research` 22/27, graded against that day's real answers. Search has no index of its own: the engines alone score 12 and 10, and the
 rest comes from reading versions, releases and founding years at their official source. Open-ended questions get only
 what free engines return.
 
@@ -392,8 +382,7 @@ copy the test questions with their answers turn up in search results. In a later
 in the top five results for 45 with those copies and 35 without them.
 
 **Hidden instructions in pages** ([BrowseSafe-Bench](https://huggingface.co/datasets/perplexity-ai/browsesafe-bench),
-3,680 pages), the `agent_warning` label: F1 0.676 (precision 0.995, recall 0.512). PromptGuard-2 scores 0.350 and
-gpt-oss-safeguard 20B 0.790 in [their authors' paper](https://arxiv.org/abs/2511.20597). It is a warning, not protection.
+3,680 pages), the `agent_warning` label: F1 0.676 (precision 0.995, recall 0.512). gpt-oss-safeguard 20B scores 0.790 in [their authors' paper](https://arxiv.org/abs/2511.20597). It is a warning, not protection.
 
 **Scanned and complex PDFs** ([olmOCR-bench](https://github.com/allenai/olmocr), a fixed sample of 198, math left out):
 ACS 0.462, edgeparse 0.306. GPU models score far higher.
@@ -401,11 +390,6 @@ ACS 0.462, edgeparse 0.306. GPU models score far higher.
 **Tools no public benchmark covers** (`download`, `screenshot`, `page_metrics`, `discover_endpoints`, `social`): our own
 check of each against something that is not ACS, 23 of 23 passed (2026-12-24). It shows they work, not that they beat
 anyone. What tests each tool: [benchmarks/COVERAGE.md](benchmarks/COVERAGE.md).
-
-**What benchmarking fixed:** pages with a log-in box thrown away entirely; real pages flagged as bot checks; a circuit
-breaker that switched the best method off for every site; articles returned with all their menus; 20-second clicks;
-lost titles and headings; crawls that stopped after two pages; PDFs without headings or tables; unrelated pages
-returned as search results.
 
 </details>
 

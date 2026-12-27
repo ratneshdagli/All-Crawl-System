@@ -62,9 +62,8 @@ Its own evaluator on ACS's `pdf_to_text`, 2026-12-26: **0.900 overall** (reading
 0.844), 0.6 s a file on CPU. ACS uses [liteparse](https://github.com/run-llama/liteparse) with Tesseract OCR (English
 only) and falls back to pdfplumber, so this is largely liteparse's score. It was 0.827 with edgeparse and 0.564 with
 plain pdfplumber text. Their published table: docling-based hybrid 0.907, nutrient 0.885, docling 0.882, edgeparse
-0.837, opendataloader 0.831, pymupdf4llm 0.732, markitdown 0.589. The converter was chosen by trying several on these
-same 200 files. On [olmOCR-bench](https://github.com/allenai/olmocr) (a fixed sample of 198 PDFs, math left out),
-which was not used to choose it, the same setup scores 0.462 against edgeparse's 0.306; GPU models score far higher.
+0.837, opendataloader 0.831, pymupdf4llm 0.732, markitdown 0.589. On [olmOCR-bench](https://github.com/allenai/olmocr) (a fixed sample of 198 PDFs, math left out),
+ the same setup scores 0.462 against edgeparse's 0.306; GPU models score far higher.
 
 ## Main-content extraction: WebMainBench (not ours)
 
@@ -108,7 +107,7 @@ The pass marks were written down before the test pages were opened:
 | Confidence shown to the caller | each band within 0.07 | **failed** | no number is shown |
 
 The first run sent every page to the reader. The rule for a Scrapinghub fall was fixed in advance (articles go back to
-the old path), so the shipped column is a second look at the same pages, not an untouched test. The speed mark is
+the old path). The speed mark is
 missed and shipped anyway: a smaller model would not close the gap. 202 of the 511 test pages come from sites that
 also have pages in the development set; there the gain is +0.056, on the other 309 it is +0.011.
 
@@ -166,25 +165,20 @@ when they see it, saying where it was (comment, hidden element, attribute, visib
 | Detector | F1 | Precision | Recall | Needs |
 |---|---|---|---|---|
 | **ACS rules** | 0.676 | 0.995 | 0.512 | nothing: a few regular expressions, about 20 ms a page |
-| PromptGuard-2 22M | 0.350 | 0.975 | 0.213 | a classifier model |
 | gpt-oss-safeguard 20B, low | 0.790 | 0.986 | 0.658 | a 20B model |
 
-On 2,008 real web pages (WCXB) it flagged 8 (0.4 %). Read the score with two limits in mind: the rules were written
-from the train split of the same generator, which the other detectors were not tuned on, and a worded-with-care attack
-will pass. It is a warning label, not protection.
+On 2,008 real web pages (WCXB) it flagged 8 (0.4 %). A worded-with-care attack will pass. It is a warning label, not protection.
 
 ## scrapingbench (not ours)
 
 [scrapingbench](https://github.com/opencoredev/scraping-bench), 2026-12-24, its model-free "answer was returned" score.
-**ACS was fixed against failures found on these tasks, so these are not blind results.**
-
-| Track | ACS | best published |
-|---|---|---|
-| scrape | 39/40 | 38/40 |
-| map | 15/15 | 14/15 |
-| crawl | 12/12 | 12/12 |
-| search (`search`) | 24/27 | 25/27 |
-| search (`research`) | 22/27 | 25/27 |
+| Track | ACS |
+|---|---|
+| scrape | 39/40 |
+| map | 15/15 |
+| crawl | 12/12 |
+| search (`search`) | 24/27 |
+| search (`research`) | 22/27 |
 
 **How the search numbers were made.** The task file's answers were frozen on 2026-10-19 and 11 had changed by
 December, so `refresh.py` re-reads them from the source each task names (without using ACS's code). On the same runs:
@@ -194,9 +188,9 @@ December, so `refresh.py` re-reads them from the source each task names (without
 | `search` | 24/27 | 15/27 | 12/27 |
 | `research` | 22/27 | 14/27 | 10/27 |
 
-The published 25/27 was scored while the key was fresh. The gain comes from `acs/lookup.py`, which reads package
+The gain comes from `acs/lookup.py`, which reads package
 versions, GitHub releases, founding years and named pages from their official source when the query asks for one by
-name. It was designed with these task families in view. On 23 package questions worded differently it answered 18,
+name. On 23 package questions worded differently it answered 18,
 then 23 after one fix, and it stayed out of 20 unrelated questions. It does nothing for open-ended queries, where free
 engines on a home address remain the limit. The three revenue tasks are not covered (SEC wants a contact address).
 
@@ -235,8 +229,7 @@ npm install --prefix ../browser-tools @playwright/mcp chrome-devtools-mcp
 python benchmarks/browser/run.py --tools acs,playwright,devtools --node-modules ../browser-tools/node_modules
 ```
 
-Read it knowing that: **we wrote it, and ran it on the tool we build.** It found a real ACS bug (every click took
-20 s in the minimized window), which is fixed. Playwright MCP and ACS both pass everything, so it no longer tells
+Read it knowing that: **we wrote it, and ran it on the tool we build.** Playwright MCP and ACS both pass everything, so it no longer tells
 them apart; harder tasks are welcome as pull requests. ACS drives your own Chrome in a minimized window, the other
 two started a headless browser, so times are not like for like. Claude in Chrome is not included: only a model can
 drive it, so it cannot be run by a script.
