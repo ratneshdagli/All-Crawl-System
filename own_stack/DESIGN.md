@@ -148,8 +148,20 @@ Measured on the owner's own capture (113 browser-cadence reaches, 2026-12-27; ~1
 replayed motion scores **AUC ~0.65** vs held-out-real on the shape discriminator, averaged over 12
 random splits (sd 0.07, range 0.54-0.77; `own_stack/validate_captured.py`) -- versus parametric 0.963 and
 Balabit-replay 0.70. A single split swings 0.54-0.77, so the honest figure is the ~0.65 mean, not a lucky
-0.54. Small library (101 reaches) is the current limit; more captures add shape variety and push it toward
-0.5. The drop from parametric 0.96 is unambiguous either way.
+0.54. The drop from parametric 0.96 is unambiguous either way.
+
+Two measured findings fix the data strategy (`own_stack/scale_study.py`; 2026-12-27):
+- **More captures help, but saturate fast.** Fixing a held-out real test set and growing the replay
+  library: AUC 0.88 (10 reaches) -> 0.76 (20) -> 0.64 (35) -> ~0.50 (55) -> ~0.47 (83). Past ~55 reaches
+  the shape discriminator is already at chance, so recording far more has diminishing returns on THIS
+  metric -- the owner's 113 is effectively enough. (The 0.65 headline uses a larger, harder 56-sample
+  test; a smaller test reads lower. The trend is what matters, and it is strongly downward.)
+- **Synthesizing reaches does NOT work.** A PCA generator trained on the real reaches scores AUC 0.85
+  (worse than real-replay 0.65), and mixing synth into the real library drags it up to 0.80. PCA-sampled
+  reaches are too smooth/regular -- the same tell that sank the parametric model. Replay must use REAL
+  captured reaches; manufactured variety is a dead end. So the remaining frontier is NOT more/synthetic
+  motion data but validating against a REAL commercial behavioral detector (my own discriminator is a
+  proxy, not the target) -- the open item.
 
 Live end-to-end (2026-12-27). The engine's new `move_to`/`click`/`type_text` drove incolumitas' own
 bot-challenge form (navigate -> fill text fields -> check -> radio -> submit) with human motion.
