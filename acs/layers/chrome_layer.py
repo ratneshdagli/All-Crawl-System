@@ -165,5 +165,5 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
     if status and status >= 400:
         return fail(f"HTTP {status}", status)
     return CrawlResult(url=req.url, task=req.task, success=True, layer="chrome", html=html,
-                       status_code=status, escalation_log=d.get("action_log") or [], screenshot_b64=d.get("shot_b64"),
+                       status_code=status, escalation_log=d.get("action_log") or [], screenshot_b64=d.get("shot_b64"), final_url=d.get("url"),
                        latency_ms=int((time.monotonic() - t0) * 1000))

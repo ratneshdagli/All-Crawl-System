@@ -100,7 +100,7 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
                                    latency_ms=ms)
             return CrawlResult(
                 url=req.url, task=req.task, success=True, layer="curl_cffi",
-                html=html, status_code=r.status_code, latency_ms=ms,
+                html=html, status_code=r.status_code, latency_ms=ms, final_url=str(getattr(r, "url", "") or "") or None,
             )
         except Exception as e:
             err_str = str(e)

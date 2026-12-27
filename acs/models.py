@@ -105,6 +105,8 @@ class CrawlResult(BaseModel):
     # high | low | login_wall | js_required — how complete this copy looks
     content_confidence: Optional[str] = None
     agent_warning: Optional[str] = None  # the page holds text addressed to AI agents
+    final_url: Optional[str] = None      # where redirects ended, when the layer knows it
+    page_note: Optional[str] = None      # this may not be the page that was asked for
     folded: Optional[List[str]] = None   # text/markdown: what was left out; crawl again with part=N to read one
 
 

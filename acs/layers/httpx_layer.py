@@ -42,7 +42,7 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
                 return CrawlResult(url=req.url, task=req.task, success=False, layer="httpx",
                     html=html, status_code=r.status_code, error="bot challenge", latency_ms=ms)
             return CrawlResult(url=req.url, task=req.task, success=True, layer="httpx",
-                html=html, status_code=r.status_code, latency_ms=ms)
+                html=html, status_code=r.status_code, latency_ms=ms, final_url=str(r.url))
     except Exception as e:
         return CrawlResult(url=req.url, task=req.task, success=False, layer="httpx",
             error=str(e), latency_ms=int((time.monotonic()-t0)*1000))

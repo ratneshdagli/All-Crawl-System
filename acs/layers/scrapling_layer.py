@@ -42,7 +42,8 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
                 html=html, status_code=status, error="bot challenge",
                 latency_ms=int((time.monotonic()-t0)*1000))
         result = CrawlResult(url=req.url, task=req.task, success=True, layer="scrapling",
-            html=html, status_code=status, latency_ms=int((time.monotonic()-t0)*1000))
+            html=html, status_code=status, latency_ms=int((time.monotonic()-t0)*1000),
+            final_url=str(getattr(resp, "url", "") or "") or None)
         if req.task == "endpoints":
             result.links = [el.attrib.get("href","") for el in resp.css("a[href]") if el.attrib.get("href","").startswith("http")]
         return result
