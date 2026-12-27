@@ -15,7 +15,7 @@ site pushes back, up to your own Chrome.**
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Tools](#what-it-can-do) · [Benchmarks](#benchmarks) ·
 [Your Chrome](#use-your-own-chrome-optional-strongest-layer) · [Settings](#settings) · [Limits](#what-still-does-not-work-well)
 
-<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/router.gif" alt="ACS trying one method after another until the page comes through" width="760">
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/router.gif" alt="A real benchmark run: five methods are blocked on a Wayfair page, the sixth gets it" width="760">
 
 | Test | ACS | Next best open tool |
 |---|---|---|
