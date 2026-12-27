@@ -253,6 +253,9 @@ with other people's data and scoring code unless it says otherwise (newer suites
 | LexBench live tasks, default output | 33 to 39 % | Crawl4AI 39 to 41 % |
 | 806 public URLs, success (cloud services) | 81.0 % | Context.dev 92.1 % |
 | Article text F1, 181 saved pages | 0.943 | trafilatura **0.958** |
+| Text from WCXB pages (F1) | 0.895 | rs-trafilatura **0.903** (published) |
+| PDF to Markdown, 200 PDFs | 0.900 | docling hybrid **0.907** (published) |
+| Hidden-instruction warning (F1) | 0.676 | gpt-oss-safeguard **0.790** (published) |
 | Speed on bot-protected pages | slow, median about 19 s | |
 
 <details>
@@ -370,6 +373,35 @@ Indian-language pages; 2026-12-24). A page passes with a 2xx answer and a string
 
 A tie on count; ACS's median was 1.4 s against Scrapling's 8.5 s, with half the peak memory (2.1 GB, 4.3 GB). Seven
 expected strings were wrong on the first run (every tool got the page) and were corrected before this scoring.
+
+**Product fields without a model** ([product-extraction-benchmark](https://github.com/scrapinghub/product-extraction-benchmark) by Zyte,
+F1 on the 69 product pages the rules were not written from, 2026-12-25). Diffbot and Zyte are paid services that use
+models; their rows are their published outputs:
+
+| Field | ACS | extruct | Diffbot | Zyte |
+|---|---|---|---|---|
+| price | 0.763 | 0.661 | 0.824 | 0.879 |
+| sku | 0.650 | 0.524 | 0.760 | 0.846 |
+| availability | 0.752 | 0.596 | 0.928 | 0.957 |
+
+**Answering questions from the web** ([cloro's benchmark](https://github.com/cloro-dev/web-search-api-benchmark), 100
+SimpleQA questions, one search each, graded by Claude Haiku, 2026-12-25): `search` 67 % correct (median 1.1 s),
+`research` 65 % (18 s). After that run `research` was changed to return the passages that match the question; on the same
+saved pages, on questions it was not tried on, correct answers went from 63 % to 73 %. On 100 FRAMES questions, which
+need several facts chained together: `search` 7 %, `research` 8 %. **Read the SimpleQA figures as too high:** pages that
+copy the test questions with their answers turn up in search results. In a later check of 80 questions, the answer was
+in the top five results for 45 with those copies and 35 without them.
+
+**Hidden instructions in pages** ([BrowseSafe-Bench](https://huggingface.co/datasets/perplexity-ai/browsesafe-bench),
+3,680 pages), the `agent_warning` label: F1 0.676 (precision 0.995, recall 0.512). PromptGuard-2 scores 0.350 and
+gpt-oss-safeguard 20B 0.790 in [their authors' paper](https://arxiv.org/abs/2511.20597). It is a warning, not protection.
+
+**Scanned and complex PDFs** ([olmOCR-bench](https://github.com/allenai/olmocr), a fixed sample of 198, math left out):
+ACS 0.462, edgeparse 0.306. GPU models score far higher.
+
+**Tools no public benchmark covers** (`download`, `screenshot`, `page_metrics`, `discover_endpoints`, `social`): our own
+check of each against something that is not ACS, 23 of 23 passed (2026-12-24). It shows they work, not that they beat
+anyone. What tests each tool: [benchmarks/COVERAGE.md](benchmarks/COVERAGE.md).
 
 **What benchmarking fixed:** pages with a log-in box thrown away entirely; real pages flagged as bot checks; a circuit
 breaker that switched the best method off for every site; articles returned with all their menus; 20-second clicks;
