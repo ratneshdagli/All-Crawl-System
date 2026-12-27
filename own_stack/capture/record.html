@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>own_stack - human mouse-trace capture</title>
+<style>
+  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #0e1116; color: #e6e6e6; }
+  #stage { position: fixed; inset: 0; cursor: crosshair; }
+  #target { position: absolute; width: 40px; height: 40px; border-radius: 50%;
+            background: #4c8dff; box-shadow: 0 0 0 6px rgba(76,141,255,.2); transform: translate(-50%, -50%); }
+  #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; gap: 14px; align-items: center;
+         font-size: 14px; background: rgba(0,0,0,.45); padding: 10px 14px; border-radius: 8px; }
+  #hud b { color: #4c8dff; } button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 0;
+         background: #4c8dff; color: #fff; cursor: pointer; } button.ghost { background: #2a2f3a; }
+  #help { max-width: 640px; line-height: 1.4; color: #c7d0dc; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="target"></div></div>
+<div id="hud">
+  <span>reaches captured: <b id="count">0</b></span>
+  <button id="dl">Download traces.json</button>
+  <button id="clear" class="ghost">Clear</button>
+  <span id="help">Click the blue dot. It jumps to a new spot — move to it naturally and click again.
+  Each move-then-click is one reach. Do a few hundred over a couple of minutes, varying speed and
+  distance, then Download and drop the file in <code>own_stack/traces/</code>. Local only; nothing is sent.</span>
+</div>
+<script>
+  // Capture goal-directed reaches (move ending in a click) at full browser pointer cadence.
+  // getCoalescedEvents() recovers the dense sub-frame samples the browser batches into one event.
+  const stage = document.getElementById('stage'), target = document.getElementById('target');
+  const countEl = document.getElementById('count');
+  let reaches = JSON.parse(localStorage.getItem('own_stack_traces') || '[]');
+  let cur = { x: [], y: [], t: [] };
+  countEl.textContent = reaches.length;
+
+  function placeTarget() {
+    const m = 60;
+    const x = m + Math.random() * (innerWidth - 2 * m);
+    const y = m + Math.random() * (innerHeight - 2 * m);
+    target.style.left = x + 'px'; target.style.top = y + 'px';
+  }
+  function save() { localStorage.setItem('own_stack_traces', JSON.stringify(reaches)); }
+
+  // listen on window so a move that passes over the HUD bar is still recorded (no mid-reach gap)
+  window.addEventListener('pointermove', (e) => {
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const p of evs) { cur.x.push(Math.round(p.clientX)); cur.y.push(Math.round(p.clientY)); cur.t.push(p.timeStamp); }
+  });
+  stage.addEventListener('pointerdown', () => {
+    // a reach = the movement leading up to this click; keep only real, non-trivial ones
+    if (cur.x.length >= 6) {
+      const dx = cur.x[cur.x.length - 1] - cur.x[0], dy = cur.y[cur.y.length - 1] - cur.y[0];
+      if (Math.hypot(dx, dy) >= 30) { reaches.push(cur); countEl.textContent = reaches.length; save(); }
+    }
+    cur = { x: [], y: [], t: [] };
+    placeTarget();
+  });
+
+  document.getElementById('dl').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(reaches)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'traces.json'; a.click();
+  });
+  document.getElementById('clear').addEventListener('click', () => {
+    if (confirm('Clear all captured reaches?')) { reaches = []; save(); countEl.textContent = 0; }
+  });
+  placeTarget();
+</script>
+</body>
+</html>

@@ -190,11 +190,17 @@ def _segment(start: Point, end: Point, rng: random.Random, target_w: float, p: d
 
 def human_path(start: Point, end: Point, *, rng: random.Random | None = None,
                target_w: float = 40.0, params: dict | None = None,
-               allow_overshoot: bool = True, bound: Point | None = None) -> List[Step]:
+               allow_overshoot: bool = True, bound: Point | None = None,
+               library: list | None = None) -> List[Step]:
     """A human (x, y, dt_ms) trajectory from start to end. target_w = clickable width (Fitts).
     bound=(w,h): keep bows (and the overshoot point) inside the viewport, so the dispatch clamp never
-    straightens a path along an edge. Coordinates are floats; the caller rounds/clamps at dispatch."""
+    straightens a path along an edge. library: if a captured real-trace library is given, REPLAY a real
+    human reach (warped to this start/end) instead of the parametric model -- measured markedly closer to
+    real motion than the parametric model (see own_stack/replay_validate.py, needs a corpus). Coordinates
+    are floats; the caller rounds/clamps at dispatch."""
     rng = rng or random
+    if library:
+        return replay_path(start, end, rng=rng, library=library, target_w=target_w, bound=bound)
     p = params or sample_params(rng)
     x0, y0 = start
     x1, y1 = end
@@ -212,6 +218,99 @@ def human_path(start: Point, end: Point, *, rng: random.Random | None = None,
         path += _segment(aim, end, rng, 8.0, p, 0.18, mt_cap=0.22, bound=bound, warp=_sample_warp(rng))
         return path
     return _segment(start, end, rng, target_w, p, p["curve"], bound=bound)
+
+
+# --------------------------- replay mode: warp a captured real human reach --------------------------
+def _normalize_trace(xs: list, ys: list, ts: list):
+    """A captured reach -> (pts, frac): points normalized to start=origin, chord=1 along +x, and dt
+    FRACTIONS (each gap / total, summing to 1). Fractions make the absolute time units irrelevant; the
+    gaps are idle-capped first so a mid-reach pause is not replayed. Returns None for a degenerate or
+    malformed reach. The normalization is scale+rotation+translation invariant, so one reach replays
+    to any start/end; replay_path sets the absolute duration from Fitts' law for the real distance."""
+    n = len(xs)
+    if n < 6 or len(ys) != n or len(ts) != n:
+        return None
+    if not all(math.isfinite(v) for v in xs) or not all(math.isfinite(v) for v in ys) \
+            or not all(math.isfinite(v) for v in ts):
+        return None
+    chord = math.hypot(xs[-1] - xs[0], ys[-1] - ys[0])
+    if chord < 20.0:                       # a real reach, not jitter-in-place
+        return None
+    ux, uy = (xs[-1] - xs[0]) / chord, (ys[-1] - ys[0]) / chord
+    pts = [(((x - xs[0]) * ux + (y - ys[0]) * uy) / chord,
+            (-(x - xs[0]) * uy + (y - ys[0]) * ux) / chord) for x, y in zip(xs, ys)]
+    raw = []
+    for i in range(n - 1):
+        d = ts[i + 1] - ts[i]
+        if d < 0:                          # time must not run backwards
+            return None
+        raw.append(min(d, 120.0))          # cap idle/outlier gaps (reaction time, a pause) out of the reach
+    tot = sum(raw)
+    if tot <= 0:
+        return None
+    return pts, [d / tot for d in raw]
+
+
+def load_traces(path: str) -> list:
+    """Load a captured trace library: JSON list of reaches {"x":[...],"y":[...],"t":[...]}
+    (as own_stack/capture/record.html saves). Returns normalized entries; a bad entry is skipped (one
+    malformed reach never discards the rest)."""
+    import json
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    if not isinstance(data, list):
+        return []
+    lib = []
+    for r in data:
+        try:
+            nrm = _normalize_trace(r.get("x", []), r.get("y", []), r.get("t", [])) if isinstance(r, dict) else None
+        except Exception:
+            nrm = None
+        if nrm:
+            lib.append(nrm)
+    return lib
+
+
+def replay_path(start: Point, end: Point, *, rng: random.Random | None = None, library: list,
+                target_w: float = 24.0, bound: Point | None = None) -> List[Step]:
+    """Warp a randomly chosen real captured reach to go start->end: rotate/scale to the start->end
+    vector, set the absolute duration from Fitts' law for THIS distance+target (so a reach captured at
+    one distance isn't replayed at an implausible speed), clamp the bow to the viewport bound, and vary
+    the bow magnitude + duration per replay so a reused reach is never identical. Returns (x,y,dt_ms)."""
+    rng = rng or random
+    x0, y0 = start
+    x1, y1 = end
+    D = math.hypot(x1 - x0, y1 - y0)
+    if not math.isfinite(D):
+        raise ValueError("non-finite distance")
+    if D < 1.5 or not library:
+        return [(float(x1), float(y1), max(1.0, rng.gauss(13.0, 3.0)))]
+    pts, frac = rng.choice(library)
+    mt = (rng.uniform(0.06, 0.12) + rng.uniform(0.10, 0.16) * math.log2(D / max(target_w, 6.0) + 1))
+    mt = min(max(mt, 0.10), 1.8) * 1000.0 * rng.uniform(0.9, 1.15)      # ms, per-replay duration wobble
+    ang = math.atan2(y1 - y0, x1 - x0)
+    ca, sa = math.cos(ang), math.sin(ang)
+    lat = rng.uniform(0.82, 1.15)                                       # per-replay bow-magnitude wobble
+    if bound is not None:                      # shrink the lateral bow so every warped point stays on-screen
+        w, h = bound
+        for nx, ny in pts:
+            if not ny:
+                continue
+            bx = min(max(x0 + D * nx * ca, 0.0), w)   # base point on the chord axis, clamped into the box
+            by = min(max(y0 + D * nx * sa, 0.0), h)
+            want = abs(D * ny * lat)
+            allowed = _fit(bx, by, -sa, ca, want, w, h)
+            if allowed < want:
+                lat *= allowed / want
+    out: List[Step] = []
+    n = len(pts)
+    for i, (nx, ny) in enumerate(pts):
+        wx = x0 + D * (nx * ca - ny * lat * sa)
+        wy = y0 + D * (nx * sa + ny * lat * ca)
+        dt = frac[i] * mt if i < len(frac) else max(1.0, rng.gauss(13.0, 3.0))
+        out.append((wx, wy, max(1.0, dt)))
+    out[-1] = (float(x1), float(y1), out[-1][2])     # land exactly on target
+    return out
 
 
 # --------------------------------------------------------------------------------------------------
@@ -303,6 +402,22 @@ def _demo() -> None:
         assert w[0] == 0.0 and abs(w[-1] - 1.0) < 1e-9, (seed, w[0], w[-1])
         assert all(w[i + 1] > w[i] for i in range(len(w) - 1)), (seed, w)      # strictly increasing
         assert w[-2] < 1.0 - 1e-6, (seed, w)                                   # not saturated before the end
+
+    # replay mode: starts exactly at start (no jump), lands exactly on target, finite, positive dt;
+    # idle gaps and malformed reaches are rejected; a warped bow stays inside the viewport bound.
+    lib = [_normalize_trace([0, 10, 25, 45, 70, 100], [0, 8, 12, 12, 7, 0], [0, 18, 40, 62, 82, 100])]
+    assert lib[0] is not None
+    assert abs(sum(lib[0][1]) - 1.0) < 1e-9                                   # dt fractions sum to 1
+    rp = replay_path((200, 200), (500, 340), rng=random.Random(3), library=lib, target_w=30, bound=(1280, 720))
+    assert rp[0][0] == 200.0 and rp[0][1] == 200.0, rp[0]                     # no start teleport
+    assert rp[-1][0] == 500.0 and rp[-1][1] == 340.0, rp[-1]                  # lands on target
+    assert all(math.isfinite(x) and math.isfinite(y) and 0 < dt <= 300 for x, y, dt in rp)
+    # a long edge move stays on-screen (bow clamped to bound), not slid along the edge
+    edge = replay_path((40, 8), (1240, 8), rng=random.Random(1), library=lib, target_w=30, bound=(1280, 720))
+    assert all(0 <= x <= 1280 and 0 <= y <= 720 for x, y, _ in edge), "replay bow left the viewport"
+    assert _normalize_trace([0, 1, 2], [0, 1, 2], [0, 1, 2]) is None          # too few points rejected
+    assert _normalize_trace([0, 5], [0], [0, 5]) is None                      # length mismatch rejected
+    assert _normalize_trace([0, 1, 2, 3, 4, 5], [0]*6, [0, 1, 2, 3, 4, 5]) is None  # chord too small
 
     # our move over several seeds: human-shaped (curved, early velocity peak), finite, usable.
     # Measured Balabit corpus (fit_warp_pca.py / the scratchpad parsers): straightness median ~0.83 over

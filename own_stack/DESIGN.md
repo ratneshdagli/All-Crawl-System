@@ -112,8 +112,7 @@ model beats a bespoke discriminator with enough samples (cf. liarjs.dev, "parame
 not safety"). So **AUC against our own discriminator is NOT the target** — evading real deployed detectors
 (incolumitas `behavioralClassificationScore`, DataDome) is. The discriminator's value was diagnostic: it
 fixed the speed profile (above) and proved the parametric ceiling. Matching the full human distribution
-needs replay/data-driven motion (warping real traces), the open upgrade path if a live detector flags the
-parametric motion.
+needs replay/data-driven motion (warping real traces) -- now built (see Replay mode below).
 
 Owned warp model (the one structural win). The velocity warp is now an OWNED PCA model (logit/softmax
 space, mean + 3 components, learned from 6443 real reaches; `own_stack/fit_warp_pca.py`, numbers only):
@@ -122,6 +121,24 @@ profile has the human spread instead of one fixed curve. This cut the discrimina
 **0.963** and removed the speed-profile tell entirely (sampled sp-profile now tracks human). The residual
 separation is the curvature *distribution* (our reaches are straighter/less variable than humans, and
 curvature can't widen without bows leaving the viewport) -- the parametric ceiling, not a fixable bug.
+
+Replay mode (the way past the parametric ceiling). `humanize.replay_path` + `load_traces` warp a REAL
+captured human reach to the requested start->end: normalize each reach to origin + unit chord along +x
+(scale/rotation/translation invariant, so one reach replays anywhere), then rotate/scale to the target
+vector, set the absolute duration from Fitts' law for the real distance+target (so a reach captured at
+one distance is never replayed at an implausible speed), clamp the bow to the viewport, and vary bow
+magnitude + duration per replay so a reused reach is never identical. dt is stored as idle-capped
+*fractions*, so a mid-reach pause is never replayed and the input time units don't matter. Because the
+shape is a real human shape, a shape discriminator can't lean on parametric regularity: measured **AUC
+~0.70 vs the parametric 0.963** on the Balabit corpus (`own_stack/replay_validate.py`). The 0.70 (not
+0.50) is the artifact of resampling sparse ~100ms Balabit logs up to browser cadence; our own
+browser-cadence captures need no resample and go lower. Replay is OPTIONAL and OFF by default:
+`Engine(traces="path/to/traces.json")` turns it on, else the parametric PCA model (always works, needs
+no data) runs. The library is never shipped (Balabit is research-shared with no redistribution license);
+`own_stack/capture/record.html` is a standalone page that records our own browser-cadence reaches
+(coalesced pointer events for full sample rate) into a `traces.json` to drop in `own_stack/traces/`
+(gitignored). So: the architecture + the capture tool ship now; replay activates once the owned library
+is populated.
 
 Live end-to-end (2026-12-27). The engine's new `move_to`/`click`/`type_text` drove incolumitas' own
 bot-challenge form (navigate -> fill text fields -> check -> radio -> submit) with human motion.

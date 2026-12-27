@@ -17,6 +17,8 @@ ACS_REVIEW_*.md
 ACS_TESTING_GUIDE.md
 # own_stack per-host cookie jar (session tokens; local state, never commit)
 own_stack/.cache/
+# own_stack captured human mouse traces (local/owned data, never commit)
+own_stack/traces/
 # python
 __pycache__/
 *.pyc

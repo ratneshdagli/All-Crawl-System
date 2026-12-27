@@ -95,9 +95,12 @@ class Engine:
 
     def __init__(self, fingerprint: Optional[Fingerprint] = None, proxy: Optional[str] = None,
                  headless: bool = True, profile_dir: Optional[str] = None, noise: bool = False,
-                 hidden: bool = False, cookies: Optional[list] = None, guard=None):
+                 hidden: bool = False, cookies: Optional[list] = None, guard=None,
+                 traces: Optional[str] = None):
         self.fp = fingerprint or generate()
         self._mouse: Optional[tuple] = None     # last pointer position, for continuous human motion
+        self._traces = traces                   # optional path to a captured real-trace library (replay mode)
+        self._trace_lib: Optional[list] = None  # loaded lazily on first move
         self.proxy = proxy
         # Cookies (CDP format) to inject before navigation -- e.g. a saved cf_clearance so a repeat
         # visit skips the Cloudflare challenge. Empty by default: the Engine stays stateless.
@@ -633,9 +636,15 @@ class Engine:
         x = min(max(float(x), 0.0), w)
         y = min(max(float(y), 0.0), h)
         start = self._mouse or (random.uniform(0, w), random.uniform(0, h))
+        if self._trace_lib is None and self._traces:     # load the replay library once
+            try:
+                self._trace_lib = humanize.load_traces(self._traces)
+            except Exception:
+                self._trace_lib = []
         loop = asyncio.get_running_loop()
         deadline = loop.time()
-        for (px, py, dt) in humanize.human_path(start, (x, y), target_w=target_w, bound=(w, h)):
+        for (px, py, dt) in humanize.human_path(start, (x, y), target_w=target_w, bound=(w, h),
+                                                library=self._trace_lib or None):
             xi = min(max(int(round(px)), 0), w)
             yi = min(max(int(round(py)), 0), h)
             with contextlib.suppress(Exception):
