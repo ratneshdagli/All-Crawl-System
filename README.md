@@ -246,17 +246,16 @@ your Chrome, or when you want its guards and the rest of ACS (search, crawl, ext
 with other people's data and scoring code unless it says otherwise (newer suites are dated). How to rerun each one, and who made each dataset:
 [benchmarks/README.md](benchmarks/README.md).
 
-| Test (details and catches below) | ACS | Best other tool run |
-|---|---|---|
-| Bot-protected pages, 100 URLs | **68** | Scrapling 38 |
-| LexBench live tasks, whole page | **48 to 56 %** | Crawl4AI 39 to 41 % |
-| LexBench live tasks, default output | 33 to 39 % | Crawl4AI 39 to 41 % |
-| 806 public URLs, success (cloud services) | 81.0 % | Context.dev 92.1 % |
-| Article text F1, 181 saved pages | 0.943 | trafilatura **0.958** |
-| Text from WCXB pages (F1) | 0.895 | rs-trafilatura **0.903** (published) |
-| PDF to Markdown, 200 PDFs | 0.900 | docling hybrid **0.907** (published) |
-| Hidden-instruction warning (F1) | 0.676 | gpt-oss-safeguard **0.790** (published) |
-| Speed on bot-protected pages | slow, median about 19 s | |
+| Where ACS does best | ACS | Compared with | Read this with it |
+|---|---|---|---|
+| Bot-protected pages, 100 URLs | **68** | Scrapling 38 | ACS was fixed using this same set; the others ran untuned, on an earlier day |
+| Live agent tasks (LexBench), whole page | **48 to 56 %** | Crawl4AI 39 to 41 % | needs `main_content=false` |
+| Live pages, wanted text F1, 100 pages | **0.567** in 2.2 s | Scrapling 0.528 in 9.0 s | failures on these pages were later used to fix ACS |
+| Product price without a model (F1) | **0.763** | extruct 0.661 | paid services with models score higher |
+
+**Where others beat ACS:** default (main-content) output on LexBench, success against paid cloud services, article text
+(trafilatura), speed on bot-protected pages (median about 19 s) and hard multi-step questions. All of it, with every
+other result, is below.
 
 <details>
 <summary><b>Every benchmark, with its source and catches</b></summary>
