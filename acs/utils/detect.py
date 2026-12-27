@@ -49,12 +49,37 @@ _JS_INDICATORS = [
 ]
 
 
+# An error or refusal page sent with status 200: the site's own words for "this is not the page". Judged only on a
+# page that says very little, so an article, help page or product page that quotes one of these stays what it is.
+_REFUSAL_CHARS = 1200
+# the title, or a part of it between separators, is the refusal ("403 Forbidden", "Shop - page unavailable")
+_REFUSAL_TITLE = re.compile(
+    r"(?:^\s*|[|\-\u2013:]\s+)(?:(?:403|502|503) (?:error|forbidden)|access denied|(?:page|site) unavailable|"
+    r"site is (?:temporarily |currently )?unavailable|pardon our interruption)\s*(?:$|[|\-\u2013:])|\bpage reference code\b")
+_REFUSAL_TEXT = re.compile(
+    r"unable to (?:give|grant) you access to (?:our|this) (?:site|website)|"
+    r"\b(?:site|website) is (?:currently|temporarily) unavailable\. (?:our team|please try again)|"
+    r"something went wrong\b.{0,200}\breference (?:no|number|error)\b\.? ?[0-9a-f]{1,4}\.[0-9a-f]")
+# no backtracking: a page of unclosed "<title" tags must not stall the event loop
+_TITLE = re.compile(r"<title\b[^<>]{0,200}>([^<]{0,300})</title", re.I)
+
+
+def is_refusal_page(html: str) -> bool:
+    if len(html) > 300_000:      # ponytail: refusal pages are small; a big page is not worth the text pass
+        return False
+    title = _TITLE.search(html)
+    seen = visible_text(html).lower()
+    if len(seen) >= _REFUSAL_CHARS:
+        return False
+    return bool((title and _REFUSAL_TITLE.search(unescape(title.group(1)).strip().lower())) or _REFUSAL_TEXT.search(seen))
+
+
 def _strip_noscript(html: str) -> str:
     return re.sub(r'<noscript[^>]*>.*?</noscript>', '', html, flags=re.DOTALL | re.IGNORECASE)
 
 
 def is_bot_challenge(html: str, status: Optional[int] = None) -> bool:
-    if status in (403, 429, 503):
+    if status in (403, 429, 503) or is_refusal_page(html):
         return True
     cleaned = _strip_noscript(html).lower()[:40000]
     if any(s in cleaned for s in _UNCONDITIONAL):
@@ -150,7 +175,7 @@ _LOGIN = re.compile(r'\b(log ?in|sign ?in|sign ?up|create (?:an )?account|forgot
 
 
 # A tag with its attributes. A ">" inside a quoted value does not end it (Wikipedia's data-mw='{..<code>..}').
-_ATTRS = re.compile(r"""<(/?[A-Za-z][\w:-]*)(?=[\s/])(?:=\s*"[^"]*"|=\s*'[^']*'|[^>=]|=(?!\s*["']))*>""")
+_ATTRS = re.compile(r"""<(/?[A-Za-z][\w:-]*)(?=[\s/])(?:=\s*"[^"]*"|=\s*'[^']*'|[^<>=]|=(?!\s*["']))*>""")
 
 
 def visible_text(html: str) -> str:
