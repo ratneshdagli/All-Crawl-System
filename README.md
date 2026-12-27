@@ -44,8 +44,8 @@ flowchart LR
 
 | Level | You get | Install |
 |---|---|---|
-| **1. Light** | Fast HTTP fetch, search, clean text and markdown, MCP. About 75 MB | `pip install "git+https://github.com/ratneshdagli/All-Crawl-System"` |
-| **2. Full** | Adds headless and stealth browsers, PDFs, video downloads | `pip install "all-crawl-system[full] @ git+https://github.com/ratneshdagli/All-Crawl-System"` then `acs install` |
+| **1. Light** | Fast HTTP fetch, search, clean text and markdown, MCP. About 75 MB | `pip install all-crawl-system` |
+| **2. Full** | Adds headless and stealth browsers, PDFs, video downloads | `pip install "all-crawl-system[full]"` then `acs install` |
 | **3. Everything local** | Adds SearXNG and a self-hosted Firecrawl | `git clone`, then `docker compose up -d --build` |
 | **4. Your own Chrome** | Adds your logins and a real fingerprint, and the `browser` tool | Level 2, then [load the extension](#use-your-own-chrome-optional-strongest-layer) |
 
@@ -252,7 +252,6 @@ ACS runs several of these inside it, so their limits are partly its limits.
 - A page that looks unfinished is rendered once; content that appears only after scrolling or clicking can still be missed.
 - Its main-content cleanup drops things some tasks need. Pass `main_content=false` or `task=html` for everything,
   or `article=true` for only the main article, even on a thread or listing page.
-- Not on PyPI or Docker Hub yet; install from GitHub.
 
 ## What it can do
 
