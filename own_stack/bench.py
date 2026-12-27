@@ -67,9 +67,10 @@ def score_creepjs(html: str) -> dict:
 
 
 def score_incolumitas(html: str) -> dict:
-    """Behavioral classifier. It only scores REAL human pointer deltas (movementX/Y), which CDP
-    synthetic input cannot produce, so it stays unresolved ('...') for every headless tool — the
-    2026 field benchmark lists bot-incolumitas as 'gated' for all 7 SOTA tools. Recorded honestly."""
+    """Behavioral classifier. A local probe found CDP input DOES produce real movementX/Y + isTrusted,
+    so the limiter is matching the human motion *distribution*, not producing deltas. The score needs
+    the page's interactive steps completed to resolve, so it stays '...' for a plain headless fetch —
+    the 2026 field benchmark lists bot-incolumitas as 'gated' for all 7 SOTA tools. Recorded honestly."""
     m = re.search(r'id="behavioralScore"[^>]*>(.*?)</span>', html, re.S)
     val = re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else "?"
     return {"behavioralScore": val or "(empty)",

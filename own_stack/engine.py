@@ -26,6 +26,7 @@ import websockets
 
 from .fingerprint import Fingerprint, generate
 from . import stealth_js
+from . import humanize
 
 _CHROME_PATHS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -433,7 +434,10 @@ class Engine:
                 await asyncio.wait_for(loaded, timeout=timeout)
             await asyncio.sleep(settle)   # let late XHR/render settle
             if behavior:
-                await self._humanize()
+                # bound it: a hung/unresponsive renderer must not let _humanize's many Input sends
+                # (each _send has a 30s timeout) stall the fetch far past the caller's own timeout.
+                with contextlib.suppress(Exception):
+                    await asyncio.wait_for(self._humanize(), 10)
                 await asyncio.sleep(0.4)
             html = await self._await_challenge(await self._outer_html(), deadline=time.monotonic() + 12)
             final_url = await self._current_url()
@@ -599,29 +603,36 @@ class Engine:
         return None
 
     async def _humanize(self):
-        """Bezier mouse paths + a few reading-paced wheel scrolls, via the Input domain.
-        This is the behavioural signal nodriver lacks (why it loses to DataDome/Akamai)."""
+        """Human-shaped mouse paths + a few reading-paced wheel scrolls, via the Input domain.
+        This is the behavioural signal nodriver lacks. The path comes from humanize.human_path: a
+        minimum-jerk reach (bell-shaped velocity) along a gently curved Bezier, with
+        overshoot-and-correct and jittered sampling dt -- the motion features behavioural gates
+        (DataDome/Akamai/incolumitas) are documented to score. A local probe measured that CDP input
+        yields real movementX/Y + isTrusted + one dense event per dispatch, so these reach the page as
+        genuine pointer telemetry; it has NOT been tested against a live commercial detector.
+        Caller (goto) bounds this with wait_for, so a hung renderer cannot stall the whole fetch."""
         w, h = self.fp.viewport_w, self.fp.viewport_h
+        loop = asyncio.get_running_loop()
+        deadline = loop.time()
         pos = (random.uniform(0, w), random.uniform(0, h))
         for _ in range(2):
             end = (random.uniform(w * .1, w * .9), random.uniform(h * .1, h * .9))
-            c1 = (pos[0] + random.uniform(-180, 180), pos[1] + random.uniform(-180, 180))
-            c2 = (end[0] + random.uniform(-180, 180), end[1] + random.uniform(-180, 180))
-            steps = random.randint(16, 28)
-            for i in range(1, steps + 1):
-                t = i / steps
-                u = 1 - t
-                x = u**3*pos[0] + 3*u*u*t*c1[0] + 3*u*t*t*c2[0] + t**3*end[0]
-                y = u**3*pos[1] + 3*u*u*t*c1[1] + 3*u*t*t*c2[1] + t**3*end[1]
+            for (x, y, dt) in humanize.human_path(pos, end, target_w=random.uniform(16, 60)):
+                # round + clamp at the boundary: a real mouse reports integer, in-viewport coords
+                xi = min(max(int(round(x)), 0), w)
+                yi = min(max(int(round(y)), 0), h)
                 with contextlib.suppress(Exception):
                     await self._send("Input.dispatchMouseEvent",
-                                     {"type": "mouseMoved", "x": x, "y": y})
-                await asyncio.sleep(random.uniform(0.004, 0.016))
+                                     {"type": "mouseMoved", "x": xi, "y": yi})
+                deadline += dt / 1000.0           # absolute deadline: CDP round-trip doesn't inflate dt
+                delay = deadline - loop.time()
+                if delay > 0:
+                    await asyncio.sleep(delay)
             pos = end
         for _ in range(random.randint(2, 4)):
             with contextlib.suppress(Exception):
                 await self._send("Input.dispatchMouseEvent", {
-                    "type": "mouseWheel", "x": pos[0], "y": pos[1],
+                    "type": "mouseWheel", "x": int(round(pos[0])), "y": int(round(pos[1])),
                     "deltaX": 0, "deltaY": random.randint(300, 700)})
             await asyncio.sleep(random.uniform(0.35, 0.9))
 

@@ -86,7 +86,7 @@ Standalone own_stack headless engine, no proxy. Run: `python -m own_stack.bench`
 | bot-detector.rebrowser.net | CDP automation (Runtime.enable, main-world, webdriver, worker) | **16 green / 0 flagged** (+4 opt-in probes n/a to passive crawl) | ok for most |
 | deviceandbrowserinfo /are_you_a_bot | fingerprint + **Web-Worker consistency** | **isBot: false (human)** | varies |
 | CreepJS | trust / lies / headless / stealth | **stealth 0%, lies 0, headless 25%** (floor: `noTaskbar`, unfakeable headless) | nodriver ~67% headless |
-| bot.incolumitas.com | **behavioral** classifier | **gated** (score needs real human pointer deltas) | **gated for all 7 tools** |
+| bot.incolumitas.com | **behavioral** classifier | **gated** (needs the human motion *distribution* + the page's interactive steps; the deltas themselves are real) | **gated for all 7 tools** |
 
 Two results carried the build:
 1. **runtimeEnableLeak = "No leak detected"** and **workerConsistency = "worker matches page"** on
@@ -96,8 +96,13 @@ Two results carried the build:
    "headless" heuristic. The only residual is `noTaskbar` (no OS taskbar in headless) — intrinsic,
    and faking it would re-introduce a worse tell.
 
-incolumitas behavioral is the one wall the entire SOTA field hits: its collector only scores real
-human pointer `movementX/Y`, which synthetic CDP input cannot produce. Not an own_stack defect.
+incolumitas behavioral is the one wall the entire SOTA field hits. A local probe corrected an earlier
+assumption written here: CDP `Input.dispatchMouseEvent` DOES yield real `movementX/Y`, `isTrusted:true`
+and one dense event per dispatch, so the pointer telemetry is genuine, not zeroed. The real wall is
+matching the human motion *distribution* — velocity bell (minimum-jerk), jerk, curvature, overshoot,
+timing jitter — closely enough that an ML classifier cannot separate synthetic from real. own_stack now
+drives `humanize.human_path` (minimum-jerk reaches); validated against documented human feature ranges,
+NOT yet against a live commercial detector. Corpus-fitting the parameters is the open next step.
 
 ## Known ceilings (ponytail: named, not hidden)
 
