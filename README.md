@@ -254,7 +254,7 @@ with other people's data and scoring code unless it says otherwise (newer suites
 | Product price without a model (F1) | **0.763** | extruct 0.661 | paid services with models score higher |
 
 **Where others beat ACS:** default (main-content) output on LexBench, success against paid cloud services, article text
-(trafilatura), PDF to Markdown (narrowly) and speed on bot-protected pages (median about 19 s). Hard multi-step questions$
+(trafilatura), PDF to Markdown (narrowly) and speed on bot-protected pages (median about 19 s). Hard multi-step questions
 are weak too: 7 to 8 % with one search. Every result is below.
 
 <details>
