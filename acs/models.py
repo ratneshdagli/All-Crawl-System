@@ -1,4 +1,5 @@
 from __future__ import annotations
+import warnings
 from typing import Literal, Optional, List, Dict, Union
 from pydantic import BaseModel, Field, field_validator
 
@@ -129,14 +130,17 @@ class AgentRequest(BaseModel):
     cdp_url: str = "http://localhost:9222"
 
 
-class ExtractRequest(BaseModel):
-    url: Optional[str] = None           # crawl this URL first if html not provided
-    html: Optional[str] = None          # use pre-fetched HTML
-    instruction: str                    # e.g. "extract all product names and prices as JSON"
-    schema_json: Optional[str] = None  # optional JSON Schema for structured output
-    ai_backend: Literal["claude", "gemini", "groq", "lmstudio"] = DEFAULT_AI
-    ai_model: Optional[str] = None
-    lmstudio_url: str = "http://localhost:1235/v1"
+with warnings.catch_warnings():     # `schema_json` is part of the API; pydantic warns that it hides an old method
+    warnings.filterwarnings("ignore", message='Field name "schema_json"')
+
+    class ExtractRequest(BaseModel):
+        url: Optional[str] = None           # crawl this URL first if html not provided
+        html: Optional[str] = None          # use pre-fetched HTML
+        instruction: str                    # e.g. "extract all product names and prices as JSON"
+        schema_json: Optional[str] = None  # optional JSON Schema for structured output
+        ai_backend: Literal["claude", "gemini", "groq", "lmstudio"] = DEFAULT_AI
+        ai_model: Optional[str] = None
+        lmstudio_url: str = "http://localhost:1235/v1"
 
 
 class SpiderRequest(BaseModel):

@@ -1059,6 +1059,9 @@ async def health_check() -> dict:
             layers["camoufox_live"] = r.status_code == 200
     except Exception:
         layers["camoufox_live"] = False
+    bridge = camoufox_layer._BRIDGE_HOST and camoufox_layer._BRIDGE_USER      # opens a tunnel on first use
+    if not (camoufox_layer._HAS_PKG or layers["camoufox_live"] or bridge):
+        layers["camoufox"] = False
     # CDP live check — only probe, never launch Chrome from health endpoint
     layers["cdp_live"] = await cdp_layer.is_connected()
     layers["chrome_live"] = await chrome_layer.connected()   # ACS extension in the user's Chrome
@@ -1077,6 +1080,8 @@ async def health_check() -> dict:
     except Exception:
         layers["searxng_live"] = False
     missing = selfheal.missing(LAYER_MODULES)
+    if not layers["camoufox"]:
+        missing["camoufox"] = 'pip install "all-crawl-system[full]" then acs install, or set CAMOUFOX_URL'
     # Vision keys
     if not vision_layer.enabled():
         missing["vision"] = selfheal.fix_text("vision_key")
