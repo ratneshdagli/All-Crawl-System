@@ -375,3 +375,10 @@ def test_parse_proxy_socks5h_translates_for_chrome():
     # Credentials are split off (last '@'), not fed to --proxy-server.
     server, user, pwd = _parse_proxy("http://u:p@host:8080")
     assert server == "http://host:8080" and user == "u" and pwd == "p"
+
+
+def test_humanize_selfcheck():
+    # Runs humanize's own asserted self-check (velocity profile, curvature, oracle) under pytest,
+    # so a motion regression fails CI, not just `python -m own_stack.humanize`.
+    from own_stack import humanize
+    humanize._demo()

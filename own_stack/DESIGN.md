@@ -98,11 +98,22 @@ Two results carried the build:
 
 incolumitas behavioral is the one wall the entire SOTA field hits. A local probe corrected an earlier
 assumption written here: CDP `Input.dispatchMouseEvent` DOES yield real `movementX/Y`, `isTrusted:true`
-and one dense event per dispatch, so the pointer telemetry is genuine, not zeroed. The real wall is
-matching the human motion *distribution* — velocity bell (minimum-jerk), jerk, curvature, overshoot,
-timing jitter — closely enough that an ML classifier cannot separate synthetic from real. own_stack now
-drives `humanize.human_path` (minimum-jerk reaches); validated against documented human feature ranges,
-NOT yet against a live commercial detector. Corpus-fitting the parameters is the open next step.
+and one dense event per dispatch, so the pointer telemetry is genuine, not zeroed. The real wall is the
+human motion *distribution*. own_stack drives `humanize.human_path`, whose velocity profile is now
+integrated directly from a real human corpus of click-terminated reaches (Balabit Mouse-Dynamics,
+aggregate stats only): ballistic launch to ~1.8x mean speed by 10% of the move, long deceleration glide
+to ~0.4x at the end — the measured human shape, which the earlier symmetric minimum-jerk did not have.
+
+Discriminator finding (honest ceiling). A gradient-boosted classifier trained on scale/rotation-invariant
+*shape* features separates our synthetic reaches from real human reaches at **AUC 1.0, even after the
+feature *means* are matched** — the tell is regularity/variance: a parametric generator sits as a tight
+blob inside the (far wider, heavier-tailed) human distribution. This is general: no parametric motion
+model beats a bespoke discriminator with enough samples (cf. liarjs.dev, "parametric motion buys time,
+not safety"). So **AUC against our own discriminator is NOT the target** — evading real deployed detectors
+(incolumitas `behavioralClassificationScore`, DataDome) is. The discriminator's value was diagnostic: it
+fixed the speed profile (above) and proved the parametric ceiling. Matching the full human distribution
+needs replay/data-driven motion (warping real traces), the open upgrade path if a live detector flags the
+parametric motion. Next proof: drive a live behavioral detector end-to-end and read its real score.
 
 ## Known ceilings (ponytail: named, not hidden)
 

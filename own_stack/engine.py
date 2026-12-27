@@ -97,6 +97,7 @@ class Engine:
                  headless: bool = True, profile_dir: Optional[str] = None, noise: bool = False,
                  hidden: bool = False, cookies: Optional[list] = None, guard=None):
         self.fp = fingerprint or generate()
+        self._mouse: Optional[tuple] = None     # last pointer position, for continuous human motion
         self.proxy = proxy
         # Cookies (CDP format) to inject before navigation -- e.g. a saved cf_clearance so a repeat
         # visit skips the Cloudflare challenge. Empty by default: the Engine stays stateless.
@@ -604,37 +605,69 @@ class Engine:
 
     async def _humanize(self):
         """Human-shaped mouse paths + a few reading-paced wheel scrolls, via the Input domain.
-        This is the behavioural signal nodriver lacks. The path comes from humanize.human_path: a
-        minimum-jerk reach (bell-shaped velocity) along a gently curved Bezier, with
-        overshoot-and-correct and jittered sampling dt -- the motion features behavioural gates
-        (DataDome/Akamai/incolumitas) are documented to score. A local probe measured that CDP input
+        This is the behavioural signal nodriver lacks. The path comes from humanize.human_path: a reach
+        whose velocity profile is integrated from a real human corpus (ballistic launch + long glide),
+        arc-length-warped along a viewport-bounded curved Bezier, with overshoot-and-correct and jittered
+        sampling dt -- the motion features behavioural gates (DataDome/Akamai/incolumitas) are documented
+        to score. A local probe measured that CDP input
         yields real movementX/Y + isTrusted + one dense event per dispatch, so these reach the page as
         genuine pointer telemetry; it has NOT been tested against a live commercial detector.
         Caller (goto) bounds this with wait_for, so a hung renderer cannot stall the whole fetch."""
         w, h = self.fp.viewport_w, self.fp.viewport_h
-        loop = asyncio.get_running_loop()
-        deadline = loop.time()
-        pos = (random.uniform(0, w), random.uniform(0, h))
         for _ in range(2):
             end = (random.uniform(w * .1, w * .9), random.uniform(h * .1, h * .9))
-            for (x, y, dt) in humanize.human_path(pos, end, target_w=random.uniform(16, 60)):
-                # round + clamp at the boundary: a real mouse reports integer, in-viewport coords
-                xi = min(max(int(round(x)), 0), w)
-                yi = min(max(int(round(y)), 0), h)
-                with contextlib.suppress(Exception):
-                    await self._send("Input.dispatchMouseEvent",
-                                     {"type": "mouseMoved", "x": xi, "y": yi})
-                deadline += dt / 1000.0           # absolute deadline: CDP round-trip doesn't inflate dt
-                delay = deadline - loop.time()
-                if delay > 0:
-                    await asyncio.sleep(delay)
-            pos = end
+            await self.move_to(*end, target_w=random.uniform(16, 60))
+        px, py = self._mouse
         for _ in range(random.randint(2, 4)):
             with contextlib.suppress(Exception):
                 await self._send("Input.dispatchMouseEvent", {
-                    "type": "mouseWheel", "x": int(round(pos[0])), "y": int(round(pos[1])),
+                    "type": "mouseWheel", "x": int(round(px)), "y": int(round(py)),
                     "deltaX": 0, "deltaY": random.randint(300, 700)})
             await asyncio.sleep(random.uniform(0.35, 0.9))
+
+    async def move_to(self, x: float, y: float, *, target_w: float = 24.0):
+        """Human mouse move to (x, y), tracking pointer state in self._mouse. Reuses the same
+        humanize.human_path + round/clamp + absolute-deadline pacing the background motion uses, so a
+        goal-directed move (to click a real element) carries the identical human signal."""
+        w, h = self.fp.viewport_w, self.fp.viewport_h
+        x = min(max(float(x), 0.0), w)
+        y = min(max(float(y), 0.0), h)
+        start = self._mouse or (random.uniform(0, w), random.uniform(0, h))
+        loop = asyncio.get_running_loop()
+        deadline = loop.time()
+        for (px, py, dt) in humanize.human_path(start, (x, y), target_w=target_w, bound=(w, h)):
+            xi = min(max(int(round(px)), 0), w)
+            yi = min(max(int(round(py)), 0), h)
+            with contextlib.suppress(Exception):
+                await self._send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": xi, "y": yi})
+            deadline += dt / 1000.0               # absolute deadline: CDP round-trip doesn't inflate dt
+            delay = deadline - loop.time()
+            if delay > 0:
+                await asyncio.sleep(delay)
+        self._mouse = (x, y)
+
+    async def click(self, x: float | None = None, y: float | None = None, *, target_w: float = 24.0):
+        """Move to (x, y) if given, then a human left click at the current pointer: a short pre-press
+        dwell, press, a human press-hold, release."""
+        if x is not None and y is not None:
+            await self.move_to(x, y, target_w=target_w)
+        cx, cy = self._mouse or (0.0, 0.0)
+        xi, yi = int(round(cx)), int(round(cy))
+        await asyncio.sleep(random.uniform(0.03, 0.12))
+        base = {"x": xi, "y": yi, "button": "left", "clickCount": 1}
+        with contextlib.suppress(Exception):
+            await self._send("Input.dispatchMouseEvent", {"type": "mousePressed", **base})
+        await asyncio.sleep(random.uniform(0.04, 0.11))     # human press-hold duration
+        with contextlib.suppress(Exception):
+            await self._send("Input.dispatchMouseEvent", {"type": "mouseReleased", **base})
+
+    async def type_text(self, text: str):
+        """Type text with per-key human dwell. keyDown(text)+keyUp per char via the Input domain."""
+        for ch in text:
+            with contextlib.suppress(Exception):
+                await self._send("Input.dispatchKeyEvent", {"type": "keyDown", "text": ch})
+                await self._send("Input.dispatchKeyEvent", {"type": "keyUp", "text": ch})
+            await asyncio.sleep(random.uniform(0.06, 0.22))
 
     async def eval_isolated(self, expression: str) -> object:
         """Run JS in an isolated world (its own context id) — WITHOUT Runtime.enable, so no leak.
