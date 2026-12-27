@@ -6,13 +6,14 @@ the user is already logged into). No bot detection because it IS the user's brow
 Auto-start: if Chrome isn't running with CDP, fetch() starts it automatically.
 Set ACS_CDP_URL env var for a different address, ACS_CHROME_PATH for a custom binary.
 """
+import importlib.util
 import asyncio, base64, os, subprocess, time
 from acs.models import CrawlRequest, CrawlResult
 from acs.utils.limits import kill_tree
 
 _launched = None   # the Chrome process ensure_running() started, if any
 CDP_URL = os.environ.get("ACS_CDP_URL", "http://localhost:9222")
-_AVAILABLE = True
+_AVAILABLE = importlib.util.find_spec("playwright") is not None
 
 _CHROME_PATHS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",

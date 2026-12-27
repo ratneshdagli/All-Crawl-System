@@ -15,6 +15,7 @@ FIXES: Dict[str, List[List[str]]] = {
     "vision":     [[_PY, "-m", "pip", "install", "anthropic"]],
 }
 MANUAL = {
+    "cdp": 'pip install "all-crawl-system[browser]"',
     "scrapling": f'{_PY} -m pip install "scrapling[fetchers]" && scrapling install, '
                  "then remove the _AVAILABLE=False override in acs/layers/scrapling_layer.py",
     "vision_key": "set ANTHROPIC_API_KEY (or ACS_VISION=1 with an `ant auth login` profile)",
