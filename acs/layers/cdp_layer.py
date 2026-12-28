@@ -88,14 +88,15 @@ async def fetch(req: CrawlRequest) -> CrawlResult:
 async def _fetch(req: CrawlRequest, t0: float) -> CrawlResult:
     try:
         from playwright.async_api import async_playwright
-        from acs.layers._browser import started
+        from acs.layers._browser import shown_status, started, watch_statuses
         async with started(async_playwright()) as pw:
             browser = await pw.chromium.connect_over_cdp(CDP_URL, timeout=10000)
             # Use first existing context (preserves cookies/sessions) or create one
             ctx = browser.contexts[0] if browser.contexts else await browser.new_context()
             page = await ctx.new_page()
             try:
-                await page.goto(req.url, wait_until="domcontentloaded",
+                statuses = watch_statuses(page)
+                resp = await page.goto(req.url, wait_until="domcontentloaded",
                                 timeout=max(req.timeout, 30) * 1000)
                 await page.wait_for_timeout(2000)
                 html = await page.content()
@@ -105,9 +106,11 @@ async def _fetch(req: CrawlRequest, t0: float) -> CrawlResult:
                     buf = await page.screenshot(type="jpeg", quality=quality, full_page=True)
                     sc = base64.b64encode(buf).decode()
                 ms = int((time.monotonic() - t0) * 1000)
-                return CrawlResult(url=req.url, task=req.task, success=True, layer="cdp",
-                                   html=html, screenshot_b64=sc,
-                                   status_code=200, latency_ms=ms)
+                status = shown_status(resp, statuses, page.url, html) if resp else None
+                ok = not status or status < 400
+                return CrawlResult(url=req.url, task=req.task, success=ok, layer="cdp",
+                                   html=html, screenshot_b64=sc, error=None if ok else f"HTTP {status}",
+                                   status_code=status, latency_ms=ms, final_url=page.url)
             finally:
                 await page.close()
     except Exception as e:

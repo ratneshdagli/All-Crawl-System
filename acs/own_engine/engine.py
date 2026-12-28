@@ -5,7 +5,7 @@ speak CDP by hand. The single most important property: **we never call `Runtime.
 command is the automation tell every modern gate (Cloudflare, DataDome) checks for — it broadcasts
 executionContext/console events that a few lines of page JS can catch. We read the rendered page via
 the DOM domain instead, inject the disguise via Page.addScriptToEvaluateOnNewDocument, drive input
-via the Input domain, and emulate UA/timezone/locale/metrics via the Emulation domain.
+via the Input domain, and emulate UA/locale/metrics via the Emulation domain.
 """
 from __future__ import annotations
 
@@ -343,8 +343,7 @@ class Engine:
         await self._send("Emulation.setUserAgentOverride", {
             "userAgent": fp.user_agent, "acceptLanguage": fp.accept_language,
             "platform": fp.platform, "userAgentMetadata": fp.client_hints()})
-        with contextlib.suppress(Exception):
-            await self._send("Emulation.setTimezoneOverride", {"timezoneId": fp.timezone})
+        # no timezone override: the machine's own matches its exit IP, and a page that prints times shows the user theirs
         with contextlib.suppress(Exception):
             await self._send("Emulation.setLocaleOverride", {"locale": fp.locale})
         with contextlib.suppress(Exception):

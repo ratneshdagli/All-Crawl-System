@@ -72,8 +72,10 @@ async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
                     "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
                                   "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
                 }
-            async with AsyncSession(impersonate=_IMPERSONATE,
-                                    curl_options={CurlOpt.MAXFILESIZE_LARGE: MAX_PAGE_BYTES}) as s:
+            options = {CurlOpt.MAXFILESIZE_LARGE: MAX_PAGE_BYTES}
+            if via:     # NO_PROXY in the environment must not send this straight out, past the guard or the set proxy
+                options[CurlOpt.NOPROXY] = ""
+            async with AsyncSession(impersonate=_IMPERSONATE, curl_options=options) as s:
                 r, redir_err = await _get(s, req, kwargs)
                 wait = None if redir_err else _slow_down(r)
                 if wait is not None and wait <= min(_MAX_WAIT_S, req.timeout / 2):

@@ -166,11 +166,13 @@ def glob_escape(s: str) -> str:
 
 
 async def _file(url: str) -> dict:
+    from curl_cffi import CurlOpt
     from curl_cffi.requests import AsyncSession
     OUT.mkdir(parents=True, exist_ok=True)
     via = await egress.proxy_url()
     async with AsyncSession(impersonate="chrome", timeout=600,
-                            proxies={"http": via, "https": via} if via else None) as s:
+                            proxies={"http": via, "https": via} if via else None,
+                            curl_options={CurlOpt.NOPROXY: ""} if via else None) as s:     # NO_PROXY cannot skip the guard
         r = await s.get(url, stream=True, allow_redirects=False)
         hops = 0
         while r.status_code in (301, 302, 303, 307, 308) and hops < 10:   # check every hop for SSRF

@@ -205,6 +205,30 @@ async def content_of(page) -> str:
             await asyncio.sleep(0.5 * (attempt + 1))
 
 
+def watch_statuses(page) -> list:
+    """Statuses of the pages the tab itself showed: a challenge answers 403, then moves on to 200."""
+    statuses = []
+
+    def answered(r):
+        if r.request.is_navigation_request() and r.frame == page.main_frame and not (
+                300 <= r.status < 400 or r.status == 204
+                or "attachment" in r.headers.get("content-disposition", "")):   # saved, not shown
+            statuses.append(r.status)
+    page.on("response", answered)
+    return statuses
+
+
+def shown_status(resp, statuses: list, page_url: str, html: str) -> int:
+    """The status of what is on screen. A refusal is only taken back when the tab is still on the page asked for (a
+    challenge reloads it; a sign-in or "not in your region" page is somewhere else) and that page says something."""
+    status = resp.status if resp else 200
+    later = statuses[-1] if statuses else status
+    if later >= 400 or status < 400 or (urlsplit(page_url)[1:3] == urlsplit(resp.url)[1:3]
+            and visible_text(html).strip() and 'type="password"' not in html.lower()):
+        return later
+    return status
+
+
 async def browse(pw_cm, layer: str, req: CrawlRequest, launch_args=None,
                  human: bool = False) -> Optional[CrawlResult]:
     t0 = time.monotonic()
@@ -229,14 +253,7 @@ async def browse(pw_cm, layer: str, req: CrawlRequest, launch_args=None,
                         profile = None  # malformed jar; start a fresh profile
                 page = await ctx.new_page()
                 await guard_page(page, req)
-                statuses = []       # of the pages the tab itself showed: a challenge answers 403, then moves on to 200
-
-                def answered(r):
-                    if r.request.is_navigation_request() and r.frame == page.main_frame and not (
-                            300 <= r.status < 400 or r.status == 204
-                            or "attachment" in r.headers.get("content-disposition", "")):   # saved, not shown
-                        statuses.append(r.status)
-                page.on("response", answered)
+                statuses = watch_statuses(page)
                 if req.task in ("text", "markdown", "html", "links"):
                     # Text-only jobs: skip images/video/fonts - less memory per tab and faster loads.
                     await page.route("**/*", lambda r: r.abort() if r.request.resource_type in
@@ -263,12 +280,7 @@ async def browse(pw_cm, layer: str, req: CrawlRequest, launch_args=None,
                     await asyncio.sleep(6)  # managed challenges often clear themselves in a stealth browser
                     html = await content_of(page)
 
-                later = statuses[-1] if statuses else status
-                # a refusal is only taken back when the tab is still on the page asked for (a challenge reloads it; a
-                # sign-in or "not in your region" page is somewhere else) and that page says something
-                if later >= 400 or status < 400 or (urlsplit(page.url)[1:3] == urlsplit(resp.url)[1:3]
-                        and visible_text(html).strip() and 'type="password"' not in html.lower()):
-                    status = later
+                status = shown_status(resp, statuses, page.url, html)
                 if is_bot_challenge(html):
                     session.mark_bad(domain, profile)
                     return CrawlResult(url=req.url, task=req.task, success=False, layer=layer,

@@ -3,7 +3,7 @@
 Two modes:
   - Default (noise=False): inject NOTHING. This is the important finding. Real Chrome
     `--headless=new` (v159 here) + the `--disable-blink-features=AutomationControlled` launch flag +
-    CDP Emulation (UA / platform / client-hints / timezone / locale / screen, which reach Web
+    CDP Emulation (UA / platform / client-hints / locale / screen, which reach Web
     Workers too) ALREADY pass the detectors cleanly, verified live:
         sannysoft 23/0 · rebrowser 16/16 applicable (runtimeEnableLeak + workerConsistency green) ·
         deviceandbrowserinfo -> human.
