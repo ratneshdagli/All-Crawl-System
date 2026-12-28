@@ -45,9 +45,10 @@ _WALL_ONLY = ["making sure you're not a bot", "security verification", "ip addre
               "checking if you're a real user"]
 
 _JS_INDICATORS = [
-    "__next", "__nuxt", "react-root", "vue-app", "angular", "app-root",
-    "ember", "data-reactroot", "window.__INITIAL_STATE__",
+    "__next", "__nuxt", "react-root", "vue-app", "app-root", "data-reactroot",
 ]
+# framework names that are also parts of words ("member", "December", "rectangular"): only at the start of one
+_JS_NAMES = re.compile(r"(?<![a-z])(?:angular|ember(?![a-z])|emberjs|emberenv|emberapp)")
 
 
 # An error or refusal page sent with status 200: the site's own words for "this is not the page". Judged only on a
@@ -106,7 +107,7 @@ def is_bot_challenge(html: str, status: Optional[int] = None) -> bool:
 def needs_js(html: str) -> bool:
     """True when page is a JS shell with no real rendered content."""
     low = html.lower()
-    has_indicator = any(p in low for p in _JS_INDICATORS)
+    has_indicator = any(p in low for p in _JS_INDICATORS) or bool(_JS_NAMES.search(low))
     visible = re.sub(r'<[^>]+>', '', _strip_noscript(html)).strip()
     return has_indicator and len(visible) < 500
 

@@ -320,7 +320,10 @@ def read(html, url="", every=False):
             "tree": d["tree"], "pieces": d["pieces"]}
 
 
-def _whole_rows(page, chosen):
+NUMBER = re.compile(r"\W*\d[\W\d]*")     # no two parts can take the same digit, so a long odd cell stays quick
+
+
+def _whole_rows(page, chosen, tables_too=False):
     """A table row with at least half of its cells chosen is shown complete: a blank cell reads as a missing value."""
     rows = {}
     for i, places in enumerate(page["pieces"]):
@@ -328,8 +331,22 @@ def _whole_rows(page, chosen):
         if row is not None:
             rows.setdefault(row, []).append(i)
     chosen = list(chosen)
-    for ids in rows.values():
+    tables = {}
+    for row, ids in rows.items():
         if 2 * sum(chosen[i] for i in ids) >= len(ids):
+            for i in ids:
+                chosen[i] = True
+        table = next((e for e in row.iterancestors() if e.tag == "table"), None)
+        if table is not None:
+            tables.setdefault(table, []).append(ids)
+    # A table of results or prices is mostly numbers: a label without them says nothing. Once the reader keeps something
+    # from half its rows, show all of it. Layout tables (no heading cell, or tables inside) are left to the model.
+    for table, its_rows in tables.items() if tables_too else ():
+        ids = [i for r in its_rows for i in r]
+        if (len(its_rows) >= 3 and len(ids) <= 600 and table.get("role") != "presentation" and next(table.iterdescendants("table"), None) is None
+                and next(table.iter("th"), None) is not None
+                and 2 * sum(bool(NUMBER.fullmatch(page["texts"][i])) for i in ids) >= len(ids)
+                and 2 * sum(any(chosen[i] for i in r) for r in its_rows) >= len(its_rows)):
             for i in ids:
                 chosen[i] = True
     return chosen
@@ -348,10 +365,10 @@ def _unframe(body):
             e.tag = "div"
 
 
-def view(page, chosen):
+def view(page, chosen, tables_too=False):
     """HTML of the chosen blocks only, inside the page's own lists, tables, headings and links. Changes page["tree"]:
     one view per read()."""
-    for places, on in zip(page["pieces"], _whole_rows(page, chosen)):
+    for places, on in zip(page["pieces"], _whole_rows(page, chosen, tables_too)):
         if not on:
             for el, attr in places:
                 setattr(el, attr, None)

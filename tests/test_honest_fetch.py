@@ -179,3 +179,77 @@ def test_the_warning_reaches_the_answer(monkeypatch):
 def test_a_real_user_check_with_any_apostrophe(apostrophe):
     from acs.utils.detect import is_bot_challenge
     assert is_bot_challenge(f"<p>Checking if you{apostrophe}re a real user...</p>", 200)
+
+
+@pytest.mark.parametrize("word, shell", [("member", False), ("December", False), ("rectangular", False),
+                                         ('<div ng-app="x" class="angular">', True), ('<div class="ember-view">', True)])
+def test_a_framework_name_inside_a_word_is_not_an_app_shell(word, shell):
+    from acs.utils.detect import needs_js
+    assert needs_js(f"<p>Hello {word}</p>") is shell
+
+
+def test_a_short_text_file_is_an_answer_not_a_shell():
+    from acs import router
+    from acs.models import CrawlResult
+    r = CrawlResult(url="https://x.example/robots.txt", task="html", success=True, layer="curl_cffi", status_code=200,
+                    html="User-agent: *\nDisallow: /member/\nDisallow: /__next/\n", content_type="text/plain")
+    assert router._classify(r, "curl_cffi") == "ok"
+
+
+def _table(rows, head="<th>Detector</th><th>Recall</th><th>FA</th>", attrs=""):
+    from acs import reader
+    html = f"<table {attrs}><tr>{head}</tr>" + "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows)
+    d = reader.describe(f"<html><body>{html}</table></body></html>", keep=True)
+    page = {"texts": d["texts"], "pieces": d["pieces"]}
+    kept = [t.startswith(("H", "Detector", "Recall", "FA", "name")) for t in d["texts"]]      # what the model kept
+    return reader, page, kept
+
+
+RESULTS = [(f"H{i}", f"0.{i}5", f"0.0{i}") for i in range(1, 5)]
+
+
+def test_a_results_table_keeps_its_numbers():
+    reader, page, kept = _table(RESULTS)
+    assert all(reader._whole_rows(page, kept, True))
+    assert reader._whole_rows(page, kept) == kept                         # questions and parts keep their word limits
+    assert not any(reader._whole_rows(page, [False] * len(kept), True))   # a table it dropped stays dropped
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"rows": RESULTS, "head": "<td>Detector</td><td>Recall</td><td>FA</td>"},          # no heading cell
+    {"rows": RESULTS, "attrs": 'role="presentation"'},
+    {"rows": [(f"H{i}", "alpha", "beta") for i in range(4)]},                          # words, not numbers
+    {"rows": [(f"H{i}", str(i), str(i)) for i in range(300)]},                         # too big
+])
+def test_other_tables_are_left_to_the_reader(kwargs):
+    reader, page, kept = _table(**kwargs)
+    assert not all(reader._whole_rows(page, kept, True))
+
+
+def test_a_long_odd_cell_does_not_stall():
+    import time
+    from acs import reader
+    t0 = time.monotonic()
+    assert not reader.NUMBER.fullmatch("1" * 60000 + "a")
+    assert time.monotonic() - t0 < 2
+
+
+@pytest.mark.parametrize("html", ['<meta content="%7B%22EmberENV%22%3A1%7D">', '<div id="emberApp">'])
+def test_an_ember_shell_is_still_one(html):
+    from acs.utils.detect import needs_js
+    assert needs_js(html)
+
+
+def test_the_default_view_asks_for_whole_tables(monkeypatch):
+    from acs import reader, router
+    from acs.models import CrawlResult
+    asked = []
+
+    def view(page, chosen, tables_too=False):
+        asked.append(tables_too)
+        return "<p>x</p>"
+    monkeypatch.setattr(reader, "view", view)
+    monkeypatch.setattr(reader, "read", lambda *a, **k: {"kind": "listing", "texts": ["a"], "p": [1.0], "words": [1],
+                                                          "chosen": [True], "confidence": 0.9, "tree": None, "pieces": [[]]})
+    router._read(CrawlResult(url="https://x.example/", task="text", success=True, layer="curl_cffi", html="<p>a</p>"), False)
+    assert asked == [True]

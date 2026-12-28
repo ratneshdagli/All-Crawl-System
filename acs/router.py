@@ -20,6 +20,7 @@ from acs import offload, reader
 from acs.models import CrawlRequest, CrawlResult, WRITE_ACTIONS
 from acs.utils import injection
 from acs.utils.content import MAX_PAGE_BYTES, TOO_LARGE
+from acs.utils.content import is_html_type
 from acs.utils.detect import _CHROME, _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence, looks_unrendered
 from acs.utils.metrics import extract_metrics
 from acs.utils.weight import measure_weight
@@ -184,8 +185,8 @@ def _classify(result: Optional[CrawlResult], layer_name: str) -> str:
     if is_low_quality(result.html or ""):
         return "blocked"
     # H1: any non-browser HTTP layer returning a JS shell should escalate
-    if layer_name not in BROWSER_LAYERS and (
-            needs_js(result.html or "") or result.content_confidence == "js_required"):
+    if layer_name not in BROWSER_LAYERS and is_html_type(result.content_type) and (
+            needs_js(result.html or "") or result.content_confidence == "js_required"):      # a text file runs no script
         return "shell"
     if result.content_confidence == "login_wall":
         return "blocked"
@@ -690,7 +691,7 @@ def _read(result: CrawlResult, markdown: bool, question: str = None, part: int =
             doubt = [sum(page["p"][i] * page["words"][i] for i in ids) for ids in left]
             keep = sorted(sorted(range(len(left)), key=lambda k: -doubt[k])[:6])
             folded = [f"part {k + 1} ({size[k]} words): {reader.label(page, left[k])}" for k in keep] or None
-        out = _to_markdown(reader.view(page, chosen), result.html, result.url, **options) if any(chosen) else ""
+        out = _to_markdown(reader.view(page, chosen, tables_too=not question and not part), result.html, result.url, **options) if any(chosen) else ""
         out = re.sub(r"\n{3,}", "\n\n", out if markdown else re.sub(r"(?m)^#{1,6} ", "", out))
         if not out and not question:
             return None
