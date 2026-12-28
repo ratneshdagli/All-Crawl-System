@@ -11,6 +11,7 @@ import lxml.html
 from urllib.parse import urljoin
 import time
 import urllib.parse
+from html import unescape
 from typing import Dict, List, Optional
 
 from cachetools import TTLCache
@@ -248,6 +249,12 @@ _MISSING_PATH = re.compile(r"(?:^|/)(?:404|not[-_]?found)(?:$|[/.])", re.I)
 _ARTICLE_PATH = re.compile(r"/(?:wiki|docs?|blog|help|articles?|guides?)/", re.I)    # a page about signing in
 
 
+def _lost_article(path: str) -> bool:
+    """/news/2010/new-type-of-planet-found: at least two parts, the last one a slug of three or more words."""
+    parts = re.sub(r"\.\w{2,5}$", "", path.strip("/")).split("/")
+    return len(parts) > 1 and sum(word.isalpha() for word in parts[-1].split("-")) >= 3
+
+
 def _moved_note(asked: str, final: Optional[str]) -> Optional[str]:
     """A redirect that ends on the home page or a login page is how many sites say "no such page" or "not for you"."""
     if not final or final == asked:
@@ -260,11 +267,45 @@ def _moved_note(asked: str, final: Optional[str]) -> Optional[str]:
     elif _LOGIN_PATH.search(b.path) and not _LOGIN_PATH.search(a.path) and not _ARTICLE_PATH.search(b.path):
         what = "a login page"
     elif (not _HOME_PATH.fullmatch(a.path) and _HOME_PATH.fullmatch(b.path) and not b.query and not b.fragment
-          and a.netloc.lower().removeprefix("www.") == b.netloc.lower().removeprefix("www.")):     # short links leave the site
+          # short links, DOIs and click trackers leave the site too; a worded article address that does lost its page
+          and (a.netloc.lower().removeprefix("www.") == b.netloc.lower().removeprefix("www.") or _lost_article(a.path))):
         what = "the site's home page"
     else:
         return None
     return (f"NOT THE PAGE ASKED FOR, probably: the site redirected to {what} ({final}). "
+            "Do not answer from this text as if it were the requested page.")
+
+
+# A "no such page" page sent with status 200, in its own words. Only a warning, only on a page that says little, and only
+# where the words open a line: a document that merely mentions them stays what it is.
+_GONE_WORDS = (
+    r"(?:page not found|404 not found|page (?:you (?:are looking for|requested|were looking for) )?"
+    r"(?:does not|doesn[\u2019']t) exist|p[\u00e1a]gina no encontrada|la p[\u00e1a]gina .{0,80}?no existe|"
+    r"p[\u00e1a]gina n[\u00e3a]o encontrada|page (?:introuvable|non trouv[\u00e9e]e)|cette page n[\u2019']existe pas|"
+    r"seite (?:wurde )?nicht gefunden|pagina non trovata|\u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430)")
+_GONE_WORDS = _GONE_WORDS.replace(" ", r"\s+")     # lines wrap, spaces are non-breaking
+_GONE_ANY = re.compile(_GONE_WORDS, re.I)
+_GONE = re.compile(r"^\W{0,5}(?:(?:sorry|oops|error|404|the|this|that|requested)\b\W{0,5}){0,4}" + _GONE_WORDS + r"\b", re.I | re.M)
+_GONE_CHARS = 600
+
+
+def _gone_note(html: str) -> Optional[str]:
+    if not html or len(html) > 300_000 or not html.lstrip("\ufeff \t\r\n").startswith("<") \
+            or not _GONE_ANY.search(unescape(re.sub(r"<[^<>]*>", " ", html))):
+        return None     # JSON and scripts are not pages; most pages never say it, so stop before the costly part
+    try:    # a template kept hidden for later is not what the page says
+        tree = lxml.html.document_fromstring(html.encode("utf-8", "replace"), parser=lxml.html.HTMLParser(encoding="utf-8"))
+        for el in list(tree.iter(lxml.etree.Element)):
+            if el.tag not in ("html", "body") and (el.get("hidden") is not None or injection._HIDDEN_STYLE.search(el.get("style") or "")
+                    or injection._HIDDEN_CLASS.search(el.get("class") or "")):
+                el.drop_tree()
+        html = lxml.html.tostring(tree, encoding="unicode")
+    except (ValueError, lxml.etree.ParserError):
+        return None
+    seen = visible_lines(html)
+    if len(seen) >= _GONE_CHARS or not _GONE.search(seen):
+        return None
+    return ("NOT THE PAGE ASKED FOR, probably: the page itself says it does not exist. "
             "Do not answer from this text as if it were the requested page.")
 
 
@@ -395,7 +436,7 @@ async def _route(req: CrawlRequest) -> CrawlResult:
         if result.success and req.task in ("text", "markdown") and 0 < len(result.html or "") < 3_000_000:
             _raw_cache[raw_key] = result
     if result.success:
-        if moved := _moved_note(req.url, result.final_url):
+        if moved := _moved_note(req.url, result.final_url) or _gone_note(result.html):
             result = result.model_copy(update={"page_note": moved})
         if req.task in ("text", "markdown", "visible_text", "html") and result.html:
             # read the page as it arrived: trimming drops the comments and attributes such text hides in

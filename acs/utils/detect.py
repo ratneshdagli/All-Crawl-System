@@ -41,7 +41,8 @@ _WEAK = [
 
 # Too ordinary to judge a longer page by: a wall only when the page says next to nothing else
 _WALL_ONLY = ["making sure you're not a bot", "security verification", "ip address blocked",
-              "ip address has been blocked"]
+              "ip address has been blocked",
+              "checking if you're a real user"]
 
 _JS_INDICATORS = [
     "__next", "__nuxt", "react-root", "vue-app", "angular", "app-root",
@@ -97,7 +98,7 @@ def is_bot_challenge(html: str, status: Optional[int] = None) -> bool:
             return True
     # A wall that carries its code inline is long as HTML minus tags, yet shows a reader only a few lines.
     seen = visible_text(html).lower()
-    if len(seen) < 600 and any(w in seen for w in _WALL_ONLY):
+    if len(seen) < 600 and any(w in unescape(seen).replace("\u2019", "'") for w in _WALL_ONLY):
         return True
     return len(seen) < 3000 and any(w in seen for w in _WEAK)
 

@@ -120,3 +120,62 @@ def test_engine_leaves_the_machines_timezone():
     from acs.own_engine import engine
     import inspect
     assert "setTimezoneOverride" not in inspect.getsource(engine)
+
+
+@pytest.mark.parametrize("asked, final, warned", [
+    ("https://oldco.com/a1b2/how-we-price-things", "https://newco.com/", True),            # its page did not survive the move
+    ("https://news.site.com/news/2010/new-planet-is-found", "https://www.site.com/", True),
+    ("https://old.com/2010/02/new-planet-is-found.html", "https://new.com/", True),
+    ("https://bit.ly/3xYz", "https://example.com/", False),                 # a short link to a home page
+    ("https://doi.org/10.1000/xyz", "https://publisher.com/article/55", False),
+    ("https://doi.org/10.25504/FAIRsharing.2abjs5", "https://www.ebi.ac.uk/", False),
+    ("https://click.mail.shop.com/ls/click?upn=abc", "https://www.shop.com/", False),
+    ("https://oldbrand.com/us/en/", "https://newbrand.com/", False),
+    ("https://t.example/c/1f0e9a2b-4c5d-6e7f-8a9b-0c1d2e3f4a5b", "https://shop.com/", False),
+])
+def test_another_sites_front_page_is_flagged_for_a_deep_address(asked, final, warned):
+    from acs import router
+    assert bool(router._moved_note(asked, final)) is warned
+
+
+@pytest.mark.parametrize("body, warned", [
+    ("La p\u00e1gina a la que estas intentando acceder no existe.", True),
+    ("Sorry, the page you are looking for doesn't exist.", True),
+    ("Seite nicht gefunden", True),
+    ("Our guide to fixing a page not found error. " + "Real article text. " * 60, False),
+    ("Welcome to the shop.", False),
+    ("The page you requested doesn&rsquo;t exist.", True),
+    ("P&aacute;gina no encontrada", True),
+    ("Page&nbsp;not found", True),
+    ("The page does not\n   exist", True),
+    ("<span>Page</span> Not Found", True),
+    ("If the page does not exist, the API creates it.", False),
+    ('Replace the default "404 Not Found" response.', False),
+    ('</p><div style="display:none"><h2>Page not found</h2></div><p>Shop', False),
+])
+def test_a_page_that_says_it_does_not_exist_is_flagged(body, warned):
+    from acs import router
+    assert bool(router._gone_note(f"<html><body><p>{body}</p></body></html>")) is warned
+
+
+def test_a_real_user_check_is_a_bot_wall():
+    from acs.utils.detect import is_bot_challenge
+    assert is_bot_challenge("<title>Verification</title><p>Verification Required. Checking if you're a real user...</p>", 200)
+
+
+def test_the_warning_reaches_the_answer(monkeypatch):
+    from acs import router
+    from acs.models import CrawlResult
+
+    async def chain(req):
+        return CrawlResult(url=req.url, task=req.task, success=True, layer="curl_cffi", status_code=200,
+                           html="<html><body><h1>Page not found</h1></body></html>")
+    monkeypatch.setattr(router, "_layer_chain", chain)
+    r = asyncio.run(router.run(CrawlRequest(url="http://127.0.0.1:9/a", task="html", use_cookies=False, allow_private=True)))
+    assert r.page_note and "does not exist" in r.page_note
+
+
+@pytest.mark.parametrize("apostrophe", ["'", "\u2019", "&#8217;", "&rsquo;"])
+def test_a_real_user_check_with_any_apostrophe(apostrophe):
+    from acs.utils.detect import is_bot_challenge
+    assert is_bot_challenge(f"<p>Checking if you{apostrophe}re a real user...</p>", 200)
