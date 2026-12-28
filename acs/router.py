@@ -1101,7 +1101,7 @@ def _why_failed(req, layers_tried, log, challenge_seen, challenge_type) -> str:
                f"to every method tried ({tried}). ")
         if is_public():
             return msg + "Try again later; this site blocks automated access."
-        if "chrome" in (req.force_layer or "") or any(t.startswith("chrome:ok") for t in layers_tried):
+        if "chrome" in (req.force_layer or "") or any(t in ("chrome:ok", "chrome:blocked") for t in layers_tried):
             return msg + "Try again in a few minutes, or use search() to find the same content elsewhere."
         return msg + (f"Next: crawl(url='{req.url}', force_layer='chrome', timeout=90) opens it in the "
                       "user's real Chrome, which passes most bot checks. Never ask for a CAPTCHA to be solved.")

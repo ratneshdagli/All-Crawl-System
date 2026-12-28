@@ -253,3 +253,45 @@ def test_the_default_view_asks_for_whole_tables(monkeypatch):
                                                           "chosen": [True], "confidence": 0.9, "tree": None, "pieces": [[]]})
     router._read(CrawlResult(url="https://x.example/", task="text", success=True, layer="curl_cffi", html="<p>a</p>"), False)
     assert asked == [True]
+
+
+@pytest.mark.parametrize("success", [False, True])
+def test_a_failed_fetch_is_an_mcp_error(monkeypatch, success):
+    pytest.importorskip("mcp")
+    from mcp.types import CallToolResult
+    from acs import mcp_server, router
+    from acs.models import CrawlResult
+
+    async def run(req):
+        return CrawlResult(url=req.url, task="text", success=success, layer="curl_cffi", html="Access denied",
+                           error=None if success else "HTTP 403")
+    monkeypatch.setattr(router, "run", run)
+    import asyncio
+    out = asyncio.run(mcp_server.mcp._tool_manager.call_tool("crawl", {"url": "https://x.example/"}, convert_result=True))
+    if success:
+        assert not isinstance(out, CallToolResult)
+    else:
+        assert out.isError and out.content[0].text.startswith("NOT RETRIEVED: HTTP 403")
+        assert '"success": false' in out.content[1].text      # the tool's own reply is still there
+
+
+@pytest.mark.parametrize("chrome, suggest", [("chrome:blocked", False), ("chrome:busy", True), ("scrapling:blocked", True)])
+def test_chrome_is_not_suggested_after_chrome_was_blocked(chrome, suggest):
+    from acs import router
+    from acs.models import CrawlRequest
+    msg = router._why_failed(CrawlRequest(url="https://x.example/"), ["curl_cffi:blocked", chrome], [], True, "bot_wall")
+    assert ("force_layer='chrome'" in msg) is suggest
+
+
+@pytest.mark.parametrize("reply, flagged", [
+    ('{"total": 2, "ok": 0, "failed": 2, "results": []}', True),
+    ('{"total": 2, "ok": 1, "failed": 1, "results": []}', False),
+    ('{"success": false, "note": "no results", "result": "x"}', True),
+    ('{"ok": false, "error": "stale ref"}', False),            # browser(): an ordinary step result
+    ('not json', False),
+])
+def test_what_counts_as_an_mcp_error(reply, flagged):
+    pytest.importorskip("mcp")
+    from mcp.types import CallToolResult, TextContent
+    from acs import mcp_server
+    assert isinstance(mcp_server._flag_failure([TextContent(type="text", text=reply)]), CallToolResult) is flagged

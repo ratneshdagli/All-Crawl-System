@@ -5,6 +5,7 @@ Run: python -m acs.mcp_server
 Never print() to stdout here: stdout is the JSON-RPC channel.
 """
 import asyncio
+import json
 import re
 import sys
 
@@ -15,6 +16,7 @@ try:
         from mcp.server.fastmcp import FastMCP as _MCPServer   # mcp 1.x
     except ImportError:
         from mcp.server.mcpserver import _MCPServer as _MCPServer  # mcp 2.x alias fallback
+    from mcp.types import CallToolResult, TextContent
     _MCP_OK = True
 except ImportError:
     _MCP_OK = False
@@ -306,10 +308,10 @@ if _MCP_OK:
         if not crawl_html and url:
             cr = await crawl_router.run(CrawlRequest(url=url, task="html"))
             if not cr.success or not cr.html:
-                return {"error": f"Crawl failed: {cr.error}"}
+                return {"success": False, "error": f"Crawl failed: {cr.error}"}
             crawl_html = cr.html
         if not crawl_html:
-            return {"error": "provide url or html"}
+            return {"success": False, "error": "provide url or html"}
         from acs import structured
         from acs.utils.detect import llm_text
         # what a product page declares about itself costs no model call, and is there even when the model is not
@@ -616,13 +618,33 @@ if _MCP_OK:
         return await crawl_router.health_check()
 
 
+def _flag_failure(out):
+    """A tool that says success: false is an MCP error, so a client cannot take a block page for an answer. The first
+    line says so in plain words; the tool's own reply follows unchanged."""
+    content, structured = out if isinstance(out, tuple) else (out, None)
+    try:
+        data = structured if structured is not None else json.loads(content[0].text)
+        data = {"success": None, **data}
+        nothing = data.get("ok") == 0 and data.get("failed")      # a batch with every address failed
+        if not nothing and data["success"] is not False:
+            return out
+    except Exception:       # a picture, a list, a reply with no success field
+        return out
+    inner = data.get("result")
+    why = (data.get("error") or (inner.get("error") if isinstance(inner, dict) else None) or data.get("note")
+           or "see below")
+    head = TextContent(type="text", text=f"NOT RETRIEVED: {why}\nDo not answer as if this had worked.")
+    return CallToolResult(content=[head, *content], structuredContent=structured, isError=True)
+
+
 if mcp is not None:
     # Log every tool call (all tools, every transport) in logs/ops-*.jsonl.
     from acs.utils import failure_log as _oplog
     _call_tool = mcp._tool_manager.call_tool
 
     async def _logged_call_tool(name, arguments, *args, **kwargs):
-        return await _oplog.logged_call(name, arguments, lambda: _call_tool(name, arguments, *args, **kwargs))
+        out = await _oplog.logged_call(name, arguments, lambda: _call_tool(name, arguments, *args, **kwargs))
+        return _flag_failure(out)
 
     mcp._tool_manager.call_tool = _logged_call_tool
 
