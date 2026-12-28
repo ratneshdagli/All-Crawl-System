@@ -10,6 +10,7 @@ import itertools
 import re
 import secrets
 import time
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Optional
 
@@ -47,12 +48,17 @@ def token_ok(given: str) -> bool:
 
 
 # ---- server side: lives in the REST process ----
+caller_gone = ContextVar("caller_gone", default=lambda: False)   # set by the /ext routes
+RECONNECT_S = 5   # a dropped extension dials back after 1 s (background.js)
+
+
 class Bridge:
     def __init__(self):
         self.ws = None
         self.version = None
         self.pending: dict = {}
         self.ids = itertools.count(1)
+        self.lost = float("-inf")   # when the extension last dropped
 
     async def serve(self, ws):
         self.ws = ws
@@ -67,12 +73,21 @@ class Bridge:
         finally:
             if self.ws is ws:
                 self.ws, self.version = None, None
+                self.lost = time.monotonic()
             for fut in self.pending.values():
                 if not fut.done():
                     fut.set_exception(ConnectionError("extension disconnected"))
             self.pending.clear()
 
     async def call(self, op: str, wait: float, **args) -> dict:
+        # Ride out a short drop. The time spent comes out of `wait`, so a command is never sent after
+        # the caller has given up. An extension that was never there fails at once.
+        began = time.monotonic()
+        if began - self.lost < 60:
+            while not self.ws and time.monotonic() - began < min(RECONNECT_S, wait / 2):
+                await asyncio.sleep(0.25)
+        if caller_gone.get()():   # never click or type for a caller who has already hung up
+            raise ConnectionError("the caller gave up before the command was sent")
         if not self.ws:
             raise ConnectionError("ACS Chrome extension is not connected (load extension/ in Chrome)")
         i = next(self.ids)
@@ -80,7 +95,7 @@ class Bridge:
         self.pending[i] = fut
         await self.ws.send_json({"id": i, "op": op, **args})
         try:
-            return await asyncio.wait_for(fut, wait)
+            return await asyncio.wait_for(fut, wait - (time.monotonic() - began))
         finally:
             self.pending.pop(i, None)
 

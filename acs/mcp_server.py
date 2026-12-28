@@ -161,7 +161,7 @@ if _MCP_OK:
         # M14: default task matches crawl() (text), not html
         batch = BatchRequest(urls=urls, task=task, stealth=stealth, concurrency=concurrency,
                              **({} if timeout is None else {"timeout": timeout}))
-        results = await jobs.run_batch(batch)
+        results = await jobs.run_batch(batch, deadline=270)   # MCP clients give up after 300 s of silence
         if compact:
             rows = [{"url": r.url, "success": r.success, "layer": r.layer,
                      "status_code": r.status_code, "error": r.error} for r in results]

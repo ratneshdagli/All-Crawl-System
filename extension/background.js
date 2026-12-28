@@ -26,8 +26,10 @@ function badge(on) {
 function connect() {
   if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
   try { ws = new WebSocket(WS_URL); } catch (e) { badge(false); return; }
-  ws.onopen = () => { badge(true); ws.send(JSON.stringify({ hello: true, version: VERSION })); };
-  ws.onclose = () => { badge(false); ws = null; };
+  let opened = false;
+  ws.onopen = () => { opened = true; badge(true); ws.send(JSON.stringify({ hello: true, version: VERSION })); };
+  // One quick redial after a drop; if ACS is really down the alarm below takes over.
+  ws.onclose = () => { badge(false); ws = null; if (opened) setTimeout(connect, 1000); };
   ws.onerror = () => {};
   ws.onmessage = async (ev) => {
     const msg = JSON.parse(ev.data);

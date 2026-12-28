@@ -294,18 +294,32 @@ async def ext_status(x_acs_token: str = Header("")) -> dict:
     return {"connected": _chrome.bridge.ws is not None, "version": _chrome.bridge.version}
 
 
+@contextlib.asynccontextmanager
+async def _watching(request: Request):
+    """Tell the bridge when the HTTP caller has hung up, so it sends nothing for them.
+    request.is_disconnected() never says so behind our middlewares, hence a task waiting on the socket."""
+    watcher = asyncio.create_task(request.receive())   # the body is read; only the disconnect is left
+    token = _chrome.caller_gone.set(watcher.done)
+    try:
+        yield
+    finally:
+        _chrome.caller_gone.reset(token)
+        watcher.cancel()
+
+
 @app.post("/ext/fetch")
-async def ext_fetch(body: dict, x_acs_token: str = Header("")) -> dict:
+async def ext_fetch(body: dict, request: Request, x_acs_token: str = Header("")) -> dict:
     _ext_auth(x_acs_token)
     timeout = min(max(int(body.get("timeout", 30)), 5), 120)
-    try:
-        actions = body.get("actions") or []
-        return await _chrome.bridge.call("fetch", timeout + 10 + 12 * len(actions) + 15 * bool(body.get("scroll")) + 20 * bool(body.get("shot")),
-                                         url=str(body.get("url", "")), wait_ms=int(body.get("wait_ms", 2000)),
-                                         timeout=timeout, scroll=bool(body.get("scroll")), actions=actions[:15],
-                                         shot=str(body.get("shot") or ""))
-    except (ConnectionError, asyncio.TimeoutError) as e:
-        return {"ok": False, "error": str(e) or "timed out"}
+    async with _watching(request):
+        try:
+            actions = body.get("actions") or []
+            return await _chrome.bridge.call("fetch", timeout + 10 + 12 * len(actions) + 15 * bool(body.get("scroll")) + 20 * bool(body.get("shot")),
+                                             url=str(body.get("url", "")), wait_ms=int(body.get("wait_ms", 2000)),
+                                             timeout=timeout, scroll=bool(body.get("scroll")), actions=actions[:15],
+                                             shot=str(body.get("shot") or ""))
+        except (ConnectionError, asyncio.TimeoutError) as e:
+            return {"ok": False, "error": str(e) or "timed out"}
 
 
 # Every Google question goes through this endpoint: starts are spaced a little so they never go out in one burst.
@@ -333,15 +347,16 @@ async def _google_paced(ask) -> dict:
 
 
 @app.post("/ext/ask_google")
-async def ext_ask_google(body: dict, x_acs_token: str = Header("")) -> dict:
+async def ext_ask_google(body: dict, request: Request, x_acs_token: str = Header("")) -> dict:
     """Ask Google AI Mode in a new tab of the user's Chrome (typed with real input). Token-only, never public."""
     _ext_auth(x_acs_token)
     timeout = min(max(int(body.get("timeout", 90)), 20), 180)
-    try:
-        return await _google_paced(lambda: _chrome.bridge.call(
-            "ask_google", timeout + 40, query=str(body.get("query", "")), timeout=timeout))
-    except (ConnectionError, asyncio.TimeoutError) as e:
-        return {"ok": False, "error": str(e) or "timed out"}
+    async with _watching(request):
+        try:
+            return await _google_paced(lambda: _chrome.bridge.call(
+                "ask_google", timeout + 40, query=str(body.get("query", "")), timeout=timeout))
+        except (ConnectionError, asyncio.TimeoutError) as e:
+            return {"ok": False, "error": str(e) or "timed out"}
 
 
 @app.post("/ext/reload")
@@ -365,7 +380,7 @@ async def ext_cookies(body: dict, x_acs_token: str = Header("")) -> dict:
 
 
 @app.post("/ext/browser")
-async def ext_browser(body: dict, x_acs_token: str = Header("")) -> dict:
+async def ext_browser(body: dict, request: Request, x_acs_token: str = Header("")) -> dict:
     """One browser-session command for the extension (tabs, snapshot, act, upload...). Token-only, local only.
     The guards (URL, upload paths, eval, public refusal) live in acs/browser.py, which builds these bodies."""
     _ext_auth(x_acs_token)
@@ -374,10 +389,11 @@ async def ext_browser(body: dict, x_acs_token: str = Header("")) -> dict:
     wait = min(max(float(body.get("wait", 40)), 5), 400)
     if body.get("cmd") == "batch":   # steps go through acs/browser.py one by one, so every one is guarded
         raise HTTPException(400, "send steps one at a time through acs.browser: a raw batch would skip the guards")
-    try:
-        return await _chrome.bridge.call("browser", wait, cmd=str(body.get("cmd", "")), args=body.get("args") or {})
-    except (ConnectionError, asyncio.TimeoutError) as e:
-        return {"ok": False, "error": str(e) or "timed out waiting for the extension"}
+    async with _watching(request):
+        try:
+            return await _chrome.bridge.call("browser", wait, cmd=str(body.get("cmd", "")), args=body.get("args") or {})
+        except (ConnectionError, asyncio.TimeoutError) as e:
+            return {"ok": False, "error": str(e) or "timed out waiting for the extension"}
 
 
 @app.delete("/cookies/{domain}")

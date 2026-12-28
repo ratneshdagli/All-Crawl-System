@@ -11,25 +11,50 @@ from acs.models import BatchRequest, CrawlRequest, CrawlResult
 
 # ponytail: in-memory, single process, lost on restart. Swap for Redis if you run several workers.
 _jobs: TTLCache = TTLCache(maxsize=500, ttl=86400)
+_leftover: set = set()   # cancelled fetches still cleaning up; held so they are not garbage collected
 
 
 async def run_batch(batch: BatchRequest,
-                    on_result: Optional[Callable[[CrawlResult], None]] = None) -> List[CrawlResult]:
-    """Crawl all URLs with bounded concurrency; results in input order."""
+                    on_result: Optional[Callable[[CrawlResult], None]] = None,
+                    deadline: Optional[float] = None) -> List[CrawlResult]:
+    """Crawl all URLs with bounded concurrency; results in input order.
+    deadline (seconds) returns what finished and marks the rest failed, so a waiting client gets an answer."""
     sem = asyncio.Semaphore(batch.concurrency)
     opts = batch.model_dump(exclude={"urls", "concurrency"}, exclude_unset=True)
 
-    async def one(url: str) -> CrawlResult:
+    async def fetch(url: str) -> CrawlResult:
         async with sem:
             try:
-                r = await router.run(CrawlRequest(url=url, **opts))
+                return await router.run(CrawlRequest(url=url, **opts))
             except Exception as e:  # one bad URL must not sink the batch
-                r = CrawlResult(url=url, task=batch.task, success=False, layer="none", error=str(e))
+                return CrawlResult(url=url, task=batch.task, success=False, layer="none", error=str(e))
+
+    async def one(url: str) -> CrawlResult:
+        r = await fetch(url)
         if on_result:
             on_result(r)
         return r
 
-    results = list(await asyncio.gather(*(one(u) for u in batch.urls)))
+    # asyncio.wait, not wait_for: a cancelled fetch may take long to clean up, and the answer must not wait for it
+    tasks = [asyncio.create_task(one(u)) for u in batch.urls]
+    try:
+        done = (await asyncio.wait(tasks, timeout=deadline))[0] if tasks else set()
+    finally:   # late ones, or all of them when the batch itself is cancelled
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+                _leftover.add(task)
+                task.add_done_callback(_leftover.discard)
+    results = []
+    for url, task in zip(batch.urls, tasks):
+        if task in done:
+            results.append(task.result())
+            continue
+        results.append(CrawlResult(url=url, task=batch.task, success=False, layer="none",
+                                   error=f"not finished within the {deadline:g}s batch limit; "
+                                         "crawl this URL on its own or send fewer URLs"))
+        if on_result:
+            on_result(results[-1])
     if getattr(batch, "webhook_url", None):
         try:
             import httpx
