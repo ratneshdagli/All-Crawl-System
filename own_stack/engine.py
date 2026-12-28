@@ -683,15 +683,21 @@ class Engine:
 
     async def type_text(self, text: str):
         """Type text with human keystroke dynamics (humanize.key_delays): a flight gap before each key
-        and a key-hold dwell, longer after spaces/punctuation. keyDown(text)+keyUp per char via Input."""
+        and a key-hold dwell, longer after spaces/punctuation. Each char carries its real US-QWERTY
+        key/code/keyCode (humanize.key_event) and holds Shift for uppercase and shifted symbols, so the
+        keypress is never the empty-key+empty-code synthetic tell and '@'/'!' arrive with shiftKey set --
+        what a real keyboard does, and what behavioural detectors (deviceandbrowserinfo/Castle:
+        numSuspiciousKeyEvents, typeAtWithModifier) check. keyDown(text)+keyUp per char via Input."""
         for ch, (dwell, flight) in zip(text, humanize.key_delays(text)):
             if flight:
                 await asyncio.sleep(flight / 1000.0)
+            code, vk, shift = humanize.key_event(ch)
+            meta = {"key": ch, "code": code, "windowsVirtualKeyCode": vk, "modifiers": 8 if shift else 0}
             with contextlib.suppress(Exception):
-                await self._send("Input.dispatchKeyEvent", {"type": "keyDown", "text": ch})
+                await self._send("Input.dispatchKeyEvent", {"type": "keyDown", "text": ch, **meta})
             await asyncio.sleep(dwell / 1000.0)
             with contextlib.suppress(Exception):
-                await self._send("Input.dispatchKeyEvent", {"type": "keyUp", "text": ch})
+                await self._send("Input.dispatchKeyEvent", {"type": "keyUp", **meta})
 
     async def eval_isolated(self, expression: str) -> object:
         """Run JS in an isolated world (its own context id) — WITHOUT Runtime.enable, so no leak.

@@ -234,13 +234,34 @@ fingerprint + behaviour. Against it, own_stack's raw-CDP motion is clean on **ev
 first external confirmation that raw CDP input is *not* detected as CDP automation and that the mouse
 motion does not trip the "inconsistent coordinates" CDP-mouse-leak check — the engine's core bet.
 
-**Caveat (honest):** the page returned `isBot: true` with exactly one true signal,
-`suspiciousClientSideBehavior`. But that result is confounded by the harness, not a demonstrated motion
-failure: the page's genuine click→submit flow would not fire reliably over CDP on that unusual form, so
-the verdict was obtained by driving the detection POST ourselves with a thin interaction payload (the
-page's `collectAsyncInteractions` returned empty in our hands). A login submitted with near-empty
-client-side interaction data reads as suspicious on its own. The trustworthy part is the hard-signal
-table above (all clean); whether `suspiciousClientSideBehavior` survives a full natural-interaction
-submit is unresolved and would need either a working real-click submit on that page or a real-browser
-control. Dead free behavioural oracles found along the way: incolumitas's ABS score is decommissioned
-(HTTP 410); Google's reCAPTCHA v3 demo returns a deliberately sandboxed, meaningless score.
+**Behavioural — PASS, after two fixes (2026-12-28).** The first genuine-interaction run still tripped
+the one behavioural signal, `suspiciousClientSideBehavior`. Reading Castle's own collector
+(`collectAsyncInteractions`, dumped live) showed exactly what it flags, and own_stack was tripping three:
+  - clicking a field's geometric centre — `hasClicked{Email,Password,Submit}ExactCenter` (within 1px) /
+    `SmallMargin` (within 3px); the driver clicked dead-centre;
+  - keypress events with empty `key` *and* `code` — `numSuspiciousKeyEvents{Email,Password}`; `type_text`
+    sent only CDP `text`, leaving both empty;
+  - typing `@` with no Shift — `typeAtWithModifier`; on a US layout `@` is Shift+2.
+
+Two fixes close all three: `type_text` now emits real key events (`humanize.key_event`: physical
+`code`/`windowsVirtualKeyCode`, Shift held for uppercase & shifted symbols), and the form driver clicks
+off-centre (`detector_check.off_center`, ≥4–6px from centre, inside the element). With those, own_stack
+scores **`isBot: false`, "You are human!"** — every signal clean, including
+`suspiciousClientSideBehavior: false` — reproduced each run by `check_castle_behavioral` in
+`detector_check.py`. (Gotcha en route: the page smooth-scrolls, so the login form must be scrolled into
+view with `behavior:'instant'` before measuring click coordinates, or the fields slide ~90px under the
+click and the email/password fills swap.)
+
+**Three-way control, same page:**
+
+| driver | hard CDP / automation signals | suspiciousClientSideBehavior | verdict |
+|---|---|---|---|
+| **own_stack** (raw CDP, real key events + off-centre clicks) | all clean | **false** | **human** |
+| ACS → owner's real Chrome (human typed) | `isAutomatedWithCDP` **true** | false | bot |
+| own_stack (naive: centre clicks, text-only keys) | all clean | true | bot |
+
+own_stack is the only driver here that clears **both** halves: it is invisible to the hard
+CDP-automation checks that even ACS driving a genuine, logged-in Chrome *fails*, and — once it clicks and
+types like a person — it clears the behavioural classifier too. Dead free behavioural oracles found along
+the way: incolumitas's ABS score is decommissioned (HTTP 410); Google's reCAPTCHA v3 demo returns a
+deliberately sandboxed, meaningless score.

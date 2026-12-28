@@ -375,6 +375,40 @@ def key_delays(text: str, rng: random.Random | None = None) -> List[Tuple[float,
     return out
 
 
+# US-QWERTY key map for realistic KeyboardEvent key/code/keyCode + shift. A real keyboard reports the
+# physical code ("KeyA", "Digit2") and holds Shift for uppercase and shifted symbols; a synthetic typer
+# that sends only the character leaves code/key empty and types "@" with no Shift -- exactly what
+# behavioural detectors (deviceandbrowserinfo/Castle: numSuspiciousKeyEvents, typeAtWithModifier) flag.
+_SHIFT_SYMBOLS = {'!': ('Digit1', 49), '@': ('Digit2', 50), '#': ('Digit3', 51), '$': ('Digit4', 52),
+                  '%': ('Digit5', 53), '^': ('Digit6', 54), '&': ('Digit7', 55), '*': ('Digit8', 56),
+                  '(': ('Digit9', 57), ')': ('Digit0', 48), '_': ('Minus', 189), '+': ('Equal', 187),
+                  '{': ('BracketLeft', 219), '}': ('BracketRight', 221), '|': ('Backslash', 220),
+                  ':': ('Semicolon', 186), '"': ('Quote', 222), '<': ('Comma', 188), '>': ('Period', 190),
+                  '?': ('Slash', 191), '~': ('Backquote', 192)}
+_UNSHIFT_PUNCT = {'-': ('Minus', 189), '=': ('Equal', 187), '[': ('BracketLeft', 219),
+                  ']': ('BracketRight', 221), '\\': ('Backslash', 220), ';': ('Semicolon', 186),
+                  "'": ('Quote', 222), ',': ('Comma', 188), '.': ('Period', 190), '/': ('Slash', 191),
+                  '`': ('Backquote', 192), ' ': ('Space', 32)}
+
+
+def key_event(ch: str) -> Tuple[str, int, bool]:
+    """(code, windowsVirtualKeyCode, shift) for one character on a US-QWERTY layout, so a CDP key event
+    carries a real physical code and holds Shift for uppercase / shifted symbols. Unknown characters ->
+    ('', 0, ch.isupper()): still safe, because the dispatched `key` is the character itself, so the event
+    is never the empty-key+empty-code synthetic tell -- only code is unknown."""
+    if ch.isascii() and ch.isalpha():
+        return 'Key' + ch.upper(), ord(ch.upper()), ch.isupper()
+    if ch in "0123456789":                       # ASCII digits only (ch.isdigit() accepts '²','٣' etc.)
+        return 'Digit' + ch, ord(ch), False
+    if ch in _SHIFT_SYMBOLS:
+        code, vk = _SHIFT_SYMBOLS[ch]
+        return code, vk, True
+    if ch in _UNSHIFT_PUNCT:
+        code, vk = _UNSHIFT_PUNCT[ch]
+        return code, vk, False
+    return '', 0, ch.isupper()
+
+
 # --------------------------------------------------------------------------------------------------
 def bot_score(trace: List[Step]) -> Tuple[float, dict]:
     """ROUGH dev smoke oracle in [0 human .. 1 bot] from motion features. Easily fooled (a noisy
@@ -517,6 +551,20 @@ def _demo() -> None:
     assert kd[0][1] == 0.0 and all(d >= 20 and f >= 0 and math.isfinite(d) and math.isfinite(f) for d, f in kd)
     md = sum(d for d, _ in kd) / len(kd); mf = sum(f for _, f in kd[1:]) / (len(kd) - 1)
     assert 40 < md < 140 and 60 < mf < 450, (md, mf)      # dwell/flight in plausible human ranges
+
+    # key_event: real physical code + Shift for uppercase & shifted symbols -- the exact things a
+    # behavioural detector checks (empty key/code, and '@' typed without Shift).
+    assert key_event('a') == ('KeyA', 65, False)
+    assert key_event('T') == ('KeyT', 84, True)           # uppercase holds Shift
+    assert key_event('5') == ('Digit5', 53, False)
+    assert key_event('@') == ('Digit2', 50, True)         # '@' = Shift+2 on US layout
+    assert key_event('!') == ('Digit1', 49, True)
+    assert key_event('.') == ('Period', 190, False)
+    assert key_event(' ') == ('Space', 32, False)
+    _c, _v, _s = key_event('\u20ac')                      # unknown char: empty code, but `key` (the char)
+    assert _c == '' and _v == 0                            # is still dispatched -> not the empty-key tell
+    assert key_event('\u00b2') == ('', 0, False)          # '²' is .isdigit() but NOT an ASCII digit key
+    assert key_event('\u0663') == ('', 0, False)          # Arabic-Indic '٣' likewise -> no bogus 'Digit' code
 
     # our move over several seeds: human-shaped (curved, early velocity peak), finite, usable.
     # Measured Balabit corpus (fit_warp_pca.py / the scratchpad parsers): straightness median ~0.83 over
