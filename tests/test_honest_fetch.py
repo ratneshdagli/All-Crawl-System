@@ -287,7 +287,10 @@ def test_chrome_is_not_suggested_after_chrome_was_blocked(chrome, suggest):
     ('{"total": 2, "ok": 0, "failed": 2, "results": []}', True),
     ('{"total": 2, "ok": 1, "failed": 1, "results": []}', False),
     ('{"success": false, "note": "no results", "result": "x"}', True),
-    ('{"ok": false, "error": "stale ref"}', False),            # browser(): an ordinary step result
+    ('{"ok": false, "error": "stale ref"}', True),             # browser()
+    ('{"ok": true}', False),
+    ('{"query": "q", "results": [], "errors": ["brave: timeout"]}', True),
+    ('{"query": "q", "results": [1], "search_errors": ["x"]}', False),
     ('not json', False),
 ])
 def test_what_counts_as_an_mcp_error(reply, flagged):
@@ -295,3 +298,23 @@ def test_what_counts_as_an_mcp_error(reply, flagged):
     from mcp.types import CallToolResult, TextContent
     from acs import mcp_server
     assert isinstance(mcp_server._flag_failure([TextContent(type="text", text=reply)]), CallToolResult) is flagged
+
+
+@pytest.mark.parametrize("reply, doubt", [
+    ({"success": True, "content_confidence": "high"}, None),
+    ({"success": True, "content_confidence": "login_wall"}, "log-in page"),
+    ({"success": True, "content_confidence": "high", "page_note": "NOT THE PAGE ASKED FOR, probably"}, "NOT THE PAGE"),
+    ({"results": [{"crawled": False}, {"crawled": False}], "total": 2}, "snippets only"),
+    ({"results": [{"crawled": False}, {"crawled": True}], "total": 2}, None),
+])
+def test_a_doubtful_success_says_so_first(reply, doubt):
+    pytest.importorskip("mcp")
+    import json
+    from mcp.types import CallToolResult, TextContent
+    from acs import mcp_server
+    out = mcp_server._flag_failure([TextContent(type="text", text=json.dumps(reply))])
+    if doubt is None:
+        assert not isinstance(out, CallToolResult)
+    else:
+        assert isinstance(out, CallToolResult) and not out.isError
+        assert out.content[0].text.startswith("UNSURE:") and doubt in out.content[0].text

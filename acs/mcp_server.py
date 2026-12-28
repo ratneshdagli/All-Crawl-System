@@ -389,7 +389,7 @@ if _MCP_OK:
         except Exception as e:
             # M9: ensure error is non-empty so caller knows extraction failed
             err = str(e) or f"LLM extraction failed (backend={ai_backend}, no detail)"
-            return {"error": err, **extra}
+            return {"success": False, "error": err, **extra}
 
     @mcp.tool()
     async def search(query: str, engines: list[str] = None, language: str = "en",
@@ -498,6 +498,7 @@ if _MCP_OK:
             result = await crawl_router.run(CrawlRequest(url=url, task="text", timeout=timeout))
             out = _trim(result, 15000)
             return {"success": result.success, "url": url, "content": out.get("html"),
+                    "page_note": out.get("page_note"), "content_confidence": out.get("content_confidence"),
                     "layer": result.layer, "error": result.error,
                     **({"truncated_note": out["truncated_note"]} if "truncated_note" in out else {})}
 
@@ -618,21 +619,39 @@ if _MCP_OK:
         return await crawl_router.health_check()
 
 
+_DOUBT = {"login_wall": "this looks like a log-in page, not the content",
+          "js_required": "the page looks unfinished: its scripts have not filled it in",
+          "low": "little text came back, or only part of the page"}
+
+
+def _doubt(data) -> str:
+    """Why a successful reply may still not be what was asked for, or ""."""
+    rows = data.get("results")
+    if rows and all(isinstance(r, dict) and r.get("crawled") is False for r in rows):
+        return "no page could be fetched; these are search snippets only"
+    return data.get("page_note") or _DOUBT.get(data.get("content_confidence"), "")
+
+
 def _flag_failure(out):
     """A tool that says success: false is an MCP error, so a client cannot take a block page for an answer. The first
-    line says so in plain words; the tool's own reply follows unchanged."""
+    line says so in plain words; the tool's own reply follows unchanged. A doubtful success gets the doubt first."""
     content, structured = out if isinstance(out, tuple) else (out, None)
     try:
         data = structured if structured is not None else json.loads(content[0].text)
-        data = {"success": None, **data}
-        nothing = data.get("ok") == 0 and data.get("failed")      # a batch with every address failed
-        if not nothing and data["success"] is not False:
-            return out
+        errors = data.get("errors") or data.get("search_errors")
+        nothing = (data.get("ok") == 0 and data.get("failed")            # a batch with every address failed
+                   or data.get("results") == [] and errors)              # a search that found nothing because engines failed
+        if not (nothing or data.get("success") is False or data.get("ok") is False):   # ok: browser()
+            why = _doubt(data)
+            if not why:
+                return out
+            head = TextContent(type="text", text=f"UNSURE: {why}\nCheck this is what you asked for before answering from it.")
+            return CallToolResult(content=[head, *content], structuredContent=structured)
     except Exception:       # a picture, a list, a reply with no success field
         return out
     inner = data.get("result")
-    why = (data.get("error") or (inner.get("error") if isinstance(inner, dict) else None) or data.get("note")
-           or "see below")
+    why = (data.get("error") or (inner.get("error") if isinstance(inner, dict) else None)
+           or (str(errors)[:300] if errors else data.get("note") or "see below"))
     head = TextContent(type="text", text=f"NOT RETRIEVED: {why}\nDo not answer as if this had worked.")
     return CallToolResult(content=[head, *content], structuredContent=structured, isError=True)
 
