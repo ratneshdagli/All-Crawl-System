@@ -167,7 +167,8 @@ if _MCP_OK:
         if compact:
             rows = [{"url": r.url, "success": r.success, "layer": r.layer,
                      "status_code": r.status_code, "error": r.error,
-                     **({"page_note": r.page_note} if r.page_note else {})} for r in results]
+                     **({"page_note": r.page_note} if r.page_note else {}),
+                     **({"content_confidence": r.content_confidence} if r.content_confidence in _DOUBT else {})} for r in results]
         else:
             # 10+ pages x 15k chars overflowed the caller's result limit: share ~30k between them.
             cap = min(max_html_chars, max(1000, 30000 // len(results))) if max_html_chars else 0
@@ -305,11 +306,13 @@ if _MCP_OK:
         # Inline the extraction logic (avoid HTTP round-trip to self)
         import httpx as _hx, json as _j, re as _re
         crawl_html = html
+        doubts = {}
         if not crawl_html and url:
             cr = await crawl_router.run(CrawlRequest(url=url, task="html"))
             if not cr.success or not cr.html:
                 return {"success": False, "error": f"Crawl failed: {cr.error}"}
             crawl_html = cr.html
+            doubts = {"page_note": cr.page_note, "content_confidence": cr.content_confidence}
         if not crawl_html:
             return {"success": False, "error": "provide url or html"}
         from acs import structured
@@ -317,6 +320,7 @@ if _MCP_OK:
         # what a product page declares about itself costs no model call, and is there even when the model is not
         declared = await asyncio.to_thread(structured.product, crawl_html)
         extra = {"structured_data": declared} if declared else {}
+        extra.update({k: v for k, v in doubts.items() if v and v != "high"})
         cleaned_html = llm_text(crawl_html)     # no menus/footers: the window goes to the page's own content
         max_chars = 12000
         from acs.research import extract_window
@@ -629,6 +633,10 @@ def _doubt(data) -> str:
     rows = data.get("results")
     if rows and all(isinstance(r, dict) and r.get("crawled") is False for r in rows):
         return "no page could be fetched; these are search snippets only"
+    doubtful = [r.get("url") for r in rows or [] if isinstance(r, dict) and r.get("success")
+                and (r.get("page_note") or _DOUBT.get(r.get("content_confidence")))]
+    if doubtful:
+        return f"{len(doubtful)} of {len(rows)} pages may not be what was asked for, first: {doubtful[0]}"
     return data.get("page_note") or _DOUBT.get(data.get("content_confidence"), "")
 
 

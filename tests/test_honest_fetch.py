@@ -318,3 +318,27 @@ def test_a_doubtful_success_says_so_first(reply, doubt):
     else:
         assert isinstance(out, CallToolResult) and not out.isError
         assert out.content[0].text.startswith("UNSURE:") and doubt in out.content[0].text
+
+
+def test_extract_and_batch_carry_the_doubt(monkeypatch):
+    pytest.importorskip("mcp")
+    import asyncio, json
+    from acs import mcp_server, router
+    from acs.models import CrawlResult
+
+    async def run(req):
+        return CrawlResult(url=req.url, task="html", success=True, layer="curl_cffi", html="<p>Sign in</p>",
+                           content_confidence="login_wall")
+
+    async def ask(prompt, **kw):
+        return '{"a": 1}'
+    monkeypatch.setattr(router, "run", run)
+    from acs.utils import claude_cli
+    monkeypatch.setattr(claude_cli, "ask", ask)
+    out = asyncio.run(mcp_server.mcp._tool_manager.call_tool(
+        "extract", {"url": "https://x.example/", "instruction": "a", "ai_backend": "claude"}, convert_result=True))
+    assert out.content[0].text.startswith("UNSURE: this looks like a log-in page"), out
+
+    rows = {"results": [{"url": "u1", "success": True, "page_note": "NOT THE PAGE"}, {"url": "u2", "success": True}], "ok": 2}
+    assert mcp_server._doubt(rows).startswith("1 of 2 pages")
+    assert mcp_server._doubt({"results": [{"url": "u2", "success": True, "content_confidence": "high"}]}) == ""
