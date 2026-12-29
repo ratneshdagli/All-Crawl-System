@@ -342,3 +342,27 @@ def test_extract_and_batch_carry_the_doubt(monkeypatch):
     rows = {"results": [{"url": "u1", "success": True, "page_note": "NOT THE PAGE"}, {"url": "u2", "success": True}], "ok": 2}
     assert mcp_server._doubt(rows).startswith("1 of 2 pages")
     assert mcp_server._doubt({"results": [{"url": "u2", "success": True, "content_confidence": "high"}]}) == ""
+
+
+def test_the_engine_loads_plain_http_without_a_warning_screen():
+    import types
+    from acs.own_engine import engine
+    fp = types.SimpleNamespace(user_agent="x", locale="en-US", viewport_w=1, viewport_h=1)
+    me = types.SimpleNamespace(profile_dir="p", fp=fp, hidden=False, headless=True, _proxy_server=None)
+    cls = next(c for c in vars(engine).values() if isinstance(c, type) and "_flags" in vars(c))
+    features = [f for f in cls._flags(me, 1) if f.startswith("--disable-features=")]
+    assert len(features) == 1 and "HttpsFirstBalancedModeAutoEnable" in features[0]
+
+
+def test_the_engine_knows_the_address_of_the_document_it_read():
+    import asyncio, types
+    from acs.own_engine import engine
+    cls = next(c for c in vars(engine).values() if isinstance(c, type) and "_outer_html" in vars(c))
+
+    async def send(method, params=None):
+        if method == "DOM.getDocument":
+            return {"root": {"nodeId": 1, "documentURL": "chrome-error://chromewebdata/"}}
+        return {"outerHTML": "<html></html>"}
+    me = types.SimpleNamespace(_send=send, _shown_url="")
+    asyncio.run(cls._outer_html(me))
+    assert me._shown_url.startswith("chrome-error:")

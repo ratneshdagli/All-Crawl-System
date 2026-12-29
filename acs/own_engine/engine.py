@@ -128,6 +128,7 @@ class Engine:
         self.guard = guard
         self._guard_block_reason: Optional[str] = None   # set if the MAIN document itself was refused
         self._main_frame_id: Optional[str] = None
+        self._shown_url = ""                             # documentURL of the page last read
 
     # --- launch / connect -------------------------------------------------------------------------
     def _flags(self, port: int) -> list[str]:
@@ -136,7 +137,10 @@ class Engine:
             f"--user-data-dir={self.profile_dir}",
             "--no-first-run", "--no-default-browser-check", "--no-service-autorun",
             "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows",
-            "--disable-renderer-backgrounding", "--disable-features=Translate,AcceptCHFrame",
+            "--disable-renderer-backgrounding",
+            # HttpsFirstBalancedModeAutoEnable off: else Chrome puts plain http behind a warning screen and http-only
+            # sites never load. https upgrading stays on: it falls back to http by itself.
+            "--disable-features=Translate,AcceptCHFrame,HttpsFirstBalancedModeAutoEnable",
             "--disable-blink-features=AutomationControlled",   # drops navigator.webdriver at source
             # Set the UA at the browser level so EVERY context inherits it natively — including Web
             # Workers, which CDP Emulation.setUserAgentOverride does not reliably reach, leaving a
@@ -444,7 +448,7 @@ class Engine:
                               ms=int((time.monotonic() - t0) * 1000))
             shot = await self._screenshot() if screenshot else None
             eff = status if status is not None else any_status
-            dead = bool(nav_error) or self._looks_dead(html)
+            dead = bool(nav_error) or self._looks_dead(html) or self._shown_url.startswith("chrome-error:")   # a later hop failed
             if dead:
                 # A net-error page or a bot wall. Do not let it masquerade as success: drop a
                 # fabricated/redirect 2xx to the real block status if one was seen, else to None.
@@ -568,6 +572,8 @@ class Engine:
             try:
                 root = await self._send("DOM.getDocument", {"depth": 0})
                 res = await self._send("DOM.getOuterHTML", {"nodeId": root["root"]["nodeId"]})
+                # Chrome's error screen keeps the address that failed in the history: only the document says so
+                self._shown_url = root["root"].get("documentURL", "")
                 return res.get("outerHTML", "")
             except Exception:
                 if attempt == 2:
