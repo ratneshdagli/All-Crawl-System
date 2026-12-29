@@ -366,3 +366,45 @@ def test_the_engine_knows_the_address_of_the_document_it_read():
     me = types.SimpleNamespace(_send=send, _shown_url="")
     asyncio.run(cls._outer_html(me))
     assert me._shown_url.startswith("chrome-error:")
+
+
+def test_screenshot_and_endpoints_carry_the_doubt(monkeypatch):
+    pytest.importorskip("mcp")
+    pytest.importorskip("PIL")
+    import asyncio, base64, io
+    from PIL import Image
+    from acs import mcp_server, router
+    from acs.models import CrawlResult
+    buf = io.BytesIO()
+    Image.new("RGB", (4, 4)).save(buf, "PNG")
+
+    async def run(req):
+        return CrawlResult(url=req.url, task=req.task, success=True, layer="playwright", page_note="NOT THE PAGE",
+                           screenshot_b64=base64.b64encode(buf.getvalue()).decode(), links=[])
+    monkeypatch.setattr(router, "run", run)
+    call = lambda n: asyncio.run(mcp_server.mcp._tool_manager.call_tool(n, {"url": "https://x.example/"}, convert_result=True))
+    assert call("screenshot")[0].text.startswith("UNSURE: NOT THE PAGE")
+    assert call("discover_endpoints").content[0].text.startswith("UNSURE: NOT THE PAGE")
+
+
+def _text_file(body):
+    from acs.models import CrawlResult
+    return CrawlResult(url="https://x.example/README.md", task="text", success=True, layer="curl_cffi", html=body,
+                       content_type="text/plain; charset=utf-8")
+
+
+def test_a_question_about_a_text_file_quotes_the_lines_unchanged():
+    from acs import router
+    body = "\n".join(["# Legend", "    def __init__(self):  # zebra_count"] + [f"- server {i} does things" for i in range(900)])
+    out = router._read(_text_file(body), False, "zebra_count").html
+    assert "    def __init__(self):  # zebra_count" in out and len(out.split()) < 500
+    assert router._read(_text_file(body), False, "giraffe") is None             # no match: give the whole text
+    assert router._read(_text_file(body), False, "what is this") is None
+
+
+def test_a_question_about_a_huge_text_file_is_quick():
+    import time
+    from acs import router
+    t0 = time.monotonic()
+    router._read(_text_file("\n".join(f"line {i} about things" for i in range(100_000))), False, "things")
+    assert time.monotonic() - t0 < 10

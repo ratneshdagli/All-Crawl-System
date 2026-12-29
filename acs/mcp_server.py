@@ -205,6 +205,10 @@ if _MCP_OK:
                "api_endpoints": dm.get("api_endpoints", []),
                "links": links[:max_links] if max_links else links, "total_links": len(links),
                "sources": dm.get("source_counts", {}), "latency_ms": result.latency_ms}
+        if result.page_note:
+            out["page_note"] = result.page_note
+        if result.content_confidence in _DOUBT:
+            out["content_confidence"] = result.content_confidence
         if max_links and len(links) > max_links:
             out["truncated_note"] = (f"Showing {max_links} of {len(links)} links. Call again with max_links=0 "
                                      f"for all of them.")
@@ -233,6 +237,9 @@ if _MCP_OK:
         if img.width > 1024:
             img = img.resize((1024, int(img.height * 1024 / img.width)), _PI.LANCZOS)
         note = f"{url} via {result.layer}"
+        doubt = result.page_note or _DOUBT.get(result.content_confidence)
+        if doubt:
+            note = f"UNSURE: {doubt}\n{note}"
         if img.height > 4000:
             note += f" (cut from {img.height}px tall)"
             img = img.crop((0, 0, img.width, 4000))

@@ -660,10 +660,36 @@ def _without_consent(html: str) -> str:
 UNSURE = 0.6
 
 
+def _text_passages(result: CrawlResult, question: str, limit: int = 350) -> Optional[CrawlResult]:
+    """question= on a text or markdown file, which is one block to an HTML reader: the groups of lines that hold the
+    most of its words, unchanged and in order. None (so the whole text is returned) when nothing matches: words are
+    matched whole, so "not mentioned" could be false."""
+    wanted = set(reader._terms(question))
+    lines = [line[i:i + 400] for line in result.html.splitlines() for i in range(0, len(line), 400)]
+    chunks = ["\n".join(lines[i:i + 5]) for i in range(0, len(lines), 5)]
+    found = [wanted & set(reader._terms(c)) for c in chunks]
+    df = {w: sum(w in f for f in found) for w in wanted}
+    missing = sorted(w for w in wanted if not df[w])
+    if not any(found):
+        return None
+    keep, words = [], 0
+    for i in sorted((i for i, f in enumerate(found) if f), key=lambda i: -sum(len(chunks) / df[w] for w in found[i])):
+        if keep and words + len(chunks[i].split()) > limit:
+            break
+        keep.append(i)
+        words += len(chunks[i].split())
+    text = "\n[...]\n".join(chunks[i] for i in sorted(keep))
+    notes = [f"question: not found anywhere on this page: {', '.join(missing)}"] if missing else []
+    return result.model_copy(update={"html": text, "layer": result.layer + "+passages",
+                                     "escalation_log": list(result.escalation_log or []) + notes})
+
+
 def _read(result: CrawlResult, markdown: bool, question: str = None, part: int = None) -> Optional[CrawlResult]:
     """The page as the reader sees it (acs/reader.py). None when it finds nothing, so the older extractor gets a turn.
     question: the passages that answer it. part: one of the parts listed as folded."""
     try:
+        if question and not is_html_type(result.content_type):
+            return _text_passages(result, question)
         page = reader.read(result.html, result.url, every=bool(question or part))
         notes, missing = [], []
         left = reader.parts(page)
@@ -693,8 +719,10 @@ def _read(result: CrawlResult, markdown: bool, question: str = None, part: int =
             folded = [f"part {k + 1} ({size[k]} words): {reader.label(page, left[k])}" for k in keep] or None
         out = _to_markdown(reader.view(page, chosen, tables_too=not question and not part), result.html, result.url, **options) if any(chosen) else ""
         out = re.sub(r"\n{3,}", "\n\n", out if markdown else re.sub(r"(?m)^#{1,6} ", "", out))
-        if not out and not question:
-            return None
+        if not out:
+            if not question or not missing or len(missing) < len(set(reader._terms(question))):
+                return None             # words are there but nothing fits: the whole text beats a blank answer
+            out = f"Nothing on this page mentions: {', '.join(missing)}"
         upd = {"html": out, "layer": result.layer + "+reader", "folded": folded}
         if not question and not part and page["confidence"] < UNSURE:     # the number was not accurate enough to show
             upd["content_confidence"] = "low"
