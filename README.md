@@ -435,7 +435,7 @@ ACS runs several of these inside it, so their limits are partly its limits.
 - The DNS-rebinding guard does not cover your Chrome, Camoufox, Firecrawl, Jina or yt-dlp ([SECURITY.md](SECURITY.md)).
 - `search` is weak: it has no index of its own, and free engines rate-limit one home address after a burst of queries.
   A SearXNG instance with working engines (`SEARXNG_URL`) helps.
-- `extract` and `run_agent` need a model (any provider above, or your Claude Code plan), and their accuracy is not benchmarked.
+- `extract` and `run_agent` need a model (any provider above, or your Claude Code plan), and their accuracy is not benchmarked. `run_agent` takes `accurate` (off by default): a "success" is checked once more, with `sonnet` on the Claude backend, for one more model call. It can also refuse work that was right.
 - The Scrapling layer tries to pass Cloudflare's "verify you are human" check. Other CAPTCHAs are not solved: the page
   is returned as such, unless you configure a paid solver.
 - A page that looks unfinished is rendered once; content that appears only after scrolling or clicking can still be missed.

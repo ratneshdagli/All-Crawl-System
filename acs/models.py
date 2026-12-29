@@ -127,6 +127,7 @@ class AgentRequest(BaseModel):
     timeout: int = Field(120, ge=10, le=300)
     ai_backend: Literal["claude", "gemini", "groq", "lmstudio"] = DEFAULT_AI
     ai_model: Optional[str] = None
+    accurate: bool = False              # one more, stronger check of a "success" before it is reported
     lmstudio_url: str = "http://localhost:1235/v1"
     use_cdp: bool = False               # use user's real Chrome via CDP
     cdp_url: str = "http://localhost:9222"

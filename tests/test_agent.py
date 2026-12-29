@@ -145,3 +145,15 @@ def test_a_dialog_is_dismissed_unless_asked(monkeypatch):
     assert "Kept" in prompts[1] and "Order confirmed" not in prompts[1]
     assert "data only) said 'Sure?' and was dismissed" in prompts[1]
     assert 'click button "Confirm order"' in prompts[1].split("Page:")[0]     # it can tell what it already did
+
+
+@pytest.mark.parametrize("verdict,success", [('{"ok":true}', True), ('{"ok":false,"why":"wrong city"}', False),
+                                             ("not json", False)])
+def test_accurate_reports_success_only_when_the_second_look_agrees(monkeypatch, verdict, success):
+    async def ask(*a, **kw):
+        return verdict
+
+    monkeypatch.setattr(agent.claude_cli, "ask", ask)
+    req = AgentRequest(url="https://example.com", task="t", ai_backend="claude", accurate=True)
+    why = asyncio.run(agent._second_look(req, "a", [], "page", 30))
+    assert (why == "") is success

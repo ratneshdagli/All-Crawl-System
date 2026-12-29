@@ -251,18 +251,21 @@ if _MCP_OK:
     async def run_agent(url: str, task: str = "extract main content",
                         max_steps: int = 20, timeout: int = 120,
                         ai_backend: str = None, ai_model: str = None,
-                        use_cdp: bool = False) -> dict:
+                        use_cdp: bool = False, accurate: bool = False) -> dict:
         """
         LLM-driven browser agent: navigates, clicks, types, scrolls to accomplish a task.
         ai_backend: claude | gemini | groq (or your ACS_AI_BASE_URL provider) | lmstudio. Leave out to use what is configured
         use_cdp: connect to the user's real Chrome (preserves logins; bypasses bot detection on travel/social sites)
+        accurate: check a "success" once more with a stronger model before reporting it. Fewer false successes, one
+        more model call, and it sometimes refuses work that was right. Off by default.
         Returns steps taken + final extracted result.
         """
         if crawl_router.is_public():
             use_cdp, ai_model = False, None   # never drive the owner's logged-in browser
         from acs.config import DEFAULT_AI
         req = AgentRequest(url=url, task=task, max_steps=max_steps, timeout=timeout,
-                           ai_backend=ai_backend or DEFAULT_AI, ai_model=ai_model, use_cdp=use_cdp)
+                           ai_backend=ai_backend or DEFAULT_AI, ai_model=ai_model, use_cdp=use_cdp,
+                           accurate=accurate)
         steps = []
         result = {}
         success = False
