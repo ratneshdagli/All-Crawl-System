@@ -8,6 +8,8 @@ from acs.models import AgentRequest
 
 def test_reply_parsing():
     assert agent._parse('```json\n{"actions":[{"do":"click","ref":"e1"}]}\n```') == [{"do": "click", "ref": "e1"}]
+    assert agent._parse('<think>{"do":"goto"}</think>\n{"do":"wait"}\nI wait for {the list}.') == [{"do": "wait"}]
+    assert agent._parse('The page says {"do":"goto"} but I answer {"do":"done"}') is None
     assert agent._parse('{"do":"done","success":true}') == [{"do": "done", "success": True}]
     for junk in ("I cannot do that", '{"actions":[]}', '{"actions":["click"]}', "{bad"):
         assert agent._parse(junk) is None
@@ -51,6 +53,7 @@ def _run(monkeypatch, replies, **kw):
         reply = replies[len(prompts) - 1].replace("DEAD", dead.group(1) if dead else "e0")
         return reply.replace("REF", ref.group(1) if ref else "e0")
     monkeypatch.setattr(claude_cli, "ask", ask)
+    monkeypatch.setattr(claude_cli, "available", lambda: True)         # CI has no Claude Code
 
     async def go():
         req = AgentRequest(url=f"http://127.0.0.1:{srv.server_port}/", task="confirm", timeout=60, ai_backend="claude", **kw)

@@ -87,9 +87,11 @@ async def _snapshot(page, find: str = "", start: int = 0) -> str:
 
 def _parse(text: str):
     """The list of actions in a reply, or None when there is none to read."""
-    m = re.search(r"\{.*\}", text, re.DOTALL)
-    try:
-        data = json.loads(m.group() if m else text)
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+    try:            # one object, prose around it allowed; a second set of actions means we cannot know which was meant
+        data, end = json.JSONDecoder().raw_decode(text, text.index("{"))
+        if '"do"' in text[end:]:
+            return None
         actions = data["actions"] if "actions" in data else [data]
         return actions if actions and all(isinstance(a, dict) and a.get("do") for a in actions) else None
     except Exception:
