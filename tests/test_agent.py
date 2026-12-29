@@ -10,6 +10,10 @@ def test_reply_parsing():
     assert agent._parse('```json\n{"actions":[{"do":"click","ref":"e1"}]}\n```') == [{"do": "click", "ref": "e1"}]
     assert agent._parse('<think>{"do":"goto"}</think>\n{"do":"wait"}\nI wait for {the list}.') == [{"do": "wait"}]
     assert agent._parse('The page says {"do":"goto"} but I answer {"do":"done"}') is None
+    assert agent._parse('{"done":{"success":false,"answer":"x"}}') == [{"do": "done", "success": False, "answer": "x"}]
+    for two in ('{"actions":[{"do":"click","ref":"e1"}],"done":{"success":true}}',
+                '{"done":{"success":true}} Correction: {"done":{"success":false}}'):
+        assert agent._parse(two) is None
     assert agent._parse('{"do":"done","success":true}') == [{"do": "done", "success": True}]
     for junk in ("I cannot do that", '{"actions":[]}', '{"actions":["click"]}', "{bad"):
         assert agent._parse(junk) is None
