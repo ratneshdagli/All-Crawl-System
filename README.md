@@ -10,7 +10,7 @@ site pushes back, up to your own Chrome.**
 [![tests](https://github.com/ratneshdagli/All-Crawl-System/actions/workflows/tests.yml/badge.svg)](https://github.com/ratneshdagli/All-Crawl-System/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-15%20tools-6E56CF)
-![License](https://img.shields.io/badge/license-AGPL--3.0-green)
+![License](https://img.shields.io/badge/license-MIT-green)
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Tools](#what-it-can-do) · [Benchmarks](#benchmarks) ·
 [Your Chrome](#use-your-own-chrome-optional-strongest-layer) · [Settings](#settings) · [Limits](#what-still-does-not-work-well)
@@ -45,8 +45,7 @@ Add it to any MCP client with command `acs` and argument `mcp`:
 
 (In Claude Code: `claude mcp add acs -- acs mcp`.)
 
-**Using it at work?** Running ACS is free, companies included. The [AGPL-3.0](#license) asks for source code only if you
-pass ACS on to others, or change it and let others use your version over a network.
+**Using it at work?** ACS is free and [MIT](#license) licensed, companies included.
 
 Then ask your agent to read any page. Prefer a server you can also call over HTTP?
 
@@ -412,7 +411,7 @@ How to rerun each one and who made each dataset: [benchmarks/README.md](benchmar
 | To crawl whole sites at scale, or a hosted service with SDKs | [Firecrawl](https://github.com/firecrawl/firecrawl) (AGPL-3.0; some features are cloud-only) |
 | A Python library with deep-crawl and extraction strategies | [Crawl4AI](https://github.com/unclecode/crawl4ai) (Apache-2.0) |
 | A fast parser with stealth fetchers inside your own scraper | [Scrapling](https://github.com/D4Vinci/Scrapling) (BSD-3-Clause) |
-| One local tool that lets an agent get through whatever a site does, including with your own logins | ACS (AGPL-3.0) |
+| One local tool that lets an agent get through whatever a site does, including with your own logins | ACS (MIT) |
 
 ACS runs several of these inside it, so their limits are partly its limits.
 
@@ -531,8 +530,4 @@ Bug reports with a URL that fails are the most useful thing you can send. Run `p
 
 ## License
 
-[AGPL-3.0](LICENSE): use it, change it and share it; if you share a changed version, or run one as a service others use,
-you must publish your changes under the same licence. The connection snippets in [`docs/clients/`](docs/clients) are
-[MIT](docs/clients/LICENSE), so you can paste them anywhere. Copyright (c) 2026 Ratnesh Dagli; ask if you need other
-terms. Versions published up to commit `c062a8b` were released under MIT and stay MIT. The evaluators copied into
-`benchmarks/third_party/` keep their own licences.
+[MIT](LICENSE). The evaluators copied into `benchmarks/third_party/` keep their own licences.
