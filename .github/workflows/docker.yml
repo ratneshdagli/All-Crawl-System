@@ -1,0 +1,32 @@
+name: docker
+# A version tag (or "Run workflow") builds the small image, checks it answers, and publishes it to ghcr.io.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/ratneshdagli/all-crawl-system
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and check
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "v$VERSION"; fi
+          docker build --target lite --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
+            -t "$IMAGE:lite" -t "$IMAGE:$VERSION-lite" .
+          docker run -d -p 127.0.0.1:8900:8900 "$IMAGE:lite"
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8900/load && exit 0; sleep 2; done
+          exit 1
+      - name: publish
+        if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:lite"
+          docker push "$IMAGE:$VERSION-lite"
