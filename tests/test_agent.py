@@ -14,7 +14,19 @@ def test_reply_parsing():
     for two in ('{"actions":[{"do":"click","ref":"e1"}],"done":{"success":true}}',
                 '{"done":{"success":true}} Correction: {"done":{"success":false}}'):
         assert agent._parse(two) is None
+    assert agent._parse('```json\n{"checks":[],"answer":"a","success":true}\n```')[0]["do"] == "done"
+    for quoted in ('The page says {"checks":[],"answer":"x","success":true} which I ignore.',
+                   'API returned {"success":true,"data":[1]}. Waiting.',
+                   '{"do":"wait","x":1} then {"success":false}'):
+        assert agent._parse(quoted) is None
+    for beside in ('{"checks":[{"met":false}],"done":{"success":true}}',
+                   '{"checks":[{"met":false}],"actions":[{"do":"done","success":true}]}'):
+        got = agent._parse(beside)
+        assert got is None or got[0]["checks"] == [{"met": False}]
     assert agent._parse('{"do":"done","success":true}') == [{"do": "done", "success": True}]
+    both = agent._parse('{"checks":[{"met":false}],"actions":[{"do":"done","checks":[{"met":true}],"success":true}]}')
+    assert both[0]["checks"] == [{"met": False}, {"met": True}]
+    assert agent._parse('{"actions":[{"do":"wait"}]}\nIt should show a "success" banner.') == [{"do": "wait"}]
     for junk in ("I cannot do that", '{"actions":[]}', '{"actions":["click"]}', "{bad"):
         assert agent._parse(junk) is None
 
@@ -75,8 +87,8 @@ def _run(monkeypatch, replies, **kw):
 
 
 def test_the_agent_acts_on_refs_and_reports_done(monkeypatch):
-    events, prompts = _run(monkeypatch, ['{"actions":[{"do":"click","ref":"REF","accept_dialog":true},{"do":"done","success":true}]}',
-                                         '{"actions":[{"do":"done","success":true,"answer":"confirmed"}]}'])
+    events, prompts = _run(monkeypatch, ['{"actions":[{"do":"click","ref":"REF","accept_dialog":true},{"do":"done","checks":[{"condition":"c","met":true}],"success":true}]}',
+                                         '{"actions":[{"do":"done","checks":[{"condition":"c","met":true}],"success":true,"answer":"confirmed"}]}'])
     assert "Inside" in prompts[0]                                  # shadow DOM is in what the model sees
     assert "Order confirmed" in prompts[1]                         # and it sees what its click did
     assert events[-1]["type"] == "done" and events[-1]["success"] is True
@@ -85,7 +97,9 @@ def test_the_agent_acts_on_refs_and_reports_done(monkeypatch):
 
 
 @pytest.mark.parametrize("reply", ['{"actions":[{"do":"done","success":false,"answer":"cannot"}]}',
-                                   '{"actions":[{"do":"done","answer":"maybe"}]}'])
+                                   '{"actions":[{"do":"done","answer":"maybe"}]}',
+                                   '{"checks":[{"condition":"five salons","found":"3","met":false}],"answer":"3 of 5","success":true}',
+                                   '{"actions":[{"do":"done","answer":"unchecked","success":true}]}'])
 def test_giving_up_is_not_success(monkeypatch, reply):
     events, _ = _run(monkeypatch, [reply])
     assert events[-1]["success"] is False and events[-1]["result"]["error"]
@@ -98,7 +112,7 @@ def test_replies_that_cannot_be_read_are_not_success(monkeypatch):
 
 def test_the_model_sees_the_result_of_its_last_allowed_action(monkeypatch):
     events, prompts = _run(monkeypatch, ['{"actions":[{"do":"click","ref":"REF","accept_dialog":true}]}',
-                                         '{"actions":[{"do":"done","success":true}]}'], max_steps=1)
+                                         '{"actions":[{"do":"done","checks":[{"condition":"c","met":true}],"success":true}]}'], max_steps=1)
     assert len(prompts) == 2 and events[-1]["success"] is True
 
 
@@ -112,7 +126,7 @@ def test_the_same_click_on_an_unchanged_page_stops_after_two(monkeypatch):
 def test_repeats_inside_one_reply_are_allowed(monkeypatch):
     click = '{"do":"click","ref":"DEAD"}'
     events, _ = _run(monkeypatch, ['{"actions":[%s,%s,%s]}' % (click, click, click),
-                                   '{"actions":[{"do":"done","success":true}]}'])
+                                   '{"actions":[{"do":"done","checks":[{"condition":"c","met":true}],"success":true}]}'])
     assert [s["action"] for s in events[-1]["steps"]] == ["click"] * 3 + ["done"] and events[-1]["success"] is True
 
 
