@@ -1,0 +1,24 @@
+name: publish
+# Pushing a tag like v2.1.1 builds the package, sends it to PyPI and writes the GitHub release.
+# No token is stored: PyPI trusts this workflow (PyPI project > Publishing > add GitHub publisher,
+# workflow "publish.yml", environment "pypi").
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: tag matches the package version
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" pyproject.toml
+      - run: uv build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+      - run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
