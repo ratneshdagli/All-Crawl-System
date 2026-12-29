@@ -66,7 +66,7 @@ docker run -p 127.0.0.1:8900:8900 ghcr.io/ratneshdagli/all-crawl-system:lite
 ## Highlights
 
 - **One call, many methods.** Fast HTTP first, then headless and stealth browsers, then your own Chrome.
-- **Checks what came back.** Block pages and empty pages count as failures, so it escalates instead of handing them over.
+- **Checks what came back.** Block pages and empty pages it recognises count as failures, so it escalates; a doubtful answer says so.
 - **Built for agents.** 15 MCP tools and a REST API; errors say what happened and what to do next.
 - **More than pages.** Search, cited research, structured extraction, PDFs, video transcripts, downloads, screenshots.
 - **Your own browser, with guards.** Real clicks and typing in your logged-in Chrome, local only.

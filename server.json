@@ -4,12 +4,12 @@
   "title": "ACS (All-Crawl-System)",
   "description": "Web-access router for agents: cheapest way to read a page first, stronger ones when blocked.",
   "repository": { "url": "https://github.com/ratneshdagli/All-Crawl-System", "source": "github" },
-  "version": "2.1.0",
+  "version": "2.1.1",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "all-crawl-system",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "packageArguments": [{ "type": "positional", "value": "mcp" }],
       "transport": { "type": "stdio" }
     }
