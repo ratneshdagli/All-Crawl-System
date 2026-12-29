@@ -25,7 +25,7 @@ def _command(model: str = None) -> list:
             "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
 
 
-async def ask(prompt: str, image_b64: str = None, model: str = None, timeout: float = 120) -> str:
+async def ask(prompt: str, image_b64: str = None, model: str = None, timeout: float = 120, think: bool = True) -> str:
     if os.environ.get("ACS_PUBLIC"):
         raise RuntimeError("The claude backend uses the owner's Claude plan and is off on the public endpoint.")
     if not shutil.which("claude"):
@@ -36,6 +36,8 @@ async def ask(prompt: str, image_b64: str = None, model: str = None, timeout: fl
     line = json.dumps({"type": "user", "message": {"role": "user", "content": content}}) + "\n"
     env = {k: v for k, v in os.environ.items()      # an API key here would bill the API instead of the plan
            if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDECODE")}
+    if not think:       # a third of a short call's time went to reasoning before the answer
+        env["MAX_THINKING_TOKENS"] = "0"
     async with _one_at_a_time:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as cwd:
             proc = await asyncio.create_subprocess_exec(

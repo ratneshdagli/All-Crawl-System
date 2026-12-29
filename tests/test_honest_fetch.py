@@ -408,3 +408,11 @@ def test_a_question_about_a_huge_text_file_is_quick():
     t0 = time.monotonic()
     router._read(_text_file("\n".join(f"line {i} about things" for i in range(100_000))), False, "things")
     assert time.monotonic() - t0 < 10
+
+
+@pytest.mark.parametrize("final, warned", [("/magic_links/new", True), ("/users/sign_in", True), ("/sessions/new", True),
+                                           ("/dashboard/overview", False), ("/blog/magic-links-explained", False),
+                                           ("/training/sessions/newsletter", False)])
+def test_a_redirect_to_a_sign_in_page_is_said(final, warned):
+    from acs import router
+    assert bool(router._moved_note("https://x.example/dashboard", "https://x.example" + final)) is warned

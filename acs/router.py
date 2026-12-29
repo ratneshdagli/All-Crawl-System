@@ -240,7 +240,7 @@ def is_public() -> bool:
     return os.environ.get("ACS_PUBLIC") == "1"
 
 
-_LOGIN_PATH = re.compile(r"(?:^|/)(?:wp-|users?[_-])?(?:log[_-]?in|sign[_-]?in)(?:\.\w+)?(?:/|$)|/oauth2?/authorize(?:/|$)", re.I)   # a whole path part, not an article about it
+_LOGIN_PATH = re.compile(r"(?:^|/)(?:wp-|users?[_-])?(?:log[_-]?in|sign[_-]?in|magic[_-]links?|sessions?/new)(?:\.\w+)?(?:/|$)|/oauth2?/authorize(?:/|$)", re.I)   # a whole path part, not an article about it
 _HOME_PATH = re.compile(r"/?(?:[a-z]{2}(?:[-_][a-z]{2})?/?)?(?:(?:index|home)(?:\.\w+)?)?", re.I)   # "/", "/en-us/", "/index.html"
 
 

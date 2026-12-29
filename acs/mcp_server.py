@@ -285,6 +285,8 @@ if _MCP_OK:
         if nav_error and not steps:
             return {"success": False, "result": {"error": nav_error}, "steps": [],
                     "total_steps": 0, "elapsed_s": round(elapsed, 1)}
+        if nav_error and not result:
+            result = {"error": nav_error}
         return {"success": success, "result": result, "steps": steps,
                 "total_steps": len(steps), "elapsed_s": round(elapsed, 1)}
 

@@ -449,7 +449,7 @@ searches, downloads and gets transcripts.
 
 | Setting | What it turns on |
 |---|---|
-| `ACS_AI_BASE_URL`, `ACS_AI_API_KEY`, `ACS_AI_MODEL` | AI features (cited answers, `extract`, `run_agent`) on **any provider with an OpenAI-compatible API**, hosted or on your own machine. `run_agent` needs a model that reads images. The model must accept the `temperature` setting |
+| `ACS_AI_BASE_URL`, `ACS_AI_API_KEY`, `ACS_AI_MODEL` | AI features (cited answers, `extract`, `run_agent`) on **any provider with an OpenAI-compatible API**, hosted or on your own machine. `run_agent` works from the page as text, so the model need not read images. The model must accept the `temperature` setting |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | Shortcuts for those two providers, no address or model needed. A Gemini key is also what the Gemini vision layer uses (`force_layer="gemini_vision"`) |
 | `ACS_AI_BACKEND`, `ACS_CLAUDE_MODEL` | `ACS_AI_BACKEND` forces one backend. With no provider set, cited answers, `extract` and `run_agent` use the `claude` command of a logged-in [Claude Code](https://claude.com/claude-code), on your plan (model `haiku`; it gets no tools; never used by the public endpoint) |
 | `ACS_GOOGLE_GAP_S` | `ask_google` spacing: question starts are 2.5 to 5 seconds apart (this is the upper value); they still run two at a time. After Google's unusual-traffic page it stops for 30 minutes and never tries to solve it |

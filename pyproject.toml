@@ -37,7 +37,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-browser = ["playwright>=1.44", "patchright>=1.44"]
+browser = ["playwright>=1.59", "patchright>=1.44"]
 full = [
   "all-crawl-system[browser]",
   "scrapling[fetchers]>=0.3",
