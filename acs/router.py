@@ -1042,6 +1042,10 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
                     chain.remove(stealthy)
                     chain.insert(pos + 1, stealthy)
                     escalation_log.append(f"{stealthy}: moved up (bot wall seen)")
+            # plain playwright shows webdriver and CDP to any bot check, so it goes last once a site has one
+            if "playwright" in chain[pos + 1:]:
+                chain.remove("playwright")
+                chain.append("playwright")
             continue
 
         # Blocked but not a hard challenge — escalate with reason
