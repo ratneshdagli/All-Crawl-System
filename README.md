@@ -278,8 +278,8 @@ Where ACS comes first and where it comes near last are both here.
 | [browser-benchmark](https://github.com/BeLazy167/browser-benchmark), bytes | how much an agent has to read | **ACS** 5,040 | 5,040 | 🥇 **1 of 12** |
 | [browser-benchmark](https://github.com/BeLazy167/browser-benchmark), time | how long seven browser tasks take | agent-browser 2.2 s | 6.7 s with `fast=True` (19 s without) | 7 of 12 |
 | [Scrapinghub articles](https://github.com/scrapinghub/article-extraction-benchmark) | article text, 181 pages | AutoExtract 0.970 | 0.960 with `article=true` (0.943 by default) | 🥉 3 of 35 |
-| [SimpleQA](https://github.com/cloro-dev/web-search-api-benchmark) ¹ | short factual questions, one search | cloro 96.5% | 67% | 10 of 11 |
-| [FRAMES](https://github.com/cloro-dev/web-search-api-benchmark) ¹ | multi-step questions, one search | cloro 79.1% | 8% | 10 of 11, level with last |
+| [SimpleQA](https://github.com/cloro-dev/web-search-api-benchmark) ¹ | short factual questions, one search | **ACS** 98% with `ask_google` | 98% (67% with `search`) | 🥇 **1 of 11** |
+| [FRAMES](https://github.com/cloro-dev/web-search-api-benchmark) ¹ | multi-step questions, one search | cloro 79.1% | 79% with `ask_google` (8% with `search`) | 🥈 2 of 11 |
 | [BrowseSafe-Bench](https://huggingface.co/datasets/perplexity-ai/browsesafe-bench) | spotting instructions hidden in pages | gpt-oss-safeguard 20B 0.790 | 0.676 | behind (no model used) |
 | [WebMainBench](https://github.com/opendatalab/WebMainBench) | main content, 545 pages | mineru-html 0.862 | 0.794 | 🥈 2 of 6 |
 | [Indian websites](benchmarks/india.csv), our own list | 48 public pages | ACS and Scrapling, 44 | 44 | 🥇 1 of 5, tied |
@@ -395,11 +395,11 @@ ACS passed 70 of 70 tasks. It drives your own logged-in Chrome in a minimized wi
 <summary><b>Search and answers: SimpleQA, FRAMES</b></summary>
 <br>
 
-<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/simpleqa.svg" alt="SimpleQA: cloro 96.5%, ACS 67%" width="700">
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/simpleqa.svg" alt="SimpleQA: ACS ask_google 98%, cloro 96.5%, ACS search 67%" width="700">
 
-<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/frames.svg" alt="FRAMES: cloro 79.1%, ACS 8%" width="700">
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/frames.svg" alt="FRAMES: cloro 79.1%, ACS ask_google 79%, ACS search 8%" width="700">
 
-ACS has no search index of its own: it asks free engines. Pages that copy SimpleQA's questions with their answers turn up in search results, so read those figures as too high.
+`search` has no index of its own: it asks free engines. `ask_google` asks Google AI Mode in your own Chrome, so those bars are Google's answers, fetched by ACS; it takes about 20 s a question. ACS was run on 100 questions, the others on 824 to 1,000, so a gap of a few points means nothing. Pages that copy the questions with their answers turn up in search results, so read SimpleQA figures as too high.
 
 </details>
 
