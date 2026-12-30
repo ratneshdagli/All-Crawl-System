@@ -269,11 +269,6 @@ read too, on pages that sell something. Price F1 went from 0.719 to 0.763, recal
 
 ## Answering questions from the web: cloro's benchmark (not ours)
 
-With `ask_google` (Google AI Mode in your own Chrome, `--providers acs-google`), 2026-12-30, first 100 questions of each
-set, one run: **SimpleQA 98 %**, **FRAMES 79 %**, median 20 s. The answers are Google's; ACS asks and reads. Two SimpleQA
-and three FRAMES answers listed a page on a site that hosts such datasets; without them the scores are 98 % and 79 %.
-cloro's published figures (1,000 and 824 questions) are 96.5 % and 79.1 %.
-
 `searchqa/run.py` plugs ACS into [cloro's web search benchmark](https://github.com/cloro-dev/web-search-api-benchmark)
 (MIT): SimpleQA questions, one search each, their reader and grader (Claude Haiku). First 100 questions, one run,
 2026-12-25, with the version before the change below:

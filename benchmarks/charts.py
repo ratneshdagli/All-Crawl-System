@@ -53,13 +53,13 @@ CHARTS = {
         ("html2text_rs", .438), ("mdka", .435), ("xpath-text", .394), ("htmd", .184), ("html2md_rs", .150)]),
     "simpleqa": ("SimpleQA (cloro web search benchmark)", "% correct; ACS: 100 questions, others: 1,000", "{:.1f}%",
                  False, [
-        ("ACS ask_google (your Chrome)", 98.0), ("cloro", 96.5), ("Perplexity", 95.7), ("Keenable", 95.4), ("Parallel", 95.0), ("Exa", 95.0),
-        ("Brave", 89.7), ("Tavily", 88.9), ("You.com", 88.6), ("Firecrawl", 88.6), ("ACS search (free engines)", 67.0),
+        ("cloro", 96.5), ("Perplexity", 95.7), ("Keenable", 95.4), ("Parallel", 95.0), ("Exa", 95.0),
+        ("Brave", 89.7), ("Tavily", 88.9), ("You.com", 88.6), ("Firecrawl", 88.6), ("ACS (free engines)", 67.0),
         ("SerpApi", 38.9)]),
     "frames": ("FRAMES (multi-step questions)", "% correct, one search; ACS: 100 questions, others: 824", "{:.1f}%",
                False, [
-        ("cloro", 79.1), ("ACS ask_google (your Chrome)", 79.0), ("Exa", 48.9), ("Perplexity", 43.7), ("Parallel", 43.6), ("Keenable", 34.1),
-        ("Brave", 26.3), ("You.com", 23.1), ("Tavily", 18.1), ("Firecrawl", 16.1), ("ACS search (free engines)", 8.0),
+        ("cloro", 79.1), ("Exa", 48.9), ("Perplexity", 43.7), ("Parallel", 43.6), ("Keenable", 34.1),
+        ("Brave", 26.3), ("You.com", 23.1), ("Tavily", 18.1), ("Firecrawl", 16.1), ("ACS (free engines)", 8.0),
         ("SerpApi", 7.9)]),
     "frontier-tools": ("web-data-frontier: tools on the same PC", "% of 100 bot-protected pages opened", "{:.0f}%",
                        False, [
