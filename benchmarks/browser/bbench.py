@@ -4,6 +4,7 @@ Their runner needs Linux, so this one only starts their site and repeats the flo
 
     git clone https://github.com/BeLazy167/browser-benchmark <dir>
     python benchmarks/browser/bbench.py <dir> [runs]        # ACS and its extension must be running
+    BENCH_FAST=1 makes every call with fast=True.
 
 Compare passes and bytes read with their README; times from a different machine and OS are not comparable.
 """
@@ -11,6 +12,7 @@ import asyncio
 import base64
 import io
 import json
+import os
 import re
 import socket
 import statistics
@@ -43,6 +45,8 @@ class ACS:
     def do(self, action, **p):
         if self.tab:
             p["tab"] = self.tab
+        if os.environ.get("BENCH_FAST"):    # browser()'s fast=True: no human-like pauses, as the headless tools have none
+            p["fast"] = True
         r = self.loop.run_until_complete(asyncio.wait_for(browser.run(action, {"allow_private": True, **p}), 60))
         if r.get("ok") is False:
             raise RuntimeError(str(r.get("error"))[:300])

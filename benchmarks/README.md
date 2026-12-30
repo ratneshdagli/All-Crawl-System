@@ -114,12 +114,12 @@ the difference is within the noise.
 ACS drives your real, logged-in Chrome in a minimized window; the other two ran headless. We wrote this test.
 
 **Browser control on an independent test** ([browser-benchmark](https://github.com/BeLazy167/browser-benchmark),
-2026-12-24, 10 runs): ACS passed 70 of 70 tasks reading 8,142 bytes per run (Playwright MCP's published figure: 20,032,
-Chrome DevTools MCP's: 11,729). It is much slower than the headless tools: 33 s per run against their 2 to 23 s.
+2026-12-30, 10 runs): ACS passed 70 of 70 tasks reading 5,040 bytes per run (the lowest published figure is 5,994;
+Playwright MCP's: 20,032). A run takes 6.7 s with `fast=True` and 19 s without, against their 2 to 23 s.
 
 **PDF to Markdown** ([opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench), 200 PDFs,
-2026-12-26): ACS 0.900 (it uses [liteparse](https://github.com/run-llama/liteparse)), behind the
-best published 0.907. OCR reads English only.
+2026-12-30): ACS 0.900, and 0.903 with `ACS_PDF_LINKS=0` (it uses [liteparse](https://github.com/run-llama/liteparse)),
+behind the best published 0.907. OCR reads English only.
 
 **[scrapingbench](https://github.com/opencoredev/scraping-bench)** (2026-12-24): scrape 39/40, map 15/15,
 crawl 12/12, search 24/27 and `research` 22/27, graded against that day's real answers. Search has no index of its own: the engines alone score 12 and 10, and the
@@ -137,12 +137,12 @@ A tie on count; ACS's median was 1.4 s against Scrapling's 8.5 s, with half the 
 expected strings were wrong on the first run (every tool got the page) and were corrected before this scoring.
 
 **Product fields without a model** ([product-extraction-benchmark](https://github.com/scrapinghub/product-extraction-benchmark) by Zyte,
-F1 on the 69 product pages the rules were not written from, 2026-12-25). Diffbot and Zyte are paid services that use
+F1 on the 69 product pages the rules were not written from, 2026-12-30). Diffbot and Zyte are paid services that use
 models; their rows are their published outputs:
 
 | Field | ACS | extruct | Diffbot | Zyte |
 |---|---|---|---|---|
-| price | 0.763 | 0.661 | 0.824 | 0.879 |
+| price | 0.832 | 0.661 | 0.824 | 0.879 |
 | sku | 0.650 | 0.524 | 0.760 | 0.846 |
 | availability | 0.752 | 0.596 | 0.928 | 0.957 |
 
@@ -253,11 +253,11 @@ also have pages in the development set; there the gain is +0.056, on the other 3
 [product-extraction-benchmark](https://github.com/scrapinghub/product-extraction-benchmark) by Zyte, 140 saved product
 pages, its own matching. `extract` now returns what a page declares about itself (`acs/structured.py`), no model call.
 `python benchmarks/products.py <clone>`. Rules were written looking at one half (by hash of the page id) only; these
-are F1 on the other half, 69 pages, 2026-12-25:
+are F1 on the other half, 69 pages, 2026-12-30:
 
 | Field | ACS, no model | extruct baseline | Diffbot | Zyte |
 |---|---|---|---|---|
-| price | 0.763 | 0.661 | 0.824 | 0.879 |
+| price | 0.832 | 0.661 | 0.824 | 0.879 |
 | sku | 0.650 | 0.524 | 0.760 | 0.846 |
 | availability | 0.752 | 0.596 | 0.928 | 0.957 |
 
@@ -346,12 +346,11 @@ python benchmarks/services.py
 
 [browser-benchmark](https://github.com/BeLazy167/browser-benchmark) (MIT, not ours) runs seven tasks on a local site
 with no model; the site's request record decides. `browser/bbench.py` drives ACS through their flow and their checker,
-unchanged. ACS, 10 runs on 2026-12-24: **70/70 tasks passed, 8,142 bytes read per flow, 33 s per flow**.
+unchanged. ACS, 10 runs on 2026-12-30: **70/70 tasks passed, 5,040 bytes read per flow; 6.7 s per flow with `fast=True`, 19 s without**.
 
 Their published table (Linux, headless): the tools that pass all seven read 6,000 to 20,000 bytes per flow (agent-browser
-7,929, Chrome DevTools MCP 11,729, Playwright MCP 20,032) and take 2 to 23 s. ACS is much slower: it drives your own
-Chrome in a minimized window, which Chrome draws about once a second, and it moves the mouse like a person. Use a
-headless tool if you do not need your logins and speed matters. The adapter reads the page with `snapshot(mode="all")`;
+7,929, Chrome DevTools MCP 11,729, Playwright MCP 20,032) and take 2 to 23 s. ACS reads the least. It is slower than most: it drives your own Chrome in a minimized window, and by
+default moves the mouse like a person; `BENCH_FAST=1` runs it with `fast=True`. The adapter reads the page with `snapshot(mode="all")`;
 ACS's default snapshot lists controls and headings only.
 
 ## Browser tools (our own test)

@@ -26,7 +26,7 @@ class CrawlOptions(BaseModel):
     scroll: bool = False                       # scroll to the bottom before reading (lazy-loaded sections)
     main_content: bool = True                  # text/markdown: False = whole page, menus and footers included
     comments: bool = True                      # text/markdown of an article: False leaves out reader comments
-    article: bool = False                      # text/markdown: only the main article, never the whole-page fallback
+    article: bool = False                      # text/markdown: the article body alone, no comments or added headline, never the whole-page fallback
     question: Optional[str] = Field(None, max_length=500)   # text/markdown: the passages that answer it, from anywhere on the page
     part: Optional[int] = Field(None, ge=1)                 # text/markdown: open one left-out part (see "folded")
     # Page steps for browser layers (fill and submit change pages: local only), e.g. [{"click": "a#contact-info"}, {"wait_for": ".modal"}].

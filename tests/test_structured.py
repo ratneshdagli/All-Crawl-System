@@ -29,7 +29,21 @@ def test_price_and_stock_read_from_the_page_text():
             '<div class="related"><span class="price">€1.00</span></div>'
             '<del class="price">€99.00</del><p class="price">€49.00</p>'
             '<div id="availability">Currently unavailable.</div></body></html>')
-    out = structured.product(page)
+    out = product(page)
     assert out["price"] == "49.00" and out["availability"] == "OutOfStock" and out["sources"]["price"] == "page"
     # an article that mentions a price is not a product
-    assert structured.product('<html><body><p class="price">€49.00</p></body></html>') == {}
+    assert product('<html><body><p class="price">€49.00</p></body></html>') == {}
+
+
+def test_several_prices_give_one_only_on_a_page_about_one_item():
+    one = '<h1>Mug</h1><p>Free shipping over <b class="price">$50.00</b></p><span class="price">$12.00</span><button id="add-to-cart">Add</button><span class="price">$7.00</span>'
+    assert product(one)["price"] == "12.00"
+    tile = '<div><span class="price">$%s.00</span><button class="add-to-cart">Add</button></div>'
+    assert "price" not in product("<h1>Laptops</h1>" + tile % 999 + tile % 499 + tile % 299)
+    sized = '<h1>Mug</h1><span class="a-size-medium price">$5.00</span><button id="add-to-cart">Add</button>'
+    assert product(sized)["price"] == "5.00"
+    assert "price" not in product('<div class="size-xl"><span class="price">$5.00</span></div><button id="add-to-cart">Add</button>')
+    link = '<div><span class="price">$%s.00</span><a class="add_to_cart_button">Add</a><span class="stock">In stock</span></div>'
+    assert "price" not in product("<h1>Laptops</h1>" + link % 999 + link % 499 + link % 299)
+    ship = '<h1>Mug</h1><div><span>Free shipping on orders over</span> <strong><b class="price">$50.00</b></strong></div><span class="price">$12.00</span><button id="add-to-cart">Add</button>'
+    assert product(ship)["price"] == "12.00"

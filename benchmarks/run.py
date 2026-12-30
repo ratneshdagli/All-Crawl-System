@@ -94,7 +94,8 @@ async def worker(args) -> None:
     import acs  # noqa: F401  (same .env and packages as the live server, for every engine)
     import engines
     from acs.layers import chrome_layer
-    chrome_layer.REST = "http://127.0.0.1:9"   # never the owner's own Chrome: a run must not open tabs on their screen or score with their logins
+    if args.engine not in ("acs_chrome", "acs:chrome"):   # the owner's Chrome only when asked for by name: it opens tabs and has their logins
+        chrome_layer.REST = "http://127.0.0.1:9"
     rows = load_rows(args.suite, args.n, args.seed)
     out = Path(args.out)
     log = out / f"{args.engine.replace(':', '-')}.jsonl"

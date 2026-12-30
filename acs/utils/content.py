@@ -29,7 +29,7 @@ def is_html_type(ct: Optional[str]) -> bool:
 # Run as `python -c _CONVERT file.pdf ocr|text`. OCR only where a page needs it, and not on a scan that already carries
 # a hidden text layer (reading it again is worse). Always Tesseract: liteparse's optional own OCR weights may not be used
 # this way under their licence.
-_CONVERT = """import sys
+_CONVERT = """import os, sys
 from liteparse import LiteParse
 f, mode = sys.argv[1], sys.argv[2]
 ocr = False
@@ -40,7 +40,7 @@ if mode == "ocr" and not ocr:
     mode = "text"
 kw = dict(ocr_enabled=True, ocr_backend="tesseract", num_workers=2) if ocr else dict(ocr_enabled=False)
 def read(**how):
-    return LiteParse(output_format="markdown", image_mode="off", extract_links=True, quiet=True, **how).parse(f).text
+    return LiteParse(output_format="markdown", image_mode="off", extract_links=os.environ.get("ACS_PDF_LINKS") != "0", quiet=True, **how).parse(f).text
 out = read(**kw)
 if ocr and any(c.isalnum() for c in out) and not any(c.isalnum() for c in read(ocr_enabled=False)):
     out += "\\n\\n[Read by OCR, which knows English only: text in another language or script may be wrong]"

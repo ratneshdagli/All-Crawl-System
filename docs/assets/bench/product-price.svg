@@ -5,12 +5,12 @@
 <text x="182" y="73" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">Zyte (paid, models)</text>
 <rect x="190" y="62" width="420" height="15" rx="3" fill="#3d4654"/>
 <text x="618" y="74" fill="#c9d1d9" font-size="12" font-weight="400">0.879</text>
-<text x="182" y="97" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">Diffbot (paid, models)</text>
-<rect x="190" y="86" width="394" height="15" rx="3" fill="#3d4654"/>
-<text x="592" y="98" fill="#c9d1d9" font-size="12" font-weight="400">0.824</text>
-<text x="182" y="121" fill="#f0f6fc" font-size="12" font-weight="700" text-anchor="end">ACS (no model)</text>
-<rect x="190" y="110" width="365" height="15" rx="3" fill="#f78166"/>
-<text x="563" y="122" fill="#f0f6fc" font-size="12" font-weight="700">0.763</text>
+<text x="182" y="97" fill="#f0f6fc" font-size="12" font-weight="700" text-anchor="end">ACS (no model)</text>
+<rect x="190" y="86" width="398" height="15" rx="3" fill="#f78166"/>
+<text x="596" y="98" fill="#f0f6fc" font-size="12" font-weight="700">0.832</text>
+<text x="182" y="121" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">Diffbot (paid, models)</text>
+<rect x="190" y="110" width="394" height="15" rx="3" fill="#3d4654"/>
+<text x="592" y="122" fill="#c9d1d9" font-size="12" font-weight="400">0.824</text>
 <text x="182" y="145" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">extruct</text>
 <rect x="190" y="134" width="316" height="15" rx="3" fill="#3d4654"/>
 <text x="514" y="146" fill="#c9d1d9" font-size="12" font-weight="400">0.661</text>

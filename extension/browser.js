@@ -214,6 +214,9 @@ chrome.alarms.onAlarm.addListener(async (al) => {
 });
 
 // ---------------------------------------------------------------- small utilities
+// A human-like pause, skipped when the running action asked for fast.
+const brNap = (tabId, ms) => nap(brDbg.get(tabId)?.fast ? 0 : ms);
+
 function brTimed(p, ms, what) {
   let t;
   return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error(`${what} took longer than ${Math.round(ms / 1000)} s and was given up: take a screenshot to see the page, then try again`)), ms); })])
@@ -330,7 +333,7 @@ async function brLocate(tabId, target, opts = {}) {
   let info = hit.result;
   const frameId = hit.frameId;
   if (scroll && opts.settle !== false) {   // let smooth scrolling finish, then measure again
-    await nap(rnd(180, 380));
+    await brNap(tabId, rnd(180, 380));
     const again = (await brPage(tabId, [frameId], "resolve", { t: { kind: "ref", ref: info.ref }, scroll: false }).catch(() => []))[0];
     if (again && again.result.ok) info = again.result;
   }
@@ -363,8 +366,8 @@ async function brSettle(tabId, ms, sawLoading = false) {
     const t = await chrome.tabs.get(tabId).catch(() => null);
     if (!t) return { loaded: false, navigated };
     if (t.status === "loading") navigated = true;
-    else if (navigated || Date.now() - t0 > 600) return { loaded: true, navigated };
-    await nap(150);
+    else if (navigated || Date.now() - t0 > (brDbg.get(tabId)?.fast ? 250 : 600)) return { loaded: true, navigated };
+    await nap(brDbg.get(tabId)?.fast ? 30 : 150);
   }
   return { loaded: false, navigated };
 }

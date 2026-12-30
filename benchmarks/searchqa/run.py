@@ -3,7 +3,8 @@
     git clone https://github.com/cloro-dev/web-search-api-benchmark <dir>
     python benchmarks/searchqa/run.py <dir> --providers acs --dataset simpleqa --n 100 --workers 1 --out <run folder>
 
-Providers added here: `acs` (the `search` tool: engine snippets) and `acs-research` (the `research` tool: page text).
+Providers added here: `acs` (the `search` tool: engine snippets), `acs-research` (the `research` tool: page text) and
+`acs-google` (the `ask_google` tool: Google AI Mode in your own Chrome, with your login; the ACS server must be running).
 Uses model calls on whatever account `claude` is logged in to: two per question. BENCH_PAUSE_S (default 8) spaces
 the searches so the search engines are not hammered. huggingface.co and kaggle.com hits are dropped: they host copies
 of the questions with their answers (the benchmark does the same for some providers)."""
@@ -19,7 +20,9 @@ import acs  # noqa: E402,F401  first: loads .env and the socket fix
 from acs import research  # noqa: E402
 from acs.layers import chrome_layer  # noqa: E402
 
-chrome_layer.REST = "http://127.0.0.1:9"   # never the owner's own Chrome: a run must not open tabs on their screen or score with their logins
+# Never the owner's own Chrome (a run must not open tabs on their screen or score with their logins), except for
+# `acs-google`, which is the ask_google tool itself and is only run when asked for by name.
+REST, chrome_layer.REST = chrome_layer.REST, "http://127.0.0.1:9"
 
 LEAKS = ("huggingface.co", "kaggle.com")
 PAUSE = float(os.environ.get("BENCH_PAUSE_S", "8"))
@@ -55,7 +58,23 @@ def main() -> None:
         raw = _ask(research.research(question, max_results=5), timer)
         return raw, _blocks(raw.get("results") or [], bench, "content"), False
 
+    def google(timer, question):
+        chrome_layer.REST = REST
+        started = time.perf_counter()
+        timer.calls += 1
+        raw = asyncio.run(research.google_answer(question, timeout=150))    # ACS paces the starts itself
+        timer.ok_s += time.perf_counter() - started
+        if not raw.get("success"):
+            raise RuntimeError(f"no answer: {raw.get('error')}")
+        kept = [h for h in raw.get("sources") or [] if not any(x in (h.get("url") or "") for x in LEAKS)]
+        blocks = ["[AI Mode answer]\n" + (raw.get("answer") or "")]
+        blocks += [bench.block(h.get("title"), h.get("url"), "") for h in kept[:bench.NUM_RESULTS]]
+        return raw, blocks, True
+
     bench.PROVIDERS["acs"], bench.PROVIDERS["acs-research"] = search, pages
+    bench.PROVIDERS["acs-google"] = google
+    if "acs-google" in sys.argv and any("," in a and "acs-google" in a for a in sys.argv):
+        sys.exit("run acs-google on its own: the other providers must not reach your Chrome")
     bench.main()
 
 

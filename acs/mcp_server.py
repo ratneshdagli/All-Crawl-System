@@ -116,7 +116,7 @@ if _MCP_OK:
                      | remote (the ACS worker on the second PC; falls back to this PC if it is down)
         proxy: optional proxy URL (otherwise picked from the ACS_PROXIES pool if configured)
         max_html_chars: content is cut to this length (html_truncated_from tells the original size)
-        article: true returns only the main article for text/markdown, even from a thread or listing page
+        article: true returns only the article's body for text/markdown (no reader comments), even from a thread or listing page
                  (default false: when the article is a small part of the page, the whole page's text comes back).
         comments: false leaves the reader-comment section out of text/markdown (kept by default); no effect with
             force_layer trafilatura or jina.
@@ -561,7 +561,7 @@ if _MCP_OK:
                       checked: bool = True, scope: str = None, diff: bool = False, level: str = None,
                       limit: int = None, filter: str = None, only: str = None, all: bool = False,
                       submit_after: bool = False, repeat: int = 1, modifiers: str = None,
-                      max_chars: int = None, allow_private: bool = False, force: bool = False):
+                      max_chars: int = None, allow_private: bool = False, force: bool = False, fast: bool = False):
         """Drive the owner's own Chrome (with their logins) like a person: open pages, read them as a tree of
         elements, click, type, upload files, read the console and network, take screenshots. Tabs stay open between
         calls. Local only: never on the public endpoint. Needs the ACS Bridge extension (health shows it).
@@ -591,6 +591,8 @@ if _MCP_OK:
         record_start / record_stop: records the actions as a GIF (path returned).
         many at once: browser("steps", steps=[{"action":"open","url":...},{"action":"click","target":"text=Apply"}]).
                  Stops at the first failure and says which step failed.
+        fast=True: no mouse path or human-like pauses (clicks stay real). For your own or test sites where speed
+        matters; leave it off on sites that watch for bots.
 
         SEVERAL AGENTS: the extension keeps ONE "current tab". If more than one agent or session uses ACS at once,
         pass tab=<id> (every result returns it) on every call so you never act in someone else's tab.

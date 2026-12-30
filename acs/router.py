@@ -741,10 +741,12 @@ def _postprocess_text(result: CrawlResult, article: bool = False, comments: bool
     try:
         import re
         from acs.utils.extract import extract
+        # article=True is the article's body alone: no reader comments, no headline put on top
         text = extract(_without_consent(result.html), include_links=True, include_images=False,
-                                   favor_recall=True, include_tables=True, include_comments=comments)
+                                   favor_recall=True, include_tables=True,
+                                   include_comments=comments and not article)
         if text:
-            upd = {"html": _with_title(text, result.html), "layer": result.layer + "+trafilatura"}
+            upd = {"html": text if article else _with_title(text, result.html), "layer": result.layer + "+trafilatura"}
             if not article and _kept_too_little(text, result.html):
                 # Threads, listings, profiles: "the main article" is only the first post. Return the whole page's
                 # text (menus, headers and footers removed) instead, and say so.
@@ -778,10 +780,10 @@ def _postprocess_markdown(result: CrawlResult, article: bool = False, comments: 
         from acs.utils.extract import extract
         md = extract(_keep_headings(_without_consent(result.html)), output_format="markdown", include_links=True,
                                  include_images=False, include_tables=True, include_formatting=True,
-                                 favor_recall=True, url=result.url, include_comments=comments)
+                                 favor_recall=True, url=result.url, include_comments=comments and not article)
         if md and len(md) > 200:
             md = re.sub(r"^\\(#{1,6} )", r"\1", md, flags=re.M)      # undo trafilatura's escaping of our heading marks
-            upd = {"html": _with_title(md.strip(), result.html, "# "), "layer": result.layer + "+markdown"}
+            upd = {"html": md.strip() if article else _with_title(md.strip(), result.html, "# "), "layer": result.layer + "+markdown"}
             if not article and _kept_too_little(md, result.html):
                 # A thread or listing: give the whole page as markdown (links kept, menus and footers removed)
                 full = _to_markdown(_CHROME.sub(" ", result.html), result.html, result.url)

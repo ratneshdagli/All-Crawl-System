@@ -129,12 +129,16 @@ _SOLD_OUT = re.compile(r"(?:availability:? )?(?:(?:temporarily |currently )?out[
 _IN_STOCK = re.compile(r"(?:availability:? )?in stock[.!]?", re.I)
 
 
+_FONT_SIZE = re.compile(r"(?<![a-z])(?:a|text|font)[-_]size[-_][a-z]+", re.I)
+
+
 def _marks(el) -> str:
     return " ".join(filter(None, (el.get("class"), el.get("id"), el.get("itemprop"))))
 
 
 def _words(marks: str) -> set:
     """"price--compareAt relatedProducts" -> price, compare, at, related, products (and compareat)."""
+    marks = _FONT_SIZE.sub(" ", marks)      # "a-size-medium" is how big the text is, not a clothing size
     plain = re.split(r"[-_ ]+", marks.lower())
     return set(plain) | set(re.split(r"[-_ ]+", re.sub(r"(?<=[a-z])(?=[A-Z])", " ", marks).lower()))
 
@@ -152,9 +156,12 @@ def _not_this(el) -> bool:
     return False
 
 
-def _shown_price(tree) -> tuple:
+_NOT_PAID = re.compile(r"\b(shipping|delivery|orders over|over|from|save|deposit|per month|monthly)\b", re.I)
+
+
+def _shown_price(tree, one_item: bool = False) -> tuple:
     """(amount, currency or "") when every element the page calls a price agrees on one amount; else ("", "")."""
-    found = {}
+    found, priced = {}, []
     for el in tree.xpath('//*[contains(translate(concat(@class, " ", @id, " ", @itemprop), "PRICE", "price"), "price")]'):
         if len(list(itertools.islice(el.iter(), 7))) > 6:
             continue
@@ -164,7 +171,32 @@ def _shown_price(tree) -> tuple:
             continue
         if not _not_this(el) and (price := _price(text)):
             found[price] = next((code for sign, code in _CODES.items() if sign in text), "")
-    return next(iter(found.items())) if len(found) == 1 else ("", "")
+            priced.append((el, (price, found[price])))
+    if len(found) == 1:
+        return next(iter(found.items()))
+    # Several amounts. Only on a page that is clearly about one thing (it has the site's item address, or one or two
+    # buy buttons) is the item's own price the first one under the headline; anywhere else, say nothing.
+    heads = tree.xpath("//h1")
+    buys = [el for el in tree.xpath("//button | //input[@type='submit' or @type='button'] | //a")
+            if _BUY.search(" ".join(filter(None, (el.get("id"), el.get("name"), el.get("class")))))]
+    if not heads or len(buys) > 2 or not (buys or one_item):
+        return "", ""
+    after = set(heads[0].xpath("following::*"))
+    for el, v in priced:
+        if el in after and not _NOT_PAID.search(_said_before(el)):
+            return v
+    return "", ""
+
+
+def _said_before(el) -> str:
+    """The words written just before an element, looking out of a wrapper or two that holds nothing before it."""
+    for node in itertools.islice((el, *el.iterancestors()), 4):
+        prev, up = node.getprevious(), node.getparent()
+        said = (prev.text_content() + (prev.tail or "")) if prev is not None else (up.text if up is not None else "")
+        if said and said.strip():
+            # words that already have their amount after them belong to that amount, not to this one
+            return _ONLY_PRICE.split(" ".join(said.split()))[-1][-60:]
+    return ""
 
 
 def _shown_stock(tree) -> str:
@@ -198,7 +230,7 @@ def _page(tree):
     if stock := _shown_stock(tree):      # what the page says in words beats a button that is merely there
         out["availability"] = stock
     if item or "availability" in out:                   # a price is read only on a page that sells something
-        out["price"], out["currency"] = _shown_price(tree)
+        out["price"], out["currency"] = _shown_price(tree, bool(item))
     return out
 
 

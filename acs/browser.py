@@ -201,6 +201,8 @@ async def build(action: str, p: dict) -> tuple:
 
     if action in ACTS:
         a = {**base, "kind": action, "target": _target(p)}
+        if p.get("fast"):
+            a["fast"] = True
         if action in ("type", "fill"):
             if p.get("text") is None:
                 raise Refused(f"{action} needs text.")
@@ -307,6 +309,11 @@ async def _see(res: dict, p: dict, navigated: bool) -> None:
     r = await bridge("snapshot", {"tab": res.get("tab"), "mode": "interactive", "max_chars": 6000,
                                   "diff": not navigated}, 55)
     if r.get("ok"):
+        await _after_url(r, bool(p.get("allow_private")), "snapshot")   # it may have moved on since the action
+        if r.get("ok") is False:
+            res.clear()
+            res.update(r)
+            return
         for k in ("tree", "diff", "unchanged", "refs", "truncated"):
             if r.get(k) not in (None, False):
                 res[k] = r[k]
@@ -381,7 +388,24 @@ async def step(action: str, p: dict) -> dict:
         await _see(res, p, bool(res.get("navigated")))
     elif action in ("open", "navigate") and p.get("see", True):
         await _see(res, p, True)
-    return _clean(res)
+    return _clean(_brief(action, res))
+
+
+_SHOWN: dict = {}   # tab -> (url, title) last put in a reply
+
+
+def _brief(action: str, res: dict) -> dict:
+    """Drop what the caller already knows, so a reply costs an agent less to read: the address and title of an
+    unchanged page, the target it named itself (`did` says it), and the values that only mean "as usual"."""
+    out = {k: v for k, v in res.items() if not ((k, v) in (("navigated", False), ("loaded", True), ("status", 200),
+                                                        ("input", "real")) or k in ("target", "waited_ms"))}
+    tab, shown = out.get("tab"), (out.get("url"), out.get("title"))
+    if (action in ACTS or action == "wait") and not out.get("navigated") and _SHOWN.get(tab) == shown:
+        out.pop("url", None)
+        out.pop("title", None)
+    if tab is not None:
+        _SHOWN[tab] = shown
+    return out
 
 
 async def run(action: str, p: dict) -> dict:
@@ -397,7 +421,7 @@ async def run(action: str, p: dict) -> dict:
             if not isinstance(s, dict) or not s.get("action"):
                 return {"ok": False, "failed_step": i + 1, "results": out,
                         "error": f"Step {i + 1} must be an object with an 'action', like {{'action': 'click', 'target': 'e3'}}."}
-            sub = {**{k: v for k, v in p.items() if k in ("tab", "allow_private")}, **s,
+            sub = {**{k: v for k, v in p.items() if k in ("tab", "allow_private", "fast")}, **s,
                    "see": False if i < len(steps) - 1 else s.get("see", p.get("see", True))}
             r = await step(str(s.get("action", "")), sub)
             if r.pop("b64", None):   # pictures do not travel inside steps: they would flood the caller's context

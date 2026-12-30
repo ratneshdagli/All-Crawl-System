@@ -245,3 +245,16 @@ def test_rest_route_needs_the_token_and_not_public(monkeypatch):
     assert r.status_code == 200 and r.json()["cmd"] == "tabs" and r.json()["op"] == "browser"
     monkeypatch.setenv("ACS_PUBLIC", "1")
     assert c.post("/ext/browser", json=body, headers={"x-acs-token": chrome_layer.token()}).status_code == 403
+
+
+def test_replies_leave_out_what_the_caller_already_knows_and_fast_reaches_the_extension(fake):
+    fake.replies["open"] = {"ok": True, "tab": 41, "url": "https://example.com/a", "title": "A", "status": 200, "loaded": True}
+    fake.replies["act"] = {"ok": True, "tab": 41, "url": "https://example.com/a", "title": "A", "did": "clicked x",
+                           "navigated": False, "input": "real", "target": {"ref": "e1"}}
+    assert run("open", url="https://example.com/a", see=False) == {"ok": True, "tab": 41, "url": "https://example.com/a",
+                                                                    "title": "A"}
+    assert run("click", target="e1", tab=41, see=False, fast=True) == {"ok": True, "tab": 41, "did": "clicked x"}
+    assert fake.calls[-1][1]["fast"] is True
+    fake.replies["act"] = {**fake.replies["act"], "url": "https://example.com/b", "input": "synthetic"}
+    r = run("click", target="e1", tab=41, see=False)                 # the page changed, a fallback was used: both said
+    assert r["url"] == "https://example.com/b" and r["input"] == "synthetic" and "fast" not in fake.calls[-1][1]

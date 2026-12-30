@@ -164,7 +164,8 @@ def scrapinghub() -> None:
     # ACS puts the page's headline on top and this benchmark's answers are the body alone. A second row, not ranked,
     # leaves out the one ACS adds
     bare = "ACS text, without the headline it adds"
-    ours = {"ACS text": {}, "ACS markdown": {}, bare: {}}
+    body_only = "ACS text, article=true"      # the option for this job: the article's body alone
+    ours = {"ACS text": {}, "ACS markdown": {}, body_only: {}, bare: {}}
     spent = {name: 0.0 for name in ("ACS text", "ACS markdown")}
     for key, item in truth.items():
         with gzip.open(data / "html" / f"{key}.html.gz", "rt", encoding="utf-8", errors="replace") as f:
@@ -179,6 +180,7 @@ def scrapinghub() -> None:
             if name == "ACS markdown":
                 body = score.strip_markdown(re.sub(r"^```.*$", "", body, flags=re.M).replace("`", ""))
             ours[name][key] = {"articleBody": body}
+        ours[body_only][key] = {"articleBody": unlinked(router._postprocess_text(page, True).html or "")}
         keep, router._with_title = router._with_title, lambda text, html: text
         try:
             ours[bare][key] = {"articleBody": unlinked(router._postprocess_text(page).html or "")}

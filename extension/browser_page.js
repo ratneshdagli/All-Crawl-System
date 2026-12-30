@@ -106,10 +106,13 @@ function __acsAgent(op, a) {
     }
     return cut(el.getAttribute("aria-label"), 80);
   }
+  // A label's own words: a wrapped <select> or <textarea> puts its options or content in the label's innerText.
+  const labelText = (l, el) => !l.contains(el) ? l.innerText : [...l.childNodes].map((n) => n === el ? ""
+    : n.nodeType === 3 ? n.data : n.nodeType !== 1 || hiddenEl(n) ? "" : n.contains(el) ? labelText(n, el) : n.innerText || "").join(" ");
   function nameOf(el, role) {
     const an = ariaName(el);
     if (an) return an;
-    if (el.labels && el.labels.length) { const t = [...el.labels].map((l) => l.innerText).join(" "); if (norm(t)) return cut(t, 80); }
+    if (el.labels && el.labels.length) { const t = [...el.labels].map((l) => labelText(l, el)).join(" "); if (norm(t)) return cut(t, 80); }
     if (role === "iframe") return cut(el.title || el.name || el.getAttribute("src") || "", 80);
     if (el.tagName === "INPUT" && /^(button|submit|reset)$/.test(el.type)) return cut(el.value || el.type, 80);
     if (NOTEXT.has(role) || el.tagName === "SELECT" || el.tagName === "TEXTAREA")
@@ -203,6 +206,23 @@ function __acsAgent(op, a) {
         if (!file && skipEl(el)) continue;
         if (el.tagName === "BR") { ctx.buf += " "; continue; }
         const role = roleOrClick(el);
+        // a label that only repeats its control's name (shown on that control's own line) is not written twice
+        if (ctx.all && el.tagName === "LABEL" && el.control && !skipEl(el.control) && hasBox(el.control.getBoundingClientRect())) {
+          const c = el.control, t = norm(labelText(el, c));
+          if (t && t.length <= 80 && nameOf(c, roleOf(c)).includes(t) && [...el.querySelectorAll(USABLE)].every((x) => x === c)) {
+            flush(d);
+            if (el.contains(c)) walk([c], d);
+            continue;
+          }
+        }
+        // a table row of plain text is one line, so the cells stay together
+        if (ctx.all && el.tagName === "TR" && (!role || role === "row") && ![...el.querySelectorAll("*")].some((x) =>
+            x.shadowRoot || x.tagName === "IFRAME" || x.tagName === "TABLE" || isFileInput(x) || INTERACTIVE.has(roleOrClick(x)))) {
+          flush(d);
+          const t = [...el.cells].filter((x) => !skipEl(x)).map((x) => cut(norm(x.innerText), 160)).join(" | ");
+          if (t.replace(/[ |]/g, "")) push(d, ". " + t);
+          continue;
+        }
         if (!role && INLINE.has(el.tagName)) { walk(kids(el), d); continue; }
         flush(d);
         if (role === "heading") {

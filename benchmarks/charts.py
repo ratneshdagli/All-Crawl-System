@@ -15,7 +15,7 @@ CHARTS = {
     "wcxb": ("WCXB held-out test", "main-text F1, 511 pages", "{:.3f}", False, [
         ("rs-trafilatura (published)", .903), ("ACS", .895), ("trafilatura", .864)]),
     "pdf": ("opendataloader-bench", "PDF to Markdown, 200 files, overall score", "{:.3f}", False, [
-        ("opendataloader hybrid", .907), ("LiteParse + PaddleOCR (their run)", .901), ("ACS (liteparse + Tesseract)", .900), ("nutrient", .885), ("docling", .882),
+        ("opendataloader hybrid", .907), ("ACS, links left out", .903), ("LiteParse + PaddleOCR (their run)", .901), ("ACS", .900), ("nutrient", .885), ("docling", .882),
         ("marker", .861), ("unstructured hi_res", .841), ("edgeparse", .837), ("opendataloader", .831),
         ("mineru", .831), ("pymupdf4llm", .732), ("unstructured", .686), ("markitdown", .589)]),
     "live-pages": ("Firecrawl scrape-content dataset", "F1 on 100 live pages, 2026-12-23", "{:.3f}", False, [
@@ -30,21 +30,20 @@ CHARTS = {
         ("Jina", 86.8), ("Spider", 84.0), ("ACS (home PC)", 81.0), ("Crawlbase", 70.0)]),
     "browser-bytes": ("browser-benchmark: text the agent must read", "bytes per seven-task flow, fewer is better",
                       "{:,.0f}", True, [
-        ("e2e", 5994), ("Selenium", 6241), ("Browser Use CLI", 7006), ("agent-browser", 7929), ("ACS", 8142),
-        ("Firefox via agent-browser", 8163),
+        ("ACS", 5040), ("e2e", 5994), ("Selenium", 6241), ("Browser Use CLI", 7006), ("agent-browser", 7929), ("Firefox via agent-browser", 8163),
         ("dev-browser", 8528), ("Chrome DevTools MCP", 11729), ("browse (Stagehand)", 13916),
         ("Chrome DevTools CLI", 14050), ("Playwright CLI", 19293), ("Playwright MCP", 20032)]),
     "browser-speed": ("browser-benchmark: time", "seconds per seven-task flow, fewer is better", "{:.1f} s", True, [
         ("agent-browser", 2.16), ("Selenium", 2.43), ("Firefox via agent-browser", 2.77), ("dev-browser", 4.09), ("Chrome DevTools MCP", 5.00),
-        ("e2e", 5.03), ("Playwright MCP", 8.54), ("Chrome DevTools CLI", 9.78), ("Browser Use CLI", 11.37),
-        ("browse (Stagehand)", 13.91), ("Playwright CLI", 22.89), ("ACS (your own Chrome)", 33.0)]),
+        ("e2e", 5.03), ("ACS fast=True (your own Chrome)", 6.7), ("Playwright MCP", 8.54), ("Chrome DevTools CLI", 9.78), ("Browser Use CLI", 11.37),
+        ("browse (Stagehand)", 13.91), ("Playwright CLI", 22.89)]),
     "product-price": ("Zyte product-extraction-benchmark", "price F1, 69 product pages", "{:.3f}", False, [
-        ("Zyte (paid, models)", .879), ("Diffbot (paid, models)", .824), ("ACS (no model)", .763), ("extruct", .661)]),
+        ("Zyte (paid, models)", .879), ("ACS (no model)", .832), ("Diffbot (paid, models)", .824), ("extruct", .661)]),
     "webmain": ("WebMainBench", "plain-text similarity, 545 pages", "{:.3f}", False, [
         ("mineru-html", .862), ("ACS", .794), ("htmlsift mini", .783), ("trafilatura", .783), ("magic-html", .780),
         ("resiliparse", .744)]),
     "articles": ("Scrapinghub article-extraction-benchmark", "F1 on 181 articles", "{:.3f}", False, [
-        ("AutoExtract", .970), ("rs_trafilatura", .970), ("go_trafilatura", .960), ("trafilatura", .958),
+        ("AutoExtract", .970), ("rs_trafilatura", .970), ("ACS article=true", .960), ("go_trafilatura", .960), ("trafilatura", .958),
         ("Diffbot", .951), ("newspaper", .949), ("news_please", .948), ("readability_js", .947),
         ("go_readability_fork", .947), ("ACS", .943), ("go_readability", .934), ("go_domdistiller", .927),
         ("readability", .922), ("dragnet", .907), ("goose3", .896), ("readable_readability", .884),

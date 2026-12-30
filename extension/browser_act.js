@@ -13,6 +13,7 @@ async function brAct(a, tabId) {
   const fn = Object.prototype.hasOwnProperty.call(BR_ACTS, kind) ? BR_ACTS[kind] : null;
   if (!fn) throw new Error(`unknown act kind "${kind}": use ${Object.keys(BR_ACTS).join(", ")}, dialog or resize`);
   if (st.dialog) throw new Error(brDialogBlock(st.dialog));
+  st.fast = a.fast === true && kind !== "drag";   // no human-like pauses or mouse path for this call
   const before = await chrome.tabs.get(tabId);
   const nav = BR_NAV_KINDS.has(kind) && (kind !== "type" || a.submit);
   const opened = nav ? brWatchOpened(tabId) : null;
@@ -21,7 +22,7 @@ async function brAct(a, tabId) {
     r = BR_QUIET_KINDS.has(kind) ? await fn(a, tabId, st) : await brWithWindow(tabId, () => fn(a, tabId, st));
   } catch (e) {
     // An input event that opens confirm()/prompt() never gets its answer from Chrome until the dialog is closed.
-    if (!st.dialog) { if (opened) opened.stop(); throw e; }
+    if (!st.dialog) { st.fast = false; if (opened) opened.stop(); throw e; }
     r = { did: `${kind} done; the page opened a ${st.dialog.type} dialog` };
   }
   let navigated = false;
@@ -40,6 +41,7 @@ async function brAct(a, tabId) {
       await brSettle(openedTab, 10000, true);
     }
   }
+  st.fast = false;
   if (brRec.has("*")) await brWithWindow(tabId, () => brRecordFrame(tabId)).catch(() => {});
   const out = { did: r.did, input: r.input || (st.attached ? "real" : "synthetic"), navigated, target: r.target || null };
   if (openedTab != null) out.opened_tab = openedTab;
@@ -64,7 +66,7 @@ const brWhy = (st) => st.attached
 async function brMove(tabId, st, x, y, buttons = 0) {
   const s = st.mouse || { x: Math.max(0, x + rnd(-300, 300)), y: Math.max(0, y + rnd(-200, 200)) };
   const cx = (s.x + x) / 2 + rnd(-120, 120), cy = (s.y + y) / 2 + rnd(-120, 120);
-  const n = Math.floor(rnd(12, 22));
+  const n = st.fast ? 1 : Math.floor(rnd(12, 22));
   // Chrome answers a mouse move only when it draws a frame, about once a second in the minimized ACS window: waiting
   // for each step made one click take 20 s. Send the steps at the same human pace and wait for them together.
   const sent = [];
@@ -72,7 +74,7 @@ async function brMove(tabId, st, x, y, buttons = 0) {
     const u = i / n, v = 1 - u;
     sent.push(brSend(tabId, "Input.dispatchMouseEvent", { type: "mouseMoved", button: buttons ? "left" : "none", buttons,
       x: Math.max(0, v * v * s.x + 2 * v * u * cx + u * u * x), y: Math.max(0, v * v * s.y + 2 * v * u * cy + u * u * y) }));
-    await nap(rnd(6, 22));
+    await brNap(tabId, rnd(6, 22));
   }
   // not awaited: Chrome handles input in order, so the press that follows lands after these, and its own reply says so
   Promise.all(sent).catch(() => {});
@@ -82,7 +84,7 @@ async function brMove(tabId, st, x, y, buttons = 0) {
 async function brClickAt(tabId, x, y, button = "left", clickCount = 1, modifiers = 0) {
   const buttons = button === "right" ? 2 : 1;
   const down = brSend(tabId, "Input.dispatchMouseEvent", { type: "mousePressed", x, y, button, buttons, clickCount, modifiers });
-  await nap(rnd(45, 130));   // press-to-release gap, like a finger
+  await brNap(tabId, rnd(45, 130));   // press-to-release gap, like a finger
   await Promise.all([down, brSend(tabId, "Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button, buttons: 0, clickCount, modifiers })]);
 }
 
@@ -100,7 +102,7 @@ async function brKey(tabId, k) {
   // macOS Chrome only runs editing shortcuts sent this way when they are named as commands
   if (BR_MAC && (k.modifiers & 4) && BR_EDIT_CMDS[k.key.toLowerCase()]) down.commands = [BR_EDIT_CMDS[k.key.toLowerCase()]];
   await brSend(tabId, "Input.dispatchKeyEvent", down);
-  await nap(rnd(30, 90));
+  await brNap(tabId, rnd(30, 90));
   await brSend(tabId, "Input.dispatchKeyEvent", { ...base, type: "keyUp" });
   for (const m of [...k.mods].reverse()) { mods &= ~m.bit; await modEvent("keyUp", m); }
 }
@@ -115,11 +117,11 @@ async function brPointer(tabId, st, T, kind, mods = 0) {
   let input = "real";
   if (st.attached && T.coords) {
     await brMove(tabId, st, T.x, T.y);
-    await nap(rnd(120, 380));   // hover, then press
+    await brNap(tabId, rnd(120, 380));   // hover, then press
     if (kind !== "hover") {
       const button = kind === "rightclick" ? "right" : "left";
       await brClickAt(tabId, T.x, T.y, button, 1, mods);
-      if (kind === "dblclick") { await nap(rnd(60, 120)); await brClickAt(tabId, T.x, T.y, button, 2, mods); }
+      if (kind === "dblclick") { await brNap(tabId, rnd(60, 120)); await brClickAt(tabId, T.x, T.y, button, 2, mods); }
     }
   } else {
     input = "synthetic";
@@ -142,8 +144,8 @@ async function brSubmitAct(a, tabId, st) {
   const T = await brLocate(tabId, brRefName(T0.frameId, s.ref));
   if (s.mode === "click") return brPointer(tabId, st, T, "submit");
   if (st.attached && T.coords) {   // a field: focus it and press Enter, like a person
-    if (!T.info.focused) { await brMove(tabId, st, T.x, T.y); await nap(rnd(100, 250)); await brClickAt(tabId, T.x, T.y); }
-    await nap(rnd(150, 350));
+    if (!T.info.focused) { await brMove(tabId, st, T.x, T.y); await brNap(tabId, rnd(100, 250)); await brClickAt(tabId, T.x, T.y); }
+    await brNap(tabId, rnd(150, 350));
     await brKey(tabId, brParseKey("Enter"));
     return { did: `pressed Enter in ${brDesc(T)} to submit its form`, input: "real", target: brTgt(T) };
   }
@@ -161,14 +163,14 @@ async function brDragAct(a, tabId, st) {
   await brSend(tabId, "Input.setInterceptDrags", { enabled: true }).catch(() => {});   // so HTML5 drag-and-drop works too
   try {
     await brMove(tabId, st, A.x, A.y);
-    await nap(rnd(100, 250));
+    await brNap(tabId, rnd(100, 250));
     await brSend(tabId, "Input.dispatchMouseEvent", { type: "mousePressed", x: A.x, y: A.y, button: "left", buttons: 1, clickCount: 1 });
-    await nap(rnd(150, 300));
+    await brNap(tabId, rnd(150, 300));
     await brMove(tabId, st, B.x, B.y, 1);
-    await nap(rnd(150, 300));
+    await brNap(tabId, rnd(150, 300));
     if (st.dragData) for (const type of ["dragEnter", "dragOver", "drop"]) {
       await brSend(tabId, "Input.dispatchDragEvent", { type, x: B.x, y: B.y, data: st.dragData, modifiers: 0 });
-      await nap(rnd(40, 90));
+      await brNap(tabId, rnd(40, 90));
     }
     await brSend(tabId, "Input.dispatchMouseEvent", { type: "mouseReleased", x: B.x, y: B.y, button: "left", buttons: 0, clickCount: 1 });
   } finally {
@@ -195,9 +197,9 @@ async function brScrollAct(a, tabId, st) {
     const ticks = Math.min(60, Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 120)));
     for (let i = 0; i < ticks; i++) {   // a hand on a wheel: many small turns
       await brSend(tabId, "Input.dispatchMouseEvent", { type: "mouseWheel", x, y, deltaX: dx / ticks, deltaY: dy / ticks });
-      await nap(rnd(16, 45));
+      await brNap(tabId, rnd(16, 45));
     }
-    await nap(rnd(300, 600));
+    await brNap(tabId, rnd(300, 600));
   } else {
     input = "synthetic";
     brPick(await brPage(tabId, [T ? T.frameId : 0], "scroll_by", { ref: T ? T.info.ref : undefined, dx, dy }), a.target);
@@ -229,7 +231,7 @@ async function brTypeAct(a, tabId, st) {
   if (T.info.sensitive && a.allow_sensitive !== true) throw new Error("refused (sensitive field: type it yourself)");
   if (!T.info.editable) throw new Error(`${brDesc(T)} is not a text field: target a textbox (input, textarea or editable area)`);
   const real = st.attached && T.coords, ref = T.info.ref, fr = [T.frameId];
-  if (real && !T.info.focused) { await brMove(tabId, st, T.x, T.y); await nap(rnd(100, 250)); await brClickAt(tabId, T.x, T.y); await nap(rnd(150, 350)); }
+  if (real && !T.info.focused) { await brMove(tabId, st, T.x, T.y); await brNap(tabId, rnd(100, 250)); await brClickAt(tabId, T.x, T.y); await brNap(tabId, rnd(150, 350)); }
   else await brPage(tabId, fr, "focus", { ref });
   if (a.clear) {
     await brPage(tabId, fr, "select_all", { ref });
@@ -267,7 +269,7 @@ async function brKeyAct(a, tabId, st) {
   for (let i = 0; i < n; i++) {
     if (st.attached) await brKey(tabId, k);
     else brPick(await brPage(tabId, [0], "key_synthetic", { key: k.key, code: k.code, modifiers: k.modifiers }));
-    if (i < n - 1) await nap(rnd(40, 110));
+    if (i < n - 1) await brNap(tabId, rnd(40, 110));
   }
   return { did: `pressed ${a.key}${n > 1 ? " " + n + " times" : ""}${st.attached ? "" : brWhy(st) + "; key events made in the page do not trigger browser defaults"}`,
     input: st.attached ? "real" : "synthetic" };
@@ -282,7 +284,7 @@ async function brSelectAct(a, tabId, st) {
     return { did: `selected "${r.chosen}" in ${brDesc(T)}`, input: "synthetic", target: brTgt(T) };
   }
   await brPointer(tabId, st, T, "click");   // ARIA combobox/listbox: open it, then click the option
-  await nap(rnd(300, 600));
+  await nap(rnd(300, 600));   // the list has to render
   const res = await brPage(tabId, "all", "find_option", { text: value });
   const hit = res.find((r) => r.result.ok);
   if (!hit) throw new Error(`opened ${brDesc(T)} but no option "${value}" showed up: take a snapshot to see the list`);
@@ -298,7 +300,7 @@ async function brCheckAct(a, tabId, st) {
   if (s.checked === want) return { did: `${brDesc(T)} was already ${want ? "checked" : "unchecked"}`, input: "real", target: brTgt(T) };
   const C = s.clickRef === T.info.ref ? T : await brLocate(tabId, brRefName(T.frameId, s.clickRef));
   const r = await brPointer(tabId, st, C, "click");
-  await nap(150);
+  await nap(150);   // the page's own handler has to run
   const s2 = brPick(await brPage(tabId, [T.frameId], "check_info", { ref: T.info.ref }), a.target);
   if (s2.checked !== want) throw new Error(`clicked ${brDesc(C)} but ${brDesc(T)} is still ${s2.checked ? "checked" : "unchecked"}: take a snapshot; the page may use a different control`);
   return { did: `${want ? "checked" : "unchecked"} ${brDesc(T)}`, input: r.input, target: brTgt(T) };

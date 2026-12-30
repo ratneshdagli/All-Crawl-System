@@ -2,21 +2,21 @@
 <rect width="700" height="358" rx="10" fill="#0d1117"/>
 <text x="16" y="24" fill="#f0f6fc" font-size="15" font-weight="600">browser-benchmark: text the agent must read</text>
 <text x="16" y="43" fill="#8b949e" font-size="12">bytes per seven-task flow, fewer is better</text>
-<text x="182" y="73" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">e2e</text>
-<rect x="190" y="62" width="126" height="15" rx="3" fill="#3d4654"/>
-<text x="324" y="74" fill="#c9d1d9" font-size="12" font-weight="400">5,994</text>
-<text x="182" y="97" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">Selenium</text>
-<rect x="190" y="86" width="131" height="15" rx="3" fill="#3d4654"/>
-<text x="329" y="98" fill="#c9d1d9" font-size="12" font-weight="400">6,241</text>
-<text x="182" y="121" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">Browser Use CLI</text>
-<rect x="190" y="110" width="147" height="15" rx="3" fill="#3d4654"/>
-<text x="345" y="122" fill="#c9d1d9" font-size="12" font-weight="400">7,006</text>
-<text x="182" y="145" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">agent-browser</text>
-<rect x="190" y="134" width="166" height="15" rx="3" fill="#3d4654"/>
-<text x="364" y="146" fill="#c9d1d9" font-size="12" font-weight="400">7,929</text>
-<text x="182" y="169" fill="#f0f6fc" font-size="12" font-weight="700" text-anchor="end">ACS</text>
-<rect x="190" y="158" width="171" height="15" rx="3" fill="#f78166"/>
-<text x="369" y="170" fill="#f0f6fc" font-size="12" font-weight="700">8,142</text>
+<text x="182" y="73" fill="#f0f6fc" font-size="12" font-weight="700" text-anchor="end">ACS</text>
+<rect x="190" y="62" width="106" height="15" rx="3" fill="#f78166"/>
+<text x="304" y="74" fill="#f0f6fc" font-size="12" font-weight="700">5,040</text>
+<text x="182" y="97" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">e2e</text>
+<rect x="190" y="86" width="126" height="15" rx="3" fill="#3d4654"/>
+<text x="324" y="98" fill="#c9d1d9" font-size="12" font-weight="400">5,994</text>
+<text x="182" y="121" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">Selenium</text>
+<rect x="190" y="110" width="131" height="15" rx="3" fill="#3d4654"/>
+<text x="329" y="122" fill="#c9d1d9" font-size="12" font-weight="400">6,241</text>
+<text x="182" y="145" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">Browser Use CLI</text>
+<rect x="190" y="134" width="147" height="15" rx="3" fill="#3d4654"/>
+<text x="345" y="146" fill="#c9d1d9" font-size="12" font-weight="400">7,006</text>
+<text x="182" y="169" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">agent-browser</text>
+<rect x="190" y="158" width="166" height="15" rx="3" fill="#3d4654"/>
+<text x="364" y="170" fill="#c9d1d9" font-size="12" font-weight="400">7,929</text>
 <text x="182" y="193" fill="#c9d1d9" font-size="12" font-weight="400" text-anchor="end">Firefox via agent-browser</text>
 <rect x="190" y="182" width="171" height="15" rx="3" fill="#3d4654"/>
 <text x="369" y="194" fill="#c9d1d9" font-size="12" font-weight="400">8,163</text>

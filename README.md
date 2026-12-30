@@ -177,7 +177,7 @@ Keep the `127.0.0.1:` in front of the port: the API has no login. Your-own-Chrom
 |---|---|
 | `task` | `text` (default), `markdown`, `visible_text`, `html`, `screenshot`, `metrics`, `endpoints` |
 | `main_content` | `false` returns the whole page, menus and footers included |
-| `article` | `true` returns only the main article |
+| `article` | `true` returns only the article's body, without reader comments |
 | `comments` | `false` leaves the reader-comment section out (kept by default) |
 | `question`, `part` | Only the passages that answer a question, or what was folded away |
 | `scroll`, `actions`, `wait_ms` | Scroll, click and wait before reading |
@@ -234,7 +234,8 @@ browser("steps", steps=[{"action": "type", "target": "e4", "text": "hello"}, {"a
 
 Beyond the basics: one call can run many steps; every action returns the changes (or the new page) so an agent needs
 fewer round trips; elements can be named by ref, `css=`, `text=`, `role=button[name=Save]` or x/y; it works from
-any model, not one vendor's.
+any model, not one vendor's. Clicks move and pause like a person's; `fast=True` skips that, for your own and test
+sites.
 
 Guards, enforced in `acs/browser.py` and the extension: refused on the public endpoint; private and local addresses
 (including `127.1`, `*.localhost` and names that do not resolve) refused unless `allow_private=true`, and checked again
@@ -269,14 +270,14 @@ Where ACS comes first and where it comes near last are both here.
 | [scrapingbench](https://github.com/opencoredev/scraping-bench) search ² | current facts from the web | TinyFish 25/27 | 24/27 | 🥈 2 of 8 |
 | [LexBench-Web-Fetch](https://arxiv.org/abs/2612.28703) | live tasks an agent has to finish, whole page | **ACS** 56% | 48 to 56% | 🥇 **1 of 5** |
 | [WCXB](https://arxiv.org/abs/2605.21097), held-out | main text of 511 pages, 7 types | rs-trafilatura 0.903 | 0.895 | 🥈 2 of 3 |
-| [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench) | PDF to Markdown, 200 files | opendataloader hybrid 0.907 | 0.900 | 🥉 3 of 14 |
+| [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench) | PDF to Markdown, 200 files | opendataloader hybrid 0.907 | 0.903 (links left out; 0.900 with them) | 🥈 2 of 14 |
 | [Firecrawl scrape-content](https://huggingface.co/datasets/firecrawl/scrape-content-dataset-v1) | wanted text from 100 live pages | Scrapling 0.660 | 0.617 | 🥈 2 of 8 |
 | [WebCrawlerAPI harness](https://github.com/WebCrawlerAPI/scraping-benchmark), F1 | text quality, 806 URLs, against paid clouds | WebCrawlerAPI 0.623 | 0.603 | 🥈 2 of 8 |
 | [WebCrawlerAPI harness](https://github.com/WebCrawlerAPI/scraping-benchmark), success | pages opened, same run | Context.dev 92.1% | 81.0% | 7 of 8 |
-| [Zyte product extraction](https://github.com/scrapinghub/product-extraction-benchmark) | product price, without a model | Zyte 0.879 | 0.763 | 🥉 3 of 4 |
-| [browser-benchmark](https://github.com/BeLazy167/browser-benchmark), bytes | how much an agent has to read | e2e 5,994 | 8,142 | 5 of 12 |
-| [browser-benchmark](https://github.com/BeLazy167/browser-benchmark), time | how long seven browser tasks take | agent-browser 2.2 s | 33 s | 12 of 12 |
-| [Scrapinghub articles](https://github.com/scrapinghub/article-extraction-benchmark) | article text, 181 pages | AutoExtract 0.970 | 0.943 | 10 of 35 |
+| [Zyte product extraction](https://github.com/scrapinghub/product-extraction-benchmark) | product price, without a model | Zyte 0.879 | 0.832 | 🥈 2 of 4 |
+| [browser-benchmark](https://github.com/BeLazy167/browser-benchmark), bytes | how much an agent has to read | **ACS** 5,040 | 5,040 | 🥇 **1 of 12** |
+| [browser-benchmark](https://github.com/BeLazy167/browser-benchmark), time | how long seven browser tasks take | agent-browser 2.2 s | 6.7 s with `fast=True` (19 s without) | 7 of 12 |
+| [Scrapinghub articles](https://github.com/scrapinghub/article-extraction-benchmark) | article text, 181 pages | AutoExtract 0.970 | 0.960 with `article=true` (0.943 by default) | 🥉 3 of 35 |
 | [SimpleQA](https://github.com/cloro-dev/web-search-api-benchmark) ¹ | short factual questions, one search | cloro 96.5% | 67% | 10 of 11 |
 | [FRAMES](https://github.com/cloro-dev/web-search-api-benchmark) ¹ | multi-step questions, one search | cloro 79.1% | 8% | 10 of 11, level with last |
 | [BrowseSafe-Bench](https://huggingface.co/datasets/perplexity-ai/browsesafe-bench) | spotting instructions hidden in pages | gpt-oss-safeguard 20B 0.790 | 0.676 | behind (no model used) |
@@ -360,7 +361,7 @@ The other rows are the runs that harness publishes, on those companies' own netw
 
 <img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/webmain.svg" alt="WebMainBench: mineru-html 0.862, ACS 0.794, trafilatura 0.783" width="700">
 
-<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/articles.svg" alt="Scrapinghub F1: AutoExtract 0.970, trafilatura 0.958, ACS 0.943 (10th of 35)" width="700">
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/articles.svg" alt="Scrapinghub F1: AutoExtract 0.970, trafilatura 0.958, ACS article=true 0.960 (3rd of 35)" width="700">
 
 ACS puts the page's headline on top and no Scrapinghub answer begins with it; without the headline ACS scores 0.950.
 
@@ -370,9 +371,9 @@ ACS puts the page's headline on top and no Scrapinghub answer begins with it; wi
 <summary><b>Documents and products: PDF, price</b></summary>
 <br>
 
-<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/pdf.svg" alt="opendataloader-bench: hybrid 0.907, LiteParse with PaddleOCR 0.901, ACS 0.900, nutrient 0.885" width="700">
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/pdf.svg" alt="opendataloader-bench: hybrid 0.907, LiteParse with PaddleOCR 0.901, ACS 0.903 with links left out, 0.900 with them, nutrient 0.885" width="700">
 
-<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/product-price.svg" alt="Price F1: Zyte 0.879, Diffbot 0.824, ACS 0.763, extruct 0.661" width="700">
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/product-price.svg" alt="Price F1: Zyte 0.879, ACS 0.832, Diffbot 0.824, extruct 0.661" width="700">
 
 ACS reads PDFs with [liteparse](https://github.com/run-llama/liteparse) and Tesseract (English only), so the PDF score rests on their work; the 0.901 is the figure in their README.
 
@@ -382,11 +383,11 @@ ACS reads PDFs with [liteparse](https://github.com/run-llama/liteparse) and Tess
 <summary><b>Browser control: browser-benchmark</b></summary>
 <br>
 
-<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/browser-bytes.svg" alt="Bytes read per flow: e2e 5,994, ACS 8,142, Playwright MCP 20,032" width="700">
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/browser-bytes.svg" alt="Bytes read per flow: ACS 5,040, e2e 5,994, Playwright MCP 20,032" width="700">
 
-<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/browser-speed.svg" alt="Seconds per flow: agent-browser 2.2, Playwright MCP 8.5, ACS 33" width="700">
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/browser-speed.svg" alt="Seconds per flow: agent-browser 2.2, ACS fast=True 6.7, Playwright MCP 8.5" width="700">
 
-ACS passed 70 of 70 tasks. It is the slowest because it drives your own logged-in Chrome in a minimized window and moves like a person; the others run headless.
+ACS passed 70 of 70 tasks. It drives your own logged-in Chrome in a minimized window; the others run headless on another machine, so compare times loosely. By default it moves like a person (19 s); `fast=True` skips that (6.7 s).
 
 </details>
 
@@ -465,6 +466,7 @@ searches, downloads and gets transcripts.
 | `ACS_SOFT_MEMORY_PCT` | The "peak" mark: above this % of RAM a machine counts as full and new browser work goes to the other PC (default 88 %) |
 | `ACS_HOME` | Where `.env`, the database, logs and downloads live (default: the checkout, or `~/.acs` for a pip install) |
 | `ACS_ALLOWED_HOSTS` | Extra host names the REST server answers to, besides `127.0.0.1` and `localhost` |
+| `ACS_PDF_LINKS` | `0` leaves link addresses out of the text read from PDFs |
 | `ACS_PIN_DNS` | `0` switches off the DNS-rebinding guard |
 | `CAPTCHA_API_KEY`, `CAPTCHA_PROVIDER` | Send CAPTCHA widgets to a paid solving service (off unless set) |
 

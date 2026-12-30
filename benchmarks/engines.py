@@ -110,8 +110,9 @@ async def open_firecrawl():
     return fetch, client.aclose
 
 
-def _acs(only=None, main_content=True):
-    """ACS's own router, in process. Never the owner's Chrome, cookies, paid vision models or a second PC."""
+def _acs(only=None, main_content=True, your_chrome=False):
+    """ACS's own router, in process. Never cookies, paid vision models or a second PC; the owner's Chrome only for
+    `acs_chrome` (ACS as installed at level 4), which is run only when asked for by name."""
     async def open_():
         os.environ["ACS_OFFLOAD"] = "off"
         import acs  # noqa: F401  (loads .env and the optional extra site-packages)
@@ -120,7 +121,7 @@ def _acs(only=None, main_content=True):
         # social shortcuts: only the ones that need no login (the others read through the owner's Chrome)
         reach, detect = router.agent_reach_layer, router.agent_reach_layer.detect_channel
         reach.detect_channel = lambda url: (c if (c := detect(url)) in reach.PUBLIC_CHANNELS else None)
-        skip = {"chrome", "cdp", "vision", "gemini_vision", "webcmd", "remote"}
+        skip = {"chrome", "cdp", "vision", "gemini_vision", "webcmd", "remote"} - ({"chrome"} if your_chrome else set())
         for name, chain in router.STEALTH_CHAINS.items():
             router.STEALTH_CHAINS[name] = [layer for layer in chain if layer not in skip]
 
@@ -146,6 +147,7 @@ ENGINES = {
     "httpx": open_httpx, "trafilatura": open_trafilatura, "curl_cffi": open_curl_cffi, "playwright": open_playwright,
     "crawl4ai": open_crawl4ai, "scrapling": open_scrapling, "firecrawl": open_firecrawl, "acs": _acs(),
     "acs_full": _acs(main_content=False),     # main_content=false: the whole page, as Crawl4AI returns it
+    "acs_chrome": _acs(your_chrome=True),
 }
 
 
