@@ -7,9 +7,10 @@ _BASE = os.environ.get("SEARXNG_URL", "http://127.0.0.1:8080").rstrip("/")
 
 
 async def search(query: str, engines=None, language: str = "en",
-                 max_results: int = 10) -> List[dict]:
+                 max_results: int = 10, info: Optional[dict] = None) -> List[dict]:
     """Returns list of {title, url, content, engine, score} dicts.
     engines: comma-separated string or list of engine names.
+    info, when given, is filled with "failed" (engines that did not answer, with why) and "infoboxes".
     Raises RuntimeError with a fix command when SearXNG is unreachable."""
     if not query or not query.strip():
         raise ValueError("query must not be empty")
@@ -36,14 +37,16 @@ async def search(query: str, engines=None, language: str = "en",
         raise RuntimeError(f"SearXNG returned HTTP {e.response.status_code}") from None
     except ValueError:
         raise RuntimeError("SearXNG returned non-JSON (enable the json format in settings.yml)") from None
+    failed = [": ".join(str(x) for x in e[:2]) if isinstance(e, (list, tuple)) else str(e)
+              for e in data.get("unresponsive_engines") or []]
+    if info is not None:
+        info.update(failed=failed, infoboxes=data.get("infoboxes") or [])
     results = data.get("results", [])[:max_results]
     # H9: raise when no results and engines were unresponsive — silent empty is misleading
     if not results:
-        unresponsive = data.get("unresponsive_engines", [])
-        if unresponsive:
-            names = ", ".join(str(e[0] if isinstance(e, (list, tuple)) else e) for e in unresponsive[:5])
+        if failed:
             raise RuntimeError(
-                f"SearXNG returned no results; unresponsive engines: {names}. "
+                f"SearXNG returned no results; unresponsive engines: {', '.join(failed)}. "
                 "Check SearXNG engine config or try different engines."
             )
     return [

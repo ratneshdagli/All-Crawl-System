@@ -673,7 +673,7 @@ def _flag_failure(out):
         return out
     inner = data.get("result")
     why = (data.get("error") or (inner.get("error") if isinstance(inner, dict) else None)
-           or (str(errors)[:300] if errors else data.get("note") or "see below"))
+           or (str(errors)[:900] if errors else data.get("note") or "see below"))
     head = TextContent(type="text", text=f"NOT RETRIEVED: {why}\nDo not answer as if this had worked.")
     return CallToolResult(content=[head, *content], structuredContent=structured, isError=True)
 

@@ -142,10 +142,10 @@ async def search(query: str, language: str = "en", max_results: int = 10, engine
     key = (query, language, max_results, str(engines))
     if key in _found:
         return _found[key]
-    errors, hits, sources = [], [], []
+    errors, hits, sources, info = [], [], [], {}
     looked_up = asyncio.ensure_future(official.lookup(query))     # the official source, beside the engines
     for name, fn in (("searxng", lambda: searxng.search(query, engines=engines, language=language,
-                                                       max_results=max_results * 3)),
+                                                       max_results=max_results * 3, info=info)),
                      ("duckduckgo", lambda: _duckduckgo(query, language, max_results)),
                      ("bing", lambda: _bing(query, language, max_results))):
         try:
@@ -153,8 +153,10 @@ async def search(query: str, language: str = "en", max_results: int = 10, engine
             if name != "searxng":
                 found = [h for h in found if _relevant(query, h)]
         except Exception as e:
-            errors.append(f"{name}: {str(e)[:150] or type(e).__name__}")
+            errors.append(f"{name}: {str(e)[:400] or type(e).__name__}")
             continue
+        if name == "searxng" and info.get("failed"):
+            errors.append("searxng: these engines did not answer, so results may be missing: " + "; ".join(info["failed"]))
         if found:
             hits += found
             sources.append(name)
