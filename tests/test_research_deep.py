@@ -67,5 +67,6 @@ def test_one_follow_up_failing_keeps_the_other_and_strangers_get_one_search(monk
     assert got["follow_up_error"] == "engine down" and got["total"] == 4 and got["answer"]
     monkeypatch.setattr(research.crawl_router, "is_public", lambda: True)
     prompts.clear()
+    searched.clear()
     got = asyncio.run(research.research("q", max_results=2, mode="deep"))
     assert len(prompts) == 1 and "followed_up" not in got
