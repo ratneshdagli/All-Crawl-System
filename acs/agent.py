@@ -38,7 +38,7 @@ do is one of:
   drag                            ref, to
   goto                            url
   back, wait
-  scroll                          direction "down" or "up"
+  scroll                          direction "down" or "up"; with a ref, the list that element is in
   find                            text                 (show the part of a long page that contains it)
   done                            checks, answer, success, written in that order
 A browser dialog (confirm, prompt) is dismissed unless the click that opens it says "accept_dialog": true (with
@@ -125,9 +125,29 @@ def _as_list(x) -> list:
     return x if isinstance(x, list) else [x] if x else []
 
 
+def _closed(text: str) -> str:
+    """The reply with its missing closing brackets added, when that is all it lacks (nothing cut inside a string)."""
+    body = text.strip().removesuffix("```").rstrip()
+    ending = re.search(r'"done"|"checks"', body) and not re.search(r'"success"\s*:', body)      # a final answer cut before its verdict
+    if not body.startswith(("{", "```")) or ending or re.search(r'"success"\s*:\s*true', body):
+        return text           # prose may quote actions; a cut claim of success must not be completed for it
+    opened, quoted, escaped = [], False, False
+    for c in body[body.find("{"):] if "{" in body else "":
+        if quoted:
+            quoted, escaped = not (c == '"' and not escaped), c == "\\" and not escaped
+        elif c == '"':
+            quoted = True
+        elif c in "{[":
+            opened.append("}" if c == "{" else "]")
+        elif c in "}]" and (not opened or opened.pop() != c):
+            return text
+    return body + "".join(reversed(opened)) if opened and not quoted and body.endswith(("}", "]")) else text
+
+
 def _parse(text: str):
     """The list of actions in a reply, or None when there is none to read."""
     text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+    text = _closed(text)
     try:            # one object, prose around it allowed; a second set of actions means we cannot know which was meant
         data, end = json.JSONDecoder().raw_decode(text, text.index("{"))
         if re.search(r'"(do|done|success)"\s*:', text[end:]):
@@ -196,6 +216,23 @@ async def _refused(req, url: str):
     return await private_host_reason(url)
 
 
+# scroll the list the element sits in: "list" moved, "end" cannot move further, "page" it sits in no list of its own
+_SCROLL = """(el, way) => {
+  for (let e = el; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+    if (e.scrollHeight > e.clientHeight + 5 && /auto|scroll/.test(getComputedStyle(e).overflowY)) {
+      const at = e.scrollTop; e.scrollBy({top: way * e.clientHeight * 0.8, behavior: "instant"});
+      return Math.abs(e.scrollTop - at) > 1 ? "list" : "end";
+    }
+  }
+  const w = el.ownerDocument.defaultView;
+  if (w !== w.parent) {
+    const at = w.scrollY; w.scrollBy({top: way * w.innerHeight * 0.8, behavior: "instant"});
+    if (Math.abs(w.scrollY - at) > 1) return "list";
+  }
+  return "page";
+}"""
+
+
 async def _act(req, page, a: dict):
     """Do one action. Raises with a plain reason when it cannot."""
     do = a["do"]
@@ -228,13 +265,22 @@ async def _act(req, page, a: dict):
     elif do == "drag":
         await target.drag_to(page.locator(f"aria-ref={a.get('to')}"), timeout=5000)
     elif do == "scroll":
-        await page.mouse.wheel(0, -1500 if a.get("direction") == "up" else 1500)
+        up = a.get("direction") == "up"
+        moved = await target.evaluate(_SCROLL, -1 if up else 1, timeout=5000) if target else "page"
+        if moved == "page":
+            await page.mouse.wheel(0, -1500 if up else 1500)
+        elif moved == "end":
+            raise ValueError("that list is already at its end: nothing scrolled")
+        else:
+            return "list"
     elif do == "goto":
         url = str(a.get("url") or a.get("text") or "")
         why = await _refused(req, url)
         if why:
             raise ValueError(f"goto refused: {why}")
-        await page.goto(url, wait_until="domcontentloaded", timeout=30_000)
+        answer = await page.goto(url, wait_until="domcontentloaded", timeout=30_000)
+        if answer and answer.status >= 400:
+            return f"the server answered HTTP {answer.status}"
     elif do == "back":
         await page.go_back(wait_until="domcontentloaded", timeout=15_000)
     elif do == "wait":
@@ -370,8 +416,6 @@ async def _run_stream(req) -> AsyncIterator[dict]:
                         find = str(a.get("text", ""))
                         history.append(f"{n}. looked for {find!r}")
                         break
-                    if do == "scroll":
-                        find, start = "", max(0, start + (-1 if a.get("direction") == "up" else 1) * (PAGE_CHARS * 2 // 3))
                     ref = str(a.get("ref") or "")      # "button \"Confirm order\"", not a bare e12 it cannot remember
                     what = next((ln.strip(" -") for ln in shown.splitlines() if ref and f"[ref={ref}]" in ln), ref)[:80]
                     key = (do, what, str(a.get("text")), str(a.get("key")), a.get("accept_dialog") is True)
@@ -383,9 +427,14 @@ async def _run_stream(req) -> AsyncIterator[dict]:
                     before, tabs = page.url, len(opened)
                     dialog[0], dialog[1] = a.get("accept_dialog") is True, a.get("dialog_text")
                     try:
-                        await asyncio.wait_for(_act(req, page, a), 40)
+                        did = await asyncio.wait_for(_act(req, page, a), 40)
+                        if do == "scroll" and did != "list":       # a list's own scroll leaves the text window alone
+                            find, start = "", max(0, start + (-1 if a.get("direction") == "up" else 1)
+                                                  * (PAGE_CHARS * 2 // 3))
                         await page.wait_for_timeout(400)
-                        history.append(f"{n}. {do} {what or a.get('url') or ''} {a.get('text') or ''}: ok")
+                        history.append(f"{n}. {do} {what or a.get('url') or ''} {a.get('text') or ''}: ok"
+                                       + (" (only that list moved; to read further down the page, scroll without a ref)"
+                                          if did == "list" else f", but {did}" if did else ""))
                     except Exception as e:
                         said = str(e).split("\n")[0][:200]
                         if cover := re.search(r"(<[^\n]{0,120}?) (?:from [^\n]{0,80}?)?intercepts pointer events", str(e)):
