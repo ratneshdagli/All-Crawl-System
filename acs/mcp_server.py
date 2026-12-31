@@ -426,6 +426,8 @@ if _MCP_OK:
         """Search the web, then crawl the top hits in parallel (every page through the full layer chain).
         mode: "pages" = the pages' content; "answer" = also a concise answer written only from those
               pages, citing them [1], [2]... (field `answer`, list in `citations`).
+              "deep" = like "answer", for a question that needs one fact to find the next: the model may run
+              up to two more searches first (listed in `followed_up`). Slower, two model calls.
         task: page content format: "text" (clean article text), "markdown", or "html" (raw).
         Crawled pages come first; hits that could not be crawled keep their search snippet (crawled=false).
         per_page_chars: max chars of content per page (0 = unlimited). A longer page gives its opening plus the
@@ -434,7 +436,7 @@ if _MCP_OK:
         from acs import research as _rs
         return await _rs.research(query, language=language, max_results=max_results, task=task,
                                   stealth=stealth, per_page_chars=per_page_chars,
-                                  mode="answer" if mode == "answer" else "pages")
+                                  mode=mode if mode in ("answer", "deep") else "pages")
 
     @mcp.tool()
     async def ask_google(query: str, timeout: int = 90) -> dict:

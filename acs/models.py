@@ -197,7 +197,7 @@ class ResearchRequest(BaseModel):
     stealth: str = "auto"
     language: str = "en"
     per_page_chars: int = 4000  # max chars of content per result page (0 = unlimited)
-    mode: Literal["pages", "answer"] = "pages"  # answer = also a cited answer from the pages
+    mode: Literal["pages", "answer", "deep"] = "pages"  # answer = also a cited answer; deep = may search again first
 
 
 class BatchRequest2(BaseModel):
