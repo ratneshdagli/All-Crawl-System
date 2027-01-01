@@ -1,0 +1,22 @@
+name: registry
+# Lists the version in server.json in the MCP Registry. That version must already be on PyPI, so a tag waits for it.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # signs in to the registry as this repository; no stored token
+    steps:
+      - uses: actions/checkout@v4
+      - name: publish server.json
+        run: |
+          curl -fsSLo p.tgz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1/mcp-publisher_linux_amd64.tar.gz
+          echo "a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc  p.tgz" | sha256sum -c
+          tar xzf p.tgz mcp-publisher
+          ./mcp-publisher login github-oidc
+          for i in 1 2 3 4 5 6 7 8 9 10; do ./mcp-publisher publish && exit 0; sleep 60; done
+          exit 1
