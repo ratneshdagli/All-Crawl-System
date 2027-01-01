@@ -33,7 +33,7 @@ from acs.utils import failure_log as _oplog
 from acs.utils import limits
 from acs.utils import session
 
-app = FastAPI(title="ACS — All-Crawl-System", version="2.0.0")
+app = FastAPI(title="ACS — All-Crawl-System", version="2.2.0")
 # C3: restrict CORS to localhost origins only (Tailscale bridge may need a token; see ACS_CORS_ORIGINS)
 # /mcp uses allow_origins=["*"] so claude.ai / remote clients can connect
 _CORS_ORIGINS = [o.strip() for o in os.environ.get(

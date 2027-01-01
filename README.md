@@ -11,6 +11,7 @@ site pushes back, up to your own Chrome.**
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-15%20tools-6E56CF)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![Glama](https://glama.ai/mcp/servers/ratneshdagli/All-Crawl-System/badges/score.svg)](https://glama.ai/mcp/servers/ratneshdagli/All-Crawl-System)
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Tools](#what-it-can-do) · [Benchmarks](#benchmarks) ·
 [Your Chrome](#use-your-own-chrome-optional-strongest-layer) · [Settings](#settings) · [Limits](#what-still-does-not-work-well)
@@ -254,8 +255,8 @@ your Chrome, or when you want its guards and the rest of ACS (search, crawl, ext
 
 ## Benchmarks
 
-Other people's datasets and scoring code unless it says otherwise. ACS ran on one home PC (16 threads, 16 GB) in December
-2026; other tools' published figures come from their own machines and dates.
+Other people's datasets and scoring code unless it says otherwise. ACS ran on one home PC (16 threads, 16 GB) from December
+2026 on; other tools' published figures come from their own machines and dates.
 Where ACS comes first and where it comes near last are both here.
 
 ### Scoreboard
@@ -272,8 +273,8 @@ Where ACS comes first and where it comes near last are both here.
 | [WCXB](https://arxiv.org/abs/2605.21097), held-out | main text of 511 pages, 7 types | rs-trafilatura 0.903 | 0.895 | 🥈 2 of 3 |
 | [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench) | PDF to Markdown, 200 files | opendataloader hybrid 0.907 | 0.903 (links left out; 0.900 with them) | 🥈 2 of 14 |
 | [Firecrawl scrape-content](https://huggingface.co/datasets/firecrawl/scrape-content-dataset-v1) | wanted text from 100 live pages | Scrapling 0.660 | 0.617 | 🥈 2 of 8 |
-| [WebCrawlerAPI harness](https://github.com/WebCrawlerAPI/scraping-benchmark), F1 | text quality, 806 URLs, against paid clouds | WebCrawlerAPI 0.623 | 0.603 | 🥈 2 of 8 |
-| [WebCrawlerAPI harness](https://github.com/WebCrawlerAPI/scraping-benchmark), success | pages opened, same run | Context.dev 92.1% | 81.0% | 7 of 8 |
+| [WebCrawlerAPI harness](https://github.com/WebCrawlerAPI/scraping-benchmark), F1 | text quality, 806 URLs, against paid clouds | **ACS** 0.641 ³ | 0.641 | 🥇 **1 of 8** |
+| [WebCrawlerAPI harness](https://github.com/WebCrawlerAPI/scraping-benchmark), success | pages opened, same run | Context.dev 92.1% | 81.1% ³ | 7 of 8 |
 | [Zyte product extraction](https://github.com/scrapinghub/product-extraction-benchmark) | product price, without a model | Zyte 0.879 | 0.832 | 🥈 2 of 4 |
 | [browser-benchmark](https://github.com/BeLazy167/browser-benchmark), bytes | how much an agent has to read | **ACS** 5,040 | 5,040 | 🥇 **1 of 12** |
 | [browser-benchmark](https://github.com/BeLazy167/browser-benchmark), time | how long seven browser tasks take | agent-browser 2.2 s | 6.7 s with `fast=True` (19 s without) | 7 of 12 |
@@ -288,6 +289,14 @@ Where ACS comes first and where it comes near last are both here.
 
 ² ACS: its latest of several runs (bot pages: 2026-12-26; the other open tools: 2026-12-23), search answers checked
 against that day's. Others: one run each.
+
+³ ACS run of 2027-01-01. The harness averages F1 over the pages that returned something, and ACS failed on more of them
+(110 of 806) than any other tool in that table. Counting each failed page as zero, ACS would be
+second, behind WebCrawlerAPI.
+
+On multi-step questions `research` with `mode="deep"` answers more: 36 of 98 FRAMES questions against 16 for
+`mode="answer"` (81 of 99 against 72 on SimpleQA), and it gets more of the multi-step ones wrong (8 against 2). Those
+are other questions than the scoreboard's, so the figures do not compare ([details](benchmarks/README.md)).
 
 <img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/lexbench.svg" alt="LexBench-Web-Fetch: ACS whole page 56%, Crawl4AI 39%, ACS default 37%, Firecrawl 35%, Scrapling 32%, curl_cffi 27%" width="700">
 
@@ -345,9 +354,9 @@ This is the model-free measure, whether the answer is in what the tool returned.
 <summary><b>Against paid cloud services: WebCrawlerAPI harness, 806 URLs</b></summary>
 <br>
 
-<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/harness-f1.svg" alt="F1: WebCrawlerAPI 0.623, ACS 0.603, Crawl4AI Cloud 0.562" width="700">
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/harness-f1.svg" alt="F1: ACS 0.641, WebCrawlerAPI 0.623, Crawl4AI Cloud 0.562" width="700">
 
-<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/harness-success.svg" alt="Success: Context.dev 92.1%, Firecrawl cloud 89.7%, ACS 81.0%" width="700">
+<img src="https://raw.githubusercontent.com/ratneshdagli/All-Crawl-System/main/docs/assets/bench/harness-success.svg" alt="Success: Context.dev 92.1%, Firecrawl cloud 89.7%, ACS 81.1%" width="700">
 
 The other rows are the runs that harness publishes, on those companies' own networks; ACS ran at home. Most of its misses are bot checks a home connection does not get past. Context.dev's main-content run scores 0.567.
 

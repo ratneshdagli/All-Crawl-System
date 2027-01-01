@@ -22,12 +22,12 @@ CHARTS = {
         ("Scrapling", .660), ("ACS", .617), ("Firecrawl self-hosted", .584), ("Crawl4AI", .580),
         ("Playwright", .556), ("curl_cffi", .541), ("trafilatura", .501), ("httpx", .501)]),
     "harness-f1": ("WebCrawlerAPI open harness: F1", "806 URLs; the others are paid cloud services", "{:.3f}", False, [
-        ("WebCrawlerAPI", .623), ("ACS (home PC)", .603), ("Crawl4AI Cloud", .562), ("Firecrawl cloud", .539),
+        ("ACS (home PC)", .641), ("WebCrawlerAPI", .623), ("Crawl4AI Cloud", .562), ("Firecrawl cloud", .539),
         ("Spider", .520), ("Crawlbase", .493), ("Jina", .184), ("Context.dev (whole page)", .176)]),
     "harness-success": ("WebCrawlerAPI open harness: success", "806 URLs; the others are paid cloud services",
                         "{:.1f}%", False, [
         ("Context.dev", 92.1), ("Firecrawl cloud", 89.7), ("Crawl4AI Cloud", 88.0), ("WebCrawlerAPI", 88.0),
-        ("Jina", 86.8), ("Spider", 84.0), ("ACS (home PC)", 81.0), ("Crawlbase", 70.0)]),
+        ("Jina", 86.8), ("Spider", 84.0), ("ACS (home PC)", 81.1), ("Crawlbase", 70.0)]),
     "browser-bytes": ("browser-benchmark: text the agent must read", "bytes per seven-task flow, fewer is better",
                       "{:,.0f}", True, [
         ("ACS", 5040), ("e2e", 5994), ("Selenium", 6241), ("Browser Use CLI", 7006), ("agent-browser", 7929), ("Firefox via agent-browser", 8163),
