@@ -77,6 +77,9 @@ own networks; ACS ran at home:
 | **ACS** (2026-12-24) | **81.0 %** | 0.603 | 2.2 s |
 | Crawlbase | 70.0 % | 0.493 | 10.1 s |
 
+A re-run on 2027-01-01 (ACS default only): success 81.1 %, F1 0.641, the highest in this table, median 2.7 s. The
+harness averages F1 over the pages that returned something, and ACS had more failures (110) than any other tool here.
+
 ACS loses to the cloud services on success: most of its misses are bot checks that a home connection does not get past.
 On the same PC and the same 806 URLs, counting every answer a tool called a success: Scrapling 83.3 %, ACS whole page
 83.0 %, ACS default 81.0 %, Crawl4AI 74.4 %. Without error pages counted as success: ACS whole page 82.9 %, ACS default
@@ -153,6 +156,17 @@ saved pages, on questions it was not tried on, correct answers went from 63 % to
 need several facts chained together: `search` 7 %, `research` 8 %. **Read the SimpleQA figures as too high:** pages that
 copy the test questions with their answers turn up in search results. In a later check of 80 questions, the answer was
 in the top five results for 45 with those copies and 35 without them.
+
+**Splitting a question** (`research` with `mode="deep"`: up to two follow-up searches before the answer), 2027-01-01,
+same grader, questions no earlier run of ours had used, `answer` and `deep` asked side by side:
+
+| Questions | `answer` correct | `deep` correct | wrong answers, `answer` → `deep` | median time |
+|---|---|---|---|---|
+| FRAMES, 98 | 16 | 36 | 2 → 8 | 34 s → 59 s |
+| SimpleQA, 99 | 72 | 81 | 4 → 4 | 33 s → 43 s |
+
+It answers more, and on multi-step questions it is also wrong more often. Some search engines were blocking in every
+row, for both modes. These questions differ from the ones above, so the two sets of figures do not compare.
 
 **Hidden instructions in pages** ([BrowseSafe-Bench](https://huggingface.co/datasets/perplexity-ai/browsesafe-bench),
 3,680 pages), the `agent_warning` label: F1 0.676 (precision 0.995, recall 0.512). gpt-oss-safeguard 20B scores 0.790 in [their authors' paper](https://arxiv.org/abs/2511.20597). It is a warning, not protection.
