@@ -46,7 +46,7 @@ if ocr and any(c.isalnum() for c in out) and not any(c.isalnum() for c in read(o
     out += "\\n\\n[Read by OCR, which knows English only: text in another language or script may be wrong]"
 sys.stdout.buffer.write(out.encode("utf-8", "replace"))"""
 _UNSAFE_LINK = re.compile(r"\]\(\s*<?\s*(?:j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t|vbscript|file|data)\s*:"    # by the address
-                          r"(?:[^()\n]|\([^()\n]*(?:\([^()\n]*\))?[^()\n]*\))*\)", re.I)                  # alone: labels nest
+                          r"(?:[^()\n]|\([^()\n]*(?:\([^()\n]*\)[^()\n]*)?\))*\)", re.I)                  # alone: labels nest
 _NO_OCR = "[OCR did not finish on this file: text inside pictures or scanned pages is missing]"
 
 

@@ -21,7 +21,7 @@ from acs.models import CrawlRequest, CrawlResult, WRITE_ACTIONS
 from acs.utils import injection
 from acs.utils.content import MAX_PAGE_BYTES, TOO_LARGE
 from acs.utils.content import is_html_type
-from acs.utils.detect import _CHROME, _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence, looks_unrendered
+from acs.utils.detect import Blocks, no_tags, _CHROME, _INVISIBLE, is_bot_challenge, is_low_quality, needs_js, visible_lines, visible_text, content_confidence as _content_confidence, looks_unrendered
 from acs.utils.metrics import extract_metrics
 from acs.utils.weight import measure_weight
 from acs.utils import captcha, limits, proxy, selfheal, session
@@ -550,6 +550,7 @@ def _declared_article_found(html: str, extracted: str) -> bool:
     return len(pieces) >= 6 and sum(x in got for x in pieces) >= 0.6 * len(pieces)
 
 
+_SCRIPT_STYLE = Blocks("script|style")
 _HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", re.S | re.I)
 
 
@@ -762,8 +763,7 @@ def _postprocess_text(result: CrawlResult, article: bool = False, comments: bool
             result = result.model_copy(update=upd)
         else:
             # SPA shell or minimal page — strip script/style content then tags
-            raw = re.sub(r'<(script|style)[^>]*>.*?</(script|style)>', ' ', result.html, flags=re.DOTALL | re.IGNORECASE)
-            raw = re.sub(r'<[^>]+>', ' ', raw)
+            raw = no_tags(_SCRIPT_STYLE.sub(' ', result.html))
             raw = re.sub(r'\s+', ' ', raw).strip()
             if raw:
                 result = result.model_copy(update={"html": raw, "layer": result.layer + "+raw_text"})

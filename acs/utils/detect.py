@@ -63,6 +63,65 @@ _REFUSAL_TEXT = re.compile(
     r"\b(?:site|website) is (?:currently|temporarily) unavailable\. (?:our team|please try again)|"
     r"something went wrong\b.{0,200}\breference (?:no|number|error)\b\.? ?[0-9a-f]{1,4}\.[0-9a-f]")
 # no backtracking: a page of unclosed "<title" tags must not stall the event loop
+# Web pages are untrusted and can be built to stall a regex: "<x>.*?</x>" and "<[^>]+>" rescan to the end of the page
+# once for every opener that is never closed (160 KB of "<script>" took 50 s and froze the server). These are linear.
+class Blocks:
+    """<name ...>body</name> for the given tags, like a lazy regex, but a tag with no closer is looked for only once."""
+
+    def __init__(self, names: str, opener_extra: str = ""):
+        self.open = re.compile(rf"<({names})\b{opener_extra}[^>]*>", re.I)
+        self.close = {n: re.compile(rf"</{n}(?=[\s/>])[^<>]*>", re.I) for n in names.split("|")}
+
+    def find(self, text: str):
+        """(start, body_start, body_end, end) of each block, left to right."""
+        end, pos, unclosed = text.rfind(">") + 1, 0, set()
+        while m := self.open.search(text, pos, end):
+            name, pos = m.group(1).lower(), m.end()
+            inner = text.rfind("<", m.start() + 1, m.end())   # an opener written inside an unclosed one still counts
+            if name in unclosed:
+                pos = inner if inner > 0 else pos
+                continue
+            c = self.close[name].search(text, m.end())
+            if c is None:
+                unclosed.add(name)
+                pos = inner if inner > 0 else pos
+                continue
+            yield m.start(), m.end(), c.start(), c.end()
+            pos = c.end()
+
+    def sub(self, repl, text: str) -> str:
+        """repl: a string, or a function of the whole block."""
+        out, last = [], 0
+        for start, _, _, stop in self.find(text):
+            out += (text[last:start], repl(text[start:stop]) if callable(repl) else repl)
+            last = stop
+        return "".join(out) + text[last:]
+
+    def bodies(self, text: str) -> list:
+        return [text[a:b] for _, a, b, _ in self.find(text)]
+
+
+def sub_tags(pattern, repl: str, text: str) -> str:
+    """pattern.sub for a pattern that ends in ">": nothing can match after the last one, so do not look there."""
+    end = text.rfind(">") + 1
+    return pattern.sub(repl, text[:end]) + text[end:]
+
+
+_TAG = re.compile(r"<[^>]+>")
+_NOSCRIPT = Blocks("noscript")
+
+
+def no_tags(text: str, repl: str = " ") -> str:
+    return sub_tags(_TAG, repl, text)
+
+
+def no_comments(text: str, repl: str = " ") -> str:
+    out, pos = [], 0
+    while (a := text.find("<!--", pos)) >= 0 and (b := text.find("-->", a + 4)) >= 0:
+        out += (text[pos:a], repl)
+        pos = b + 3
+    return "".join(out) + text[pos:]
+
 _TITLE = re.compile(r"<title\b[^<>]{0,200}>([^<]{0,300})</title", re.I)
 
 
@@ -77,7 +136,7 @@ def is_refusal_page(html: str) -> bool:
 
 
 def _strip_noscript(html: str) -> str:
-    return re.sub(r'<noscript[^>]*>.*?</noscript>', '', html, flags=re.DOTALL | re.IGNORECASE)
+    return _NOSCRIPT.sub('', html)
 
 
 def is_bot_challenge(html: str, status: Optional[int] = None) -> bool:
@@ -91,7 +150,7 @@ def is_bot_challenge(html: str, status: Optional[int] = None) -> bool:
     # Its "click the circle" page carries inline images that push the script path past what is read here.
     if ".within.website/x/" in cleaned and len(visible_text(cleaned)) < 3000:
         return True
-    shown = re.sub(r'<[^>]+>', '', cleaned).strip()
+    shown = no_tags(cleaned, '').strip()
     if len(shown) < 5000:
         if any(s in cleaned for s in _CONDITIONAL):
             return True
@@ -108,7 +167,7 @@ def needs_js(html: str) -> bool:
     """True when page is a JS shell with no real rendered content."""
     low = html.lower()
     has_indicator = any(p in low for p in _JS_INDICATORS) or bool(_JS_NAMES.search(low))
-    visible = re.sub(r'<[^>]+>', '', _strip_noscript(html)).strip()
+    visible = no_tags(_strip_noscript(html), '').strip()
     return has_indicator and len(visible) < 500
 
 
@@ -156,8 +215,9 @@ def looks_unrendered(html: str) -> bool:
     seen = visible_text(html)
     if len(seen) < 300 and _MOVING.search(seen):     # "Redirecting to ...": a browser follows it, a plain fetch cannot
         return True
-    if not (re.search(r'<script\b[^>]*\bsrc=', html, re.I)
-            or any(re.search(r'\bfetch\(|XMLHttpRequest', body) for body in _SCRIPT.findall(html))):
+    tags = re.findall(r'<script\b[^>]*>', html[:html.rfind('>') + 1], re.I)   # whole tags only: linear
+    if not (any(re.search(r'\bsrc=', t, re.I) for t in tags)
+            or any(re.search(r'\bfetch\(|XMLHttpRequest', body) for body in _SCRIPT.bodies(html))):
         return False
     text = seen
     return len(text.replace(" ", "")) < 1500 or bool(re.search(r'\{\{\s*\w[\w.]*\s*\}\}|\{template=', text))
@@ -171,8 +231,8 @@ def classify_stealth(html: str, status: Optional[int] = None) -> str:
     return "none"
 
 
-_INVISIBLE = re.compile(r'<(script|style|noscript|template|svg)\b[^>]*>.*?</\1\s*>', re.DOTALL | re.IGNORECASE)
-_SCRIPT = re.compile(r'<script\b(?![^>]*application/ld\+json)[^>]*>(.*?)</script\s*>', re.DOTALL | re.IGNORECASE)
+_INVISIBLE = Blocks("script|style|noscript|template|svg")
+_SCRIPT = Blocks("script", r"(?![^>]*application/ld\+json)")
 _LOGIN = re.compile(r'\b(log ?in|sign ?in|sign ?up|create (?:an )?account|forgot (?:your )?password)\b', re.I)
 
 
@@ -181,10 +241,8 @@ _ATTRS = re.compile(r"""<(/?[A-Za-z][\w:-]*)(?=[\s/])(?:=\s*"[^"]*"|=\s*'[^']*'|
 
 
 def visible_text(html: str) -> str:
-    t = _INVISIBLE.sub(' ', html)
-    t = re.sub(r'<!--.*?-->', ' ', t, flags=re.DOTALL)
-    t = _ATTRS.sub(r'<\1>', t)
-    t = re.sub(r'<[^>]+>', ' ', t)
+    t = no_comments(_INVISIBLE.sub(' ', html))
+    t = no_tags(sub_tags(_ATTRS, r'<\1>', t))
     return re.sub(r'\s+', ' ', unescape(t)).strip()
 
 
@@ -192,7 +250,7 @@ _BLOCK = re.compile(r'<(?:/?(?:p|div|section|article|header|footer|li|ul|ol|h[1-
                     r'blockquote|pre|dt|dd|figcaption)\b[^>]*|br\s*/?)>', re.I)
 
 
-_CHROME = re.compile(r'<(nav|header|footer|aside|noscript)\b[^>]*>.*?</\1>', re.I | re.S)
+_CHROME = Blocks("nav|header|footer|aside|noscript")
 
 
 def llm_text(html: str) -> str:
@@ -203,25 +261,24 @@ def llm_text(html: str) -> str:
     return body if len(body) >= 500 else visible_lines(html)
 
 
-_SVG = re.compile(r'<svg\b[^>]*>.*?</svg\s*>', re.DOTALL | re.IGNORECASE)
-_SVG_LABEL = re.compile(r'<text\b[^>]*>(.*?)</text\s*>', re.DOTALL | re.IGNORECASE)
+_SVG = Blocks("svg")
+_SVG_LABEL = Blocks("text")
+_HIDDEN = Blocks("script|style|noscript|template")
 
 
-def _svg_labels(m) -> str:
+def _svg_labels(svg: str) -> str:
     """Diagrams (roadmaps, charts) keep their words in <text>; icons have none and are dropped."""
-    labels = [re.sub(r'<[^>]+>', ' ', x) for x in _SVG_LABEL.findall(m.group(0))]
+    labels = [no_tags(x) for x in _SVG_LABEL.bodies(svg)]
     return '\n' + '\n'.join(labels) + '\n' if labels else ' '
 
 
 def visible_lines(html: str) -> str:
     """All visible text in DOM order, one block per line, repeated lines dropped (no main-content guessing)."""
-    t = re.sub(r'<(script|style|noscript|template)\b[^>]*>.*?</\1\s*>', ' ', html, flags=re.DOTALL | re.IGNORECASE)
+    t = _HIDDEN.sub(' ', html)
     t = _SVG.sub(_svg_labels, t)      # after scripts are gone, so SVG strings inside JavaScript do not leak in
     t = _INVISIBLE.sub(' ', t)
-    t = re.sub(r'<!--.*?-->', ' ', t, flags=re.DOTALL)
-    t = _ATTRS.sub(r'<\1>', t)
-    t = _BLOCK.sub('\n', t)
-    t = unescape(re.sub(r'<[^>]+>', ' ', t))
+    t = sub_tags(_ATTRS, r'<\1>', no_comments(t))
+    t = unescape(no_tags(sub_tags(_BLOCK, '\n', t)))
     seen, out = set(), []
     for line in t.split('\n'):
         line = re.sub(r'\s+', ' ', line).strip()
@@ -239,7 +296,7 @@ def content_confidence(html: str) -> str:
     has_pw = bool(re.search(r'type=["\']?password', html, re.I))
     if (has_pw and n < 1500) or (len(_LOGIN.findall(text)) >= 2 and n < 400):
         return "login_wall"
-    script_chars = sum(len(s) for s in _SCRIPT.findall(html))
+    script_chars = sum(len(s) for s in _SCRIPT.bodies(html))
     if needs_js(html) or (n < 1000 and script_chars > 10 * max(n, 1)):
         return "js_required"
     if n < 500 and len(html) > 100_000:
