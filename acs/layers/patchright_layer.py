@@ -13,5 +13,5 @@ from acs.layers._browser import browse
 async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
     if not _AVAILABLE:
         return None
-    return await browse(_pw(), "patchright", req,
+    return await browse(_pw, "patchright", req,
                         launch_args=["--disable-blink-features=AutomationControlled"], human=True)

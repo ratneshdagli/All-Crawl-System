@@ -12,4 +12,4 @@ except ImportError:
 async def fetch(req: CrawlRequest) -> Optional[CrawlResult]:
     if not _AVAILABLE:
         return None
-    return await browse(async_playwright(), "playwright", req)
+    return await browse(async_playwright, "playwright", req)

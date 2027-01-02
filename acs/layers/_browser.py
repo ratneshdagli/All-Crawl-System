@@ -194,6 +194,110 @@ async def started(pw_cm):
         await asyncio.shield(_stop(pw_cm))
 
 
+# Starting Playwright's driver (a node process) took about 0.9 s, once per page. One per layer is kept running;
+# every request still gets its own browser.
+_drivers: dict = {}     # layer -> (event loop, starting or started driver)
+
+
+async def _driver(layer: str, make):
+    loop = asyncio.get_running_loop()
+    kept = _drivers.get(layer)
+    if not kept or kept[0] is not loop or (kept[1].done() and (kept[1].cancelled() or kept[1].exception())):
+        kept = _drivers[layer] = (loop, asyncio.ensure_future(make().__aenter__()))
+    return await asyncio.shield(kept[1])    # a caller giving up must not stop the driver others use
+
+
+def _close_when_up(starting) -> None:
+    if not starting.cancelled() and not starting.exception():
+        task = asyncio.ensure_future(starting.result().close())
+        _stopping.add(task)
+        task.add_done_callback(_stopping.discard)
+
+
+async def launched(layer: str, make, options: dict):
+    """A new browser from the layer's driver. A driver that has died is replaced once."""
+    for attempt in (0, 1):
+        try:
+            pw = await _driver(layer, make)
+            starting = asyncio.ensure_future(pw.chromium.launch(**options))
+            try:
+                return await asyncio.shield(starting)
+            except asyncio.CancelledError:
+                starting.add_done_callback(_close_when_up)
+                raise
+        except Exception as e:
+            if attempt or "closed" not in str(e).lower():
+                raise
+            _drivers.pop(layer, None)
+
+
+_QUIET_S = 0.6
+# A page can sit still, fetch nothing, and still be about to change. Each sign of that is counted, and while there is
+# one the wait runs its full length, as it always did. Finishing early is only for pages that show none of them.
+_COUNT_PENDING = """(() => {
+  const due = new Set(); let live = 0;
+  const later = (name, cancel, repeats) => {
+    const set = window[name], clear = window[cancel];
+    window[name] = {[name](fn, ms, ...rest) {
+      if (name !== 'requestAnimationFrame' && !(ms >= 50 && ms <= 2000)) return set.call(window, fn, ms, ...rest);
+      let key;
+      const run = typeof fn !== 'function' || repeats ? fn
+        : function (...a) { due.delete(key); return fn.apply(this, a); };
+      const id = name === 'requestAnimationFrame' ? set.call(window, run) : set.call(window, run, ms, ...rest);
+      key = name[0] + name.length + ':' + id;
+      due.add(key);
+      return id;
+    }}[name];
+    window[cancel] = {[cancel](id) { due.delete(name[0] + name.length + ':' + id); return clear.call(window, id); }}[cancel];
+  };
+  later('setTimeout', 'clearTimeout', false);
+  later('setInterval', 'clearInterval', true);
+  later('requestAnimationFrame', 'cancelAnimationFrame', false);
+  for (const name of ['EventSource', 'WebSocket', 'Worker', 'SharedWorker']) {   // can speak at any moment
+    if (window[name]) window[name] = new Proxy(window[name], {construct(t, a, n) { live++; return Reflect.construct(t, a, n); }});
+    if (window[name]) window[name].prototype.constructor = window[name];
+  }
+  if (window.AbortSignal && AbortSignal.timeout) {
+    const timeout = AbortSignal.timeout;
+    AbortSignal.timeout = function (ms) { if (ms <= 2000) live++; return timeout.call(AbortSignal, ms); };
+  }
+  Object.defineProperty(window, '__acsPending', {value: () => due.size + live});
+})()"""
+_PAGE_STATE = ("() => [document.readyState, document.body ? document.body.textContent.length : 0, "
+               "document.getElementsByTagName('*').length, document.documentElement.scrollHeight, "
+               "!window.__acsPending || window.__acsPending() + "
+               "document.querySelectorAll('meta[http-equiv=refresh i]').length + "
+               # an animation or transition that will end can write text when it does; endless spinners do not count
+               "document.getAnimations().filter(a => a.playState === 'running' && "
+               "Number.isFinite(a.effect?.getComputedTiming().endTime)).length]")    # no counter: never settled
+
+
+def watch_loading(page) -> set:
+    """The requests still in the air that can change what the page says."""
+    busy = set()
+    page.on("request", lambda r: busy.add(r) if r.resource_type in
+            ("document", "script", "xhr", "fetch", "stylesheet") else None)
+    page.on("requestfinished", lambda r: busy.discard(r))
+    page.on("requestfailed", lambda r: busy.discard(r))
+    return busy
+
+
+async def settle(page, busy: set, most_s: float) -> None:
+    """Wait until the page is loaded, fetching nothing, nothing pending and unchanged for _QUIET_S; at most most_s."""
+    clock = asyncio.get_running_loop().time
+    end, since, last = clock() + most_s, clock(), None
+    while clock() < end:
+        try:
+            state = await page.evaluate(_PAGE_STATE)
+        except Exception:       # moving to another page
+            state = None
+        if busy or state is None or state[0] != "complete" or state[-1] or state != last:
+            since, last = clock(), state
+        elif clock() - since >= _QUIET_S:
+            return
+        await asyncio.sleep(0.1)
+
+
 async def content_of(page) -> str:
     """page.content(), tried again when the page is in the middle of moving on (Playwright refuses to read then)."""
     for attempt in range(4):
@@ -229,100 +333,107 @@ def shown_status(resp, statuses: list, page_url: str, html: str) -> int:
     return status
 
 
-async def browse(pw_cm, layer: str, req: CrawlRequest, launch_args=None,
+async def browse(make_driver, layer: str, req: CrawlRequest, launch_args=None,
                  human: bool = False) -> Optional[CrawlResult]:
     t0 = time.monotonic()
     domain = session.domain_of(req.url)
     try:
-        async with started(pw_cm) as pw:
-            launch = {"headless": True}
-            base_args = ["--disable-http2"] + (launch_args or [])
-            launch["args"] = base_args
-            via = await egress.for_browser(req)
-            if via:
-                launch["proxy"] = via
-            browser = await pw.chromium.launch(**launch)
-            try:
-                opts = context_opts(domain, req.mobile or req.task == "mobile", browser.version)
-                ctx = await browser.new_context(**opts)
-                profile, cookies = session.load(domain) if req.use_cookies else (None, [])
-                if cookies:
-                    try:
-                        await ctx.add_cookies(cookies)
-                    except Exception:
-                        profile = None  # malformed jar; start a fresh profile
-                page = await ctx.new_page()
-                await guard_page(page, req)
-                statuses = watch_statuses(page)
-                if req.task in ("text", "markdown", "html", "links"):
-                    # Text-only jobs: skip images/video/fonts - less memory per tab and faster loads.
-                    await page.route("**/*", lambda r: r.abort() if r.request.resource_type in
-                                     ("image", "media", "font") else r.fallback())
-                resp = await page.goto(req.url, wait_until="domcontentloaded", timeout=req.timeout * 1000)
-                status = resp.status if resp else 200
-                if human:
-                    await humanize(page, opts["viewport"]["width"], opts["viewport"]["height"])
-                if req.wait_ms:
+        launch = {"headless": True}
+        base_args = ["--disable-http2"] + (launch_args or [])
+        launch["args"] = base_args
+        via = await egress.for_browser(req)
+        if via:
+            launch["proxy"] = via
+        browser = await launched(layer, make_driver, launch)
+        try:
+            opts = context_opts(domain, req.mobile or req.task == "mobile", browser.version)
+            ctx = await browser.new_context(**opts)
+            profile, cookies = session.load(domain) if req.use_cookies else (None, [])
+            if cookies:
+                try:
+                    await ctx.add_cookies(cookies)
+                except Exception:
+                    profile = None  # malformed jar; start a fresh profile
+            page = await ctx.new_page()
+            await guard_page(page, req)
+            statuses = watch_statuses(page)
+            # not on the stealth layer (human): a replaced setTimeout can be noticed, and it waits in full anyway
+            early = not human and req.task in ("text", "markdown", "html", "links") and req.wait_ms <= 2000
+            if early:
+                await page.add_init_script(_COUNT_PENDING)
+            busy = watch_loading(page)
+            if req.task in ("text", "markdown", "html", "links"):
+                # Text-only jobs: skip images/video/fonts - less memory per tab and faster loads.
+                await page.route("**/*", lambda r: r.abort() if r.request.resource_type in
+                                 ("image", "media", "font") else r.fallback())
+            resp = await page.goto(req.url, wait_until="domcontentloaded", timeout=req.timeout * 1000)
+            status = resp.status if resp else 200
+            if human:
+                await humanize(page, opts["viewport"]["width"], opts["viewport"]["height"])
+            if req.wait_ms:
+                if early:
+                    await settle(page, busy, req.wait_ms / 1000)
+                else:   # stealth, pictures, measurements, or a caller asking for longer: the full time
                     await asyncio.sleep(req.wait_ms / 1000)
-                action_log = await run_actions(page, req) if (req.scroll or req.actions) else []
+            action_log = await run_actions(page, req) if (req.scroll or req.actions) else []
+            html = await content_of(page)
+
+            seen = captcha.detect(html) if is_bot_challenge(html, status) or "sitekey" in html else None
+            note = seen["kind"] if seen else None
+            if seen and seen["sitekey"] and captcha.configured():
+                token = await captcha.solve(seen["kind"], seen["sitekey"], page.url)
+                if token:
+                    await page.evaluate(captcha.INJECT_JS, [seen["kind"], token])
+                    await asyncio.sleep(4)
+                    html = await content_of(page)
+                    note = f"{seen['kind']}:solved"
+            elif is_bot_challenge(html, status):
+                await asyncio.sleep(6)  # managed challenges often clear themselves in a stealth browser
                 html = await content_of(page)
 
-                seen = captcha.detect(html) if is_bot_challenge(html, status) or "sitekey" in html else None
-                note = seen["kind"] if seen else None
-                if seen and seen["sitekey"] and captcha.configured():
-                    token = await captcha.solve(seen["kind"], seen["sitekey"], page.url)
-                    if token:
-                        await page.evaluate(captcha.INJECT_JS, [seen["kind"], token])
-                        await asyncio.sleep(4)
-                        html = await content_of(page)
-                        note = f"{seen['kind']}:solved"
-                elif is_bot_challenge(html, status):
-                    await asyncio.sleep(6)  # managed challenges often clear themselves in a stealth browser
-                    html = await content_of(page)
-
-                status = shown_status(resp, statuses, page.url, html)
-                if is_bot_challenge(html):
-                    session.mark_bad(domain, profile)
+            status = shown_status(resp, statuses, page.url, html)
+            if is_bot_challenge(html):
+                session.mark_bad(domain, profile)
+                return CrawlResult(url=req.url, task=req.task, success=False, layer=layer,
+                                   html=html, status_code=status, error="bot challenge",
+                                   captcha=note, latency_ms=int((time.monotonic() - t0) * 1000))
+            # A redirect (HTTP or script) may have landed on a private host: withhold the page.
+            redir = await redirect_reason(req, page.url)
+            if redir:
+                return CrawlResult(url=req.url, task=req.task, success=False, layer=layer,
+                                   error=redir, latency_ms=int((time.monotonic() - t0) * 1000))
+            if status in (403, 429, 503):
+                if len(visible_text(html)) < 200:   # still an error page, not a cleared challenge
                     return CrawlResult(url=req.url, task=req.task, success=False, layer=layer,
-                                       html=html, status_code=status, error="bot challenge",
-                                       captcha=note, latency_ms=int((time.monotonic() - t0) * 1000))
-                # A redirect (HTTP or script) may have landed on a private host: withhold the page.
-                redir = await redirect_reason(req, page.url)
-                if redir:
-                    return CrawlResult(url=req.url, task=req.task, success=False, layer=layer,
-                                       error=redir, latency_ms=int((time.monotonic() - t0) * 1000))
-                if status in (403, 429, 503):
-                    if len(visible_text(html)) < 200:   # still an error page, not a cleared challenge
-                        return CrawlResult(url=req.url, task=req.task, success=False, layer=layer,
-                                           html=html, status_code=status, error=f"HTTP {status}",
-                                           latency_ms=int((time.monotonic() - t0) * 1000))
-                    status = 200  # initial response was the challenge; it has since cleared
-                if req.use_cookies:
-                    session.save(domain, await ctx.cookies(), profile)
+                                       html=html, status_code=status, error=f"HTTP {status}",
+                                       latency_ms=int((time.monotonic() - t0) * 1000))
+                status = 200  # initial response was the challenge; it has since cleared
+            if req.use_cookies:
+                session.save(domain, await ctx.cookies(), profile)
 
-                result = CrawlResult(url=req.url, task=req.task, success=True, layer=layer, html=html,
-                                     status_code=status, captcha=note, escalation_log=action_log, final_url=page.url,
-                                     latency_ms=int((time.monotonic() - t0) * 1000))
-                try:
-                    # Resize to consistent viewport for DOM metrics — skip for
-                    # screenshot/mobile so the screenshot uses its own viewport
-                    if req.task not in ("screenshot", "mobile"):
-                        await page.set_viewport_size({"width": 1366, "height": 768})
-                    result.dom_metrics = await page.evaluate(_JS_DOM)
-                except Exception:
-                    pass
-                if req.task in ("screenshot", "mobile"):
-                    quality = getattr(req, "screenshot_quality", 70)
-                    if getattr(req, "screenshot_width", None):
-                        await page.set_viewport_size({"width": req.screenshot_width, "height": opts["viewport"]["height"]})
-                    result.screenshot_b64 = base64.b64encode(
-                        await page.screenshot(full_page=True, type="jpeg", quality=quality)).decode()
-                if req.task == "endpoints":
-                    result.links = list(set(await page.eval_on_selector_all(
-                        "a[href]", "els=>els.map(e=>e.href)")))
-                return result
-            finally:
-                await browser.close()
+            result = CrawlResult(url=req.url, task=req.task, success=True, layer=layer, html=html,
+                                 status_code=status, captcha=note, escalation_log=action_log, final_url=page.url,
+                                 latency_ms=int((time.monotonic() - t0) * 1000))
+            try:
+                # Resize to consistent viewport for DOM metrics — skip for
+                # screenshot/mobile so the screenshot uses its own viewport
+                if req.task not in ("screenshot", "mobile"):
+                    await page.set_viewport_size({"width": 1366, "height": 768})
+                result.dom_metrics = await page.evaluate(_JS_DOM)
+            except Exception:
+                pass
+            if req.task in ("screenshot", "mobile"):
+                quality = getattr(req, "screenshot_quality", 70)
+                if getattr(req, "screenshot_width", None):
+                    await page.set_viewport_size({"width": req.screenshot_width, "height": opts["viewport"]["height"]})
+                result.screenshot_b64 = base64.b64encode(
+                    await page.screenshot(full_page=True, type="jpeg", quality=quality)).decode()
+            if req.task == "endpoints":
+                result.links = list(set(await page.eval_on_selector_all(
+                    "a[href]", "els=>els.map(e=>e.href)")))
+            return result
+        finally:
+            await asyncio.shield(browser.close())
     except Exception as e:
         return CrawlResult(url=req.url, task=req.task, success=False, layer=layer,
                            error=str(e), latency_ms=int((time.monotonic() - t0) * 1000))
