@@ -14,6 +14,7 @@ def _fast(fn, *args):
 
 def test_unclosed_tags_and_comments_do_not_stall():
     for unit in ("<", "<!--", "<script>", "<script ", "<svg>", "<nav>"):
+        _fast(detect.content_confidence, unit * 40_000 + "application/ld+json>")
         _fast(detect.visible_lines, unit * 40_000)
         _fast(detect.llm_text, unit * 40_000)
         _fast(detect.content_confidence, unit * 40_000)

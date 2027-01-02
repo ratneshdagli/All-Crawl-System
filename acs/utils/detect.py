@@ -68,8 +68,9 @@ _REFUSAL_TEXT = re.compile(
 class Blocks:
     """<name ...>body</name> for the given tags, like a lazy regex, but a tag with no closer is looked for only once."""
 
-    def __init__(self, names: str, opener_extra: str = ""):
-        self.open = re.compile(rf"<({names})\b{opener_extra}[^>]*>", re.I)
+    def __init__(self, names: str, skip: str = None):
+        self.skip = skip          # an opening tag containing this is not one of ours
+        self.open = re.compile(rf"<({names})\b[^>]*>", re.I)
         self.close = {n: re.compile(rf"</{n}(?=[\s/>])[^<>]*>", re.I) for n in names.split("|")}
 
     def find(self, text: str):
@@ -77,6 +78,8 @@ class Blocks:
         end, pos, unclosed = text.rfind(">") + 1, 0, set()
         while m := self.open.search(text, pos, end):
             name, pos = m.group(1).lower(), m.end()
+            if self.skip and self.skip in m.group(0).lower():
+                continue
             inner = text.rfind("<", m.start() + 1, m.end())   # an opener written inside an unclosed one still counts
             if name in unclosed:
                 pos = inner if inner > 0 else pos
@@ -232,17 +235,32 @@ def classify_stealth(html: str, status: Optional[int] = None) -> str:
 
 
 _INVISIBLE = Blocks("script|style|noscript|template|svg")
-_SCRIPT = Blocks("script", r"(?![^>]*application/ld\+json)")
+_SCRIPT = Blocks("script", skip="application/ld+json")
 _LOGIN = re.compile(r'\b(log ?in|sign ?in|sign ?up|create (?:an )?account|forgot (?:your )?password)\b', re.I)
 
 
 # A tag with its attributes. A ">" inside a quoted value does not end it (Wikipedia's data-mw='{..<code>..}').
-_ATTRS = re.compile(r"""<(/?[A-Za-z][\w:-]*)(?=[\s/])(?:=\s*"[^"]*"|=\s*'[^']*'|[^<>=]|=(?!\s*["']))*>""")
+_TAG_NAME = re.compile(r"<(/?[A-Za-z][\w:-]*)(?=[\s/])")
+_TAG_BODY = re.compile(r"""(?:=\s*"[^"]*"|=\s*'[^']*'|[^<>=]|=(?!\s*["']))*""")
+
+
+def bare_tags(text: str) -> str:
+    """<tag with="attributes"> becomes <tag>. Not one regex: a tag that never closes would be rescanned from every
+    tag start inside it, so the next one is looked for where this one stopped."""
+    out, last, pos = [], 0, 0
+    while m := _TAG_NAME.search(text, pos):
+        end = _TAG_BODY.match(text, m.end()).end()
+        if text.startswith(">", end):
+            out += (text[last:m.start()], "<", m[1], ">")
+            last = pos = end + 1
+        else:
+            pos = max(end, m.end())
+    return "".join(out) + text[last:]
 
 
 def visible_text(html: str) -> str:
     t = no_comments(_INVISIBLE.sub(' ', html))
-    t = no_tags(sub_tags(_ATTRS, r'<\1>', t))
+    t = no_tags(bare_tags(t))
     return re.sub(r'\s+', ' ', unescape(t)).strip()
 
 
@@ -277,7 +295,7 @@ def visible_lines(html: str) -> str:
     t = _HIDDEN.sub(' ', html)
     t = _SVG.sub(_svg_labels, t)      # after scripts are gone, so SVG strings inside JavaScript do not leak in
     t = _INVISIBLE.sub(' ', t)
-    t = sub_tags(_ATTRS, r'<\1>', no_comments(t))
+    t = bare_tags(no_comments(t))
     t = unescape(no_tags(sub_tags(_BLOCK, '\n', t)))
     seen, out = set(), []
     for line in t.split('\n'):
