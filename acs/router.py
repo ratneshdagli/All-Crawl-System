@@ -495,6 +495,7 @@ async def _route(req: CrawlRequest) -> CrawlResult:
             result = result.model_copy(update={"content_confidence": "low", "escalation_log": list(
                 result.escalation_log or []) + [f"{req.task}: only {len(result.html or ''):,} characters came back; "
                 "the page may be empty, blocked or still loading"]})
+        degraded = degraded or bool(result.metrics and (result.metrics.partial or "").startswith(UNREAD))
         if not degraded:     # it may have been this machine, not the page: read it properly next time
             _page_cache[key] = result
         # H5: don't pin domain to a forced or CDP layer — that biases future unforced requests
@@ -1128,6 +1129,9 @@ async def _layer_chain(req: CrawlRequest) -> CrawlResult:
                        status_code=first_error_sc, captcha=challenge_type_seen)
 
 
+UNREAD = "the HTML could not be read"
+
+
 async def _metrics_for(req, html, dm):
     """Page metrics from the fetched HTML plus a measuring browser pass (weight, requests, paint timings).
     Heavy pages that do not finish loading still return what was collected (metrics.partial says so)."""
@@ -1151,10 +1155,11 @@ async def _metrics_for(req, html, dm):
     )
     try:
         m = await pageworker.arun(parse)
-    except pageworker.TooSlow as e:
+    except Exception as e:     # too slow, or the parser raised (BeautifulSoup does on "&#" and 5,000 digits)
         m = parse.func("", **parse.keywords)     # the browser's measurements without the markup's
-        w["partial"] = (f"the HTML could not be read ({e}): html_bytes, headings, images, structured data, canonical, "
-                        "og:image and add-to-cart are NOT measured here (their zeros and blanks mean unknown)")
+        why = (f"{UNREAD} ({str(e)[:100]}): html_bytes, headings, images, structured data, canonical, og:image and "
+               "add-to-cart are NOT measured here (their zeros and blanks mean unknown)")
+        w["partial"] = "; ".join(filter(None, [why, w.get("partial")]))
     return m.model_copy(update={k: w.get(k) for k in ("request_count", "fcp_ms", "lcp_ms", "load_ms", "partial")})
 
 

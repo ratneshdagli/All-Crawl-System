@@ -11,13 +11,17 @@ import struct
 import subprocess
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 
 LIMIT = float(os.environ.get("ACS_PAGE_LIMIT_S", "20"))     # seconds of work on one page
-_slots = threading.BoundedSemaphore(2)
+# two helpers are the normal load; two more so that slow pages do not hold up the others
+_slots = threading.BoundedSemaphore(4)
 _idle: list = []
-# its own two threads: pages waiting for a helper must not fill the pool that DNS lookups and the rest use
-_threads = ThreadPoolExecutor(2, thread_name_prefix="pageworker")
+_last_good = 0.0     # when a helper last finished a page
+# its own threads: pages waiting for a helper must not fill the pool that DNS lookups and the rest use
+_threads = ThreadPoolExecutor(32, thread_name_prefix="pageworker")
 
 
 class TooSlow(Exception):
@@ -57,11 +61,26 @@ def _start() -> subprocess.Popen:
     return p
 
 
-def run(func, *args):
-    """func(*args) in a helper (func must be a module-level function). TooSlow when it passes the limit;
-    an exception raised by func comes back as itself. Blocking: call it from a thread."""
-    with _slots:
-        p = _idle.pop() if _idle else None
+def run(func, *args, since: float = None, unwanted: threading.Event = None):
+    """func(*args) in a helper (func must be a module-level function). TooSlow when it passes the limit. An exception
+    raised by func comes back as itself. Blocking: call it from a thread.
+
+    A page waits for a helper as long as others are getting through (a busy machine is not a bad page). It gives up,
+    with TooSlow, only when none has finished for a whole limit since it asked: the helpers are all stuck."""
+    global _last_good
+    since = since or time.monotonic()
+    while not _slots.acquire(timeout=min(0.2, LIMIT)):
+        if unwanted and unwanted.is_set():
+            raise TooSlow("nobody is waiting for it any more")
+        if time.monotonic() - max(since, _last_good) >= LIMIT:
+            raise TooSlow("too many slow pages are being read at once")
+    try:
+        if unwanted and unwanted.is_set():      # a thread cannot be cancelled: check before starting the work
+            raise TooSlow("nobody is waiting for it any more")
+        try:
+            p = _idle.pop()
+        except IndexError:
+            p = None
         if p is None or p.poll() is not None:
             try:
                 p = _start()
@@ -81,15 +100,27 @@ def run(func, *args):
         finally:
             timer.cancel()
         if not late.is_set():
-            _idle.append(p)
+            if len(_idle) < 2:
+                _idle.append(p)
+            else:
+                p.kill()                # an extra one: do not keep its memory
+        _last_good = time.monotonic()
         if ok:
             return value
         raise value
+    finally:
+        _slots.release()
 
 
 async def arun(func, *args):
-    """run() for async code."""
-    return await asyncio.get_running_loop().run_in_executor(_threads, run, func, *args)
+    """run() for async code. The wait for a helper counts from now, queueing for a thread included."""
+    unwanted = threading.Event()
+    call = partial(run, func, *args, since=time.monotonic(), unwanted=unwanted)
+    try:
+        return await asyncio.get_running_loop().run_in_executor(_threads, call)
+    except asyncio.CancelledError:
+        unwanted.set()
+        raise
 
 
 def _serve() -> None:

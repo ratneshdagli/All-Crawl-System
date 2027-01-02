@@ -2,11 +2,12 @@
 import asyncio
 import math
 import os
+import threading
 import time
 
 import pytest
 
-from acs import router
+from acs import router, structured
 from acs.models import CrawlRequest, CrawlResult
 from acs.utils import detect, pageworker
 
@@ -68,6 +69,80 @@ def test_a_page_that_could_not_be_read_is_not_cached(monkeypatch):
     req = CrawlRequest(url="https://slow.example/", task="visible_text")
     got = asyncio.run(router._route(req))
     assert got.layer == "curl_cffi+plain_text" and got.html == "words" and router._cache_key(req) not in router._page_cache
+
+
+def test_slow_pages_do_not_hold_up_a_normal_one():
+    def several(seconds):       # four at once, so that four helpers exist before anything is timed
+        threads = [threading.Thread(target=pageworker.run, args=(time.sleep, seconds)) for _ in range(3)]
+        for t in threads:
+            t.start()
+        return threads
+
+    for t in several(1):
+        t.join()
+    slow = several(18)
+    try:
+        time.sleep(0.5)
+        start = time.perf_counter()
+        assert pageworker.run(math.factorial, 4) == 24
+        assert time.perf_counter() - start < 15        # far under the 20 s the others take
+    finally:
+        for t in slow:
+            t.join()
+    assert len(pageworker._idle) <= 2
+
+
+def test_a_cancelled_page_is_not_read(monkeypatch, tmp_path):
+    monkeypatch.setattr(pageworker, "_slots", threading.BoundedSemaphore(1))
+
+    async def go():
+        pageworker._slots.acquire()                     # every helper busy
+        waiting = asyncio.create_task(pageworker.arun(os.mkdir, str(tmp_path / "ran")))
+        await asyncio.sleep(0.5)
+        waiting.cancel()
+        await asyncio.sleep(0.5)
+        pageworker._slots.release()
+        await asyncio.sleep(1.5)
+
+    asyncio.run(go())
+    assert not (tmp_path / "ran").exists()
+
+
+def test_no_page_waits_longer_than_the_limit_for_a_helper(monkeypatch):
+    monkeypatch.setattr(pageworker, "_slots", threading.BoundedSemaphore(1))
+    pageworker._slots.acquire()
+    monkeypatch.setattr(pageworker, "LIMIT", 0.5)
+    with pytest.raises(pageworker.TooSlow, match="at once"):
+        asyncio.run(pageworker.arun(math.factorial, 4))
+
+
+def test_a_huge_character_number_does_not_crash_the_reader():
+    assert detect.visible_text("<p>a&#" + "1" * 5000 + ";b &#65;</p>") == "a\ufffdb A"
+
+
+def test_a_busy_machine_does_not_give_pages_up(monkeypatch):
+    pageworker.run(math.factorial, 1)
+    monkeypatch.setattr(pageworker, "_slots", threading.BoundedSemaphore(1))
+    monkeypatch.setattr(pageworker, "LIMIT", 6.0)
+
+    async def queue():       # 8 s of work in a row: longer than the limit, but pages keep getting through
+        return await asyncio.gather(*(pageworker.arun(time.sleep, 0.5) for _ in range(16)))
+
+    assert asyncio.run(queue()) == [None] * 16
+
+
+def test_metrics_survive_a_page_the_parser_rejects(monkeypatch):
+    async def weight(*_, **__):
+        return {"weight_bytes": 10}
+
+    monkeypatch.setattr(router, "measure_weight", weight)
+    req = CrawlRequest(url="https://example.com/", task="metrics")
+    m = asyncio.run(router._metrics_for(req, "<p>&#" + "1" * 5000 + ";</p>", None))
+    assert m.weight_bytes == 10 and (m.partial or "").startswith(router.UNREAD)
+
+
+def test_deeply_nested_product_data_does_not_raise():
+    assert structured.product('<script type="application/ld+json">' + "[" * 100_000 + "</script>") == {}
 
 
 def test_attributes_are_cut_without_rescanning():

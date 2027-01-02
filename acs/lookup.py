@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 import httpx
 
+from acs.utils import pageworker
 from acs.utils.netguard import httpx_guard
 
 _UA = {"User-Agent": "all-crawl-system lookup (https://github.com/ratneshdagli/All-Crawl-System)"}
@@ -134,14 +135,22 @@ async def _founded(client, query: str) -> list[dict]:
 
 
 async def _page(url: str) -> list[dict]:
-    from bs4 import BeautifulSoup
-
     from acs import router
     from acs.models import CrawlRequest
     res = await router.run(CrawlRequest(url=url, task="html", timeout=20))
     if not (res.success and res.html):
         return []
-    soup = BeautifulSoup(res.html, "lxml")
+    try:
+        return await pageworker.arun(_page_hit, res.html, url)
+    except pageworker.TooSlow:
+        return []
+
+
+def _page_hit(html: str, url: str) -> list[dict]:
+    """The heading, title and start of a page. Runs in the page helper."""
+    from bs4 import BeautifulSoup
+
+    soup = BeautifulSoup(html, "lxml")
     for tag in soup(["script", "style", "noscript"]):
         tag.decompose()
     h1 = soup.find("h1")

@@ -59,7 +59,7 @@ def _json_ld(tree):
     for script in tree.xpath('//script[@type="application/ld+json"]'):
         try:    # strict=False: shops put raw newlines inside strings
             nodes += list(_walk(json.loads((script.text or "").strip().rstrip(";"), strict=False)))
-        except ValueError:
+        except (ValueError, RecursionError):     # brackets nested thousands deep
             continue
     product = next((n for n in nodes if _is(n, "Product", "ProductGroup", "IndividualProduct")), None)
     if not product:

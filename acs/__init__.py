@@ -1,4 +1,5 @@
 """ACS package setup that must run before any acs module imports anything."""
+import html as _html
 import os as _os
 import sys as _sys
 from pathlib import Path as _Path
@@ -9,6 +10,20 @@ _CHECKOUT = _Path(__file__).resolve().parent.parent
 HOME = _Path(_os.environ.get("ACS_HOME") or (_CHECKOUT if (_CHECKOUT / "requirements.txt").exists()
                                              or (_CHECKOUT / "pyproject.toml").exists() else _Path.home() / ".acs"))
 HOME.mkdir(parents=True, exist_ok=True)
+
+# A page with "&#" and 5,000 digits makes html.unescape raise (Python's limit on integer digits), in our code and in
+# the parsers we use. unescape looks this helper up on every call, so one guard here covers all of them.
+_charref = _html._replace_charref
+
+
+def _safe_charref(match):
+    try:
+        return _charref(match)
+    except ValueError:
+        return "\ufffd"
+
+
+_html._replace_charref = _safe_charref
 
 # Keys and settings live in HOME/.env (never committed). Real environment variables win.
 _ENV = HOME / ".env"
